@@ -29,6 +29,14 @@ export const equipmentDefaults = {
   drums: { name: "Drum kit", x: 300, y: 150 },
 } satisfies Record<EquipmentKind, { name: string; x: number; y: number }>;
 
+// Distances from an item's position to the edges of its icon and label.
+export const equipmentLayout = {
+  mic: { halfWidth: 5, top: 14, labelY: 30 },
+  monitor: { halfWidth: 23, top: 8, labelY: 24 },
+  amp: { halfWidth: 20, top: 12, labelY: 28 },
+  drums: { halfWidth: 31, top: 20, labelY: 36 },
+} satisfies Record<EquipmentKind, { halfWidth: number; top: number; labelY: number }>;
+
 export const initialStageItems: StageItem[] = [
   { id: "lead-vocal", kind: "mic", x: 300, y: 260, label: "Lead vocal" },
   { id: "backing-vocal", kind: "mic", x: 150, y: 240, label: "Backing vocal" },

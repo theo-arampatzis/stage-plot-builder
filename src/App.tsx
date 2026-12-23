@@ -10,6 +10,7 @@ import {
 } from "./equipment";
 import type { StagePosition } from "./stageGeometry";
 import { createStageHistory, stageHistoryReducer } from "./stageHistory";
+import { labelMaxLength } from "./stageLabel";
 import { loadStageItems, saveStageItems } from "./stageStorage";
 import { useEquipmentDrag } from "./useEquipmentDrag";
 import "./App.css";
@@ -160,6 +161,7 @@ export default function App() {
               Equipment label
               <input
                 value={selectedItem.label}
+                maxLength={labelMaxLength}
                 onChange={(event) =>
                   renameEquipment(selectedItem.id, event.currentTarget.value)
                 }

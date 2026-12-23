@@ -1,10 +1,9 @@
 type DrumKitSymbolProps = {
   x: number;
   y: number;
-  label?: string;
 };
 
-export default function DrumKitSymbol({ x, y, label }: DrumKitSymbolProps) {
+export default function DrumKitSymbol({ x, y }: DrumKitSymbolProps) {
   return (
     <g transform={`translate(${x} ${y})`}>
       <rect x={-32} y={-21} width={64} height={60} fill="transparent" />
@@ -17,11 +16,6 @@ export default function DrumKitSymbol({ x, y, label }: DrumKitSymbolProps) {
         <circle cx={-23} cy={15} r={7} />
         <circle cx={23} cy={15} r={7} />
       </g>
-      {label !== undefined && (
-        <text x={0} y={36} textAnchor="middle" fontSize={14} fill="#334155">
-          {label}
-        </text>
-      )}
     </g>
   );
 }

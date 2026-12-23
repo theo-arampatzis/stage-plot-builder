@@ -1,6 +1,12 @@
 import type { RefObject } from "react";
-import { stageSymbols, type StageItem } from "./equipment";
+import { equipmentLayout, stageSymbols, type StageItem } from "./equipment";
 import { stageBounds } from "./stageGeometry";
+import {
+  getLabelX,
+  labelFontSize,
+  stageFontFamily,
+  stageLetterSpacing,
+} from "./stageLabel";
 import type { EquipmentDrag } from "./useEquipmentDrag";
 
 type StageCanvasProps = Pick<
@@ -25,14 +31,20 @@ export default function StageCanvas({
   equipmentPointerHandlers,
 }: StageCanvasProps) {
   return (
-    <svg ref={stage} className="stage-canvas" viewBox="0 0 600 400">
+    <svg
+      ref={stage}
+      className="stage-canvas"
+      viewBox="0 0 600 400"
+      fontFamily={stageFontFamily}
+      letterSpacing={stageLetterSpacing}
+    >
       <rect
         {...stageBounds}
         fill="#f1f5f9"
         stroke="#334155"
         onClick={() => onSelect(null)}
       />
-      <text className="stage-caption" x={300} y={375} textAnchor="middle">
+      <text className="stage-caption" x={300} y={375} textAnchor="middle" fontSize={18}>
         Audience / Front of Stage
       </text>
       {items.map((item) => {
@@ -53,7 +65,16 @@ export default function StageCanvas({
             {selectedId === id && (
               <circle cx={x} cy={y} r={32} fill="#dbeafe" pointerEvents="none" />
             )}
-            <Symbol x={x} y={y} label={label} />
+            <Symbol x={x} y={y} />
+            <text
+              x={getLabelX(label, x)}
+              y={y + equipmentLayout[kind].labelY}
+              textAnchor="middle"
+              fontSize={labelFontSize}
+              fill="#334155"
+            >
+              {label}
+            </text>
           </g>
         );
       })}

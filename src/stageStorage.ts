@@ -1,5 +1,5 @@
 import { equipmentKinds, initialStageItems, type StageItem } from "./equipment";
-import { isInsideStage } from "./stageGeometry";
+import { clampToStage, isInsideStage } from "./stageGeometry";
 
 const storageKey = "stage-plot-builder:items:v1";
 
@@ -20,7 +20,9 @@ function isStageItem(value: unknown): value is StageItem {
 export function loadStageItems(): StageItem[] {
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(storageKey) ?? "null");
-    if (Array.isArray(saved) && saved.every(isStageItem)) return saved;
+    if (Array.isArray(saved) && saved.every(isStageItem)) {
+      return saved.map((item) => ({ ...item, ...clampToStage(item.kind, item) }));
+    }
   } catch {
     // Storage can be blocked or hold invalid JSON; fall back to the sample setup.
   }

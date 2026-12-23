@@ -84,7 +84,7 @@ export function useEquipmentDrag({ stage, onAdd, onMove, onRemove }: EquipmentDr
     const point = getSvgPosition(screenMatrix, event.clientX, event.clientY);
     if (!point) return;
 
-    const position = getEquipmentPosition(point, gesture.offset);
+    const position = getEquipmentPosition(gesture.equipment.kind, point, gesture.offset);
     const { x, y } = new DOMPoint(position.x, position.y).matrixTransform(screenMatrix);
     setDragPreview({
       x,
@@ -113,11 +113,12 @@ export function useEquipmentDrag({ stage, onAdd, onMove, onRemove }: EquipmentDr
 
     const { equipment, offset } = gesture;
     const inside = isInsideStage(point);
+    const position = getEquipmentPosition(equipment.kind, point, offset);
     if ("id" in equipment) {
-      if (inside) onMove(equipment.id, getEquipmentPosition(point, offset));
+      if (inside) onMove(equipment.id, position);
       else onRemove(equipment.id);
     } else if (inside) {
-      onAdd(equipment.kind, point);
+      onAdd(equipment.kind, position);
     }
   }
 
