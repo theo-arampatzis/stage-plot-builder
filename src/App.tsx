@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import DragPreview from "./DragPreview";
 import EquipmentPalette from "./EquipmentPalette";
 import StageCanvas from "./StageCanvas";
@@ -9,13 +9,23 @@ import {
   type StageItem,
 } from "./equipment";
 import type { StagePosition } from "./stageGeometry";
+import { createStageHistory, stageHistoryReducer } from "./stageHistory";
 import { loadStageItems, saveStageItems } from "./stageStorage";
 import { useEquipmentDrag } from "./useEquipmentDrag";
 import "./App.css";
 
+function getShortcutKey(event: KeyboardEvent) {
+  // Non-Latin layouts report their own letters, so fall back to the physical key.
+  const key = /^[a-z]$/i.test(event.key) ? event.key : event.code.replace("Key", "");
+  return key.toLowerCase();
+}
+
 export default function App() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [stageItems, setStageItems] = useState<StageItem[]>(loadStageItems);
+  const [history, dispatch] = useReducer(stageHistoryReducer, null, () =>
+    createStageHistory(loadStageItems()),
+  );
+  const stageItems = history.present;
   const stage = useRef<SVGSVGElement>(null);
   const { dragPreview, ...dragHandlers } = useEquipmentDrag({
     stage,
@@ -26,7 +36,6 @@ export default function App() {
   const selectedItem = stageItems.find((item) => item.id === selectedId);
   const draggedEquipment = dragPreview?.equipment;
   const draggedId = draggedEquipment && "id" in draggedEquipment ? draggedEquipment.id : null;
-
   const isDragging = dragPreview !== null;
 
   useEffect(() => saveStageItems(stageItems), [stageItems]);
@@ -40,13 +49,33 @@ export default function App() {
       if (event.target instanceof HTMLInputElement) return;
 
       event.preventDefault();
-      setStageItems((items) => items.filter((item) => item.id !== selectedId));
+      dispatch({
+        type: "change",
+        update: (items) => items.filter((item) => item.id !== selectedId),
+      });
       setSelectedId(null);
     }
 
     window.addEventListener("keydown", deleteSelected);
     return () => window.removeEventListener("keydown", deleteSelected);
   }, [selectedId, isDragging]);
+
+  useEffect(() => {
+    function handleHistoryShortcut(event: KeyboardEvent) {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+
+      const key = getShortcutKey(event);
+      const isRedo = (key === "z" && event.shiftKey) || (key === "y" && event.ctrlKey);
+      if (key !== "z" && !isRedo) return;
+
+      // Also replaces the label field's own undo, so a rename is one step.
+      event.preventDefault();
+      if (!isDragging) dispatch({ type: isRedo ? "redo" : "undo" });
+    }
+
+    window.addEventListener("keydown", handleHistoryShortcut);
+    return () => window.removeEventListener("keydown", handleHistoryShortcut);
+  }, [isDragging]);
 
   function addEquipment(kind: EquipmentKind, position?: StagePosition) {
     const defaults = equipmentDefaults[kind];
@@ -59,32 +88,38 @@ export default function App() {
       label: `New ${defaults.name.toLowerCase()}`,
     };
 
-    setStageItems((items) => [...items, item]);
+    dispatch({ type: "change", update: (items) => [...items, item] });
     setSelectedId(item.id);
   }
 
-  function updateEquipment(id: string, changes: Partial<Omit<StageItem, "id">>) {
-    setStageItems((items) =>
-      items.map((item) => (item.id === id ? { ...item, ...changes } : item)),
-    );
+  function renameEquipment(id: string, label: string) {
+    dispatch({
+      type: "change",
+      group: `rename:${id}`,
+      update: (items) => items.map((item) => (item.id === id ? { ...item, label } : item)),
+    });
   }
 
-  function moveEquipment(id: string, position: StagePosition) {
-    updateEquipment(id, position);
+  function moveEquipment(id: string, { x, y }: StagePosition) {
+    dispatch({
+      type: "change",
+      update: (items) =>
+        items.map((item) =>
+          item.id === id && (item.x !== x || item.y !== y) ? { ...item, x, y } : item,
+        ),
+    });
     setSelectedId(id);
   }
 
   function removeEquipment(id: string) {
-    setStageItems((items) => items.filter((item) => item.id !== id));
+    dispatch({ type: "change", update: (items) => items.filter((item) => item.id !== id) });
     setSelectedId((selected) => (selected === id ? null : selected));
   }
 
   function resetStage() {
-    if (!window.confirm("Replace your stage with the sample setup? This can't be undone.")) {
-      return;
-    }
+    if (!window.confirm("Replace your stage with the sample setup?")) return;
 
-    setStageItems(initialStageItems);
+    dispatch({ type: "change", update: () => initialStageItems });
     setSelectedId(null);
   }
 
@@ -101,26 +136,41 @@ export default function App() {
           onSelect={setSelectedId}
         />
         <div className="stage-controls">
-          {selectedItem && (
-            <>
-              <label className="equipment-label">
-                Equipment label
-                <input
-                  value={selectedItem.label}
-                  onChange={(event) =>
-                    updateEquipment(selectedItem.id, { label: event.currentTarget.value })
-                  }
-                />
-              </label>
-              <button type="button" onClick={() => removeEquipment(selectedItem.id)}>
-                Delete
-              </button>
-            </>
-          )}
+          <button
+            type="button"
+            disabled={history.past.length === 0}
+            onClick={() => dispatch({ type: "undo" })}
+          >
+            Undo
+          </button>
+          <button
+            type="button"
+            disabled={history.future.length === 0}
+            onClick={() => dispatch({ type: "redo" })}
+          >
+            Redo
+          </button>
           <button type="button" className="reset-button" onClick={resetStage}>
             Reset
           </button>
         </div>
+        {selectedItem && (
+          <div className="stage-controls">
+            <label className="equipment-label">
+              Equipment label
+              <input
+                value={selectedItem.label}
+                onChange={(event) =>
+                  renameEquipment(selectedItem.id, event.currentTarget.value)
+                }
+                onBlur={() => dispatch({ type: "endGroup" })}
+              />
+            </label>
+            <button type="button" onClick={() => removeEquipment(selectedItem.id)}>
+              Delete
+            </button>
+          </div>
+        )}
       </div>
       {dragPreview && <DragPreview {...dragPreview} />}
     </main>

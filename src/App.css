@@ -88,7 +88,12 @@
   cursor: pointer;
 }
 
-.stage-controls button:hover {
+.stage-controls button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.stage-controls button:hover:not(:disabled) {
   background: var(--accent-bg);
 }
 
