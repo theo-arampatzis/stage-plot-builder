@@ -1,5 +1,7 @@
 # Stage Plot Builder
 
+[![CI](https://github.com/theo-arampatzis/stage-plot-builder/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/theo-arampatzis/stage-plot-builder/actions/workflows/ci.yml)
+
 A browser-based stage plot builder for bands and live sound crews.
 
 A stage plot shows a venue's sound crew where each musician, microphone, amp and monitor goes on stage. This app lets you lay one out by dragging equipment onto a stage.
@@ -43,6 +45,10 @@ Then open the address shown in the terminal.
 | `npm run build` | Type-check and build for production |
 | `npm run preview` | Preview the production build |
 | `npm run lint` | Run ESLint |
+| `npm test` | Run the unit tests |
+| `npm run test:e2e` | Run the browser tests |
+
+The browser tests need a one-time download of their test browsers: `npx playwright install`.
 
 ## How it works
 
@@ -51,6 +57,7 @@ The app is built with React, TypeScript and Vite. React is its only runtime depe
 - **The stage is an SVG**, so it stays sharp at any size. Pointer positions are converted into stage coordinates, which keeps dragging accurate when the stage is scaled.
 - **Dragging uses Pointer Events** in a custom hook shared by the equipment list and the stage.
 - **Undo and redo use a pure reducer** that keeps past and future versions of the stage. Typing a label counts as one step.
+- **Tests run on every push and pull request.** Vitest covers history, saving and stage limits; Playwright covers the main actions in Chromium, Firefox and WebKit.
 - **Saved data is checked on load.** If it is damaged, the app opens with the sample setup.
 
 | File | Responsibility |
@@ -71,4 +78,4 @@ The app is built with React, TypeScript and Vite. React is its only runtime depe
 - Full keyboard control of items on the stage
 - Rotation and more equipment, such as keyboards, DI boxes and power
 - Input and channel list
-- Automated tests and a live demo
+- Live demo
