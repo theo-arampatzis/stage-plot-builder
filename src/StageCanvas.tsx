@@ -32,7 +32,7 @@ export default function StageCanvas({
         stroke="#334155"
         onClick={() => onSelect(null)}
       />
-      <text x={300} y={375} textAnchor="middle" fill="#334155">
+      <text className="stage-caption" x={300} y={375} textAnchor="middle">
         Audience / Front of Stage
       </text>
       {items.map((item) => {

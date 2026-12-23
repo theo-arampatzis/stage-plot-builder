@@ -30,13 +30,13 @@ export const equipmentDefaults = {
 } satisfies Record<EquipmentKind, { name: string; x: number; y: number }>;
 
 export const initialStageItems: StageItem[] = [
-  { id: "lead-vocal", kind: "mic", x: 300, y: 270, label: "Lead vocal" },
+  { id: "lead-vocal", kind: "mic", x: 300, y: 260, label: "Lead vocal" },
   { id: "backing-vocal", kind: "mic", x: 150, y: 240, label: "Backing vocal" },
   {
     id: "vocal-monitor",
     kind: "monitor",
     x: 300,
-    y: 320,
+    y: 310,
     label: "Vocal monitor",
   },
   {

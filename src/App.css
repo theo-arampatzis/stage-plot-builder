@@ -16,6 +16,10 @@
   width: 100%;
 }
 
+.stage-caption {
+  fill: var(--text-h);
+}
+
 .equipment-palette {
   padding: 0.75rem;
   border: 1px solid var(--border);
