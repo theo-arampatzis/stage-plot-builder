@@ -8,6 +8,7 @@ import {
   type EquipmentKind,
   type StageItem,
 } from "./equipment";
+import { downloadStagePng } from "./exportStage";
 import type { StagePosition } from "./stageGeometry";
 import { createStageHistory, stageHistoryReducer } from "./stageHistory";
 import { labelMaxLength } from "./stageLabel";
@@ -27,6 +28,7 @@ export default function App() {
     createStageHistory(loadStageItems()),
   );
   const stageItems = history.present;
+  const [exportFailed, setExportFailed] = useState(false);
   const stage = useRef<SVGSVGElement>(null);
   const { dragPreview, ...dragHandlers } = useEquipmentDrag({
     stage,
@@ -124,6 +126,17 @@ export default function App() {
     setSelectedId(null);
   }
 
+  async function exportPng() {
+    if (!stage.current) return;
+
+    setExportFailed(false);
+    try {
+      await downloadStagePng(stage.current);
+    } catch {
+      setExportFailed(true);
+    }
+  }
+
   return (
     <main className="stage-layout">
       <EquipmentPalette {...dragHandlers} onAdd={addEquipment} />
@@ -151,10 +164,16 @@ export default function App() {
           >
             Redo
           </button>
-          <button type="button" className="reset-button" onClick={resetStage}>
+          <button type="button" className="export-button" onClick={exportPng}>
+            Download PNG
+          </button>
+          <button type="button" onClick={resetStage}>
             Reset
           </button>
         </div>
+        {exportFailed && (
+          <p role="alert">The image couldn't be created. Please try again.</p>
+        )}
         {selectedItem && (
           <div className="stage-controls">
             <label className="equipment-label">

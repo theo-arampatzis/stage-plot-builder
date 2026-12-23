@@ -63,7 +63,14 @@ export default function StageCanvas({
             style={{ cursor: "grab", touchAction: "none", userSelect: "none" }}
           >
             {selectedId === id && (
-              <circle cx={x} cy={y} r={32} fill="#dbeafe" pointerEvents="none" />
+              <circle
+                className="selection-highlight"
+                cx={x}
+                cy={y}
+                r={32}
+                fill="#dbeafe"
+                pointerEvents="none"
+              />
             )}
             <Symbol x={x} y={y} />
             <text

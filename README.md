@@ -12,6 +12,7 @@ A stage plot shows a venue's sound crew where each musician, microphone, amp and
 - **Arrange and label:** drag items to move them, and select one to rename it.
 - **Delete:** use the Delete button or key, or drag an item off the stage.
 - **Undo and redo:** step back through up to 100 changes, including deletes and resets.
+- **PNG export:** download a high-resolution image of your stage to print or send to a venue.
 - **Autosave:** your stage is saved in your browser and restored when you return. There is no account or server.
 - **Light and dark themes:** the app follows your system setting.
 
@@ -60,12 +61,13 @@ The app is built with React, TypeScript and Vite. React is its only runtime depe
 | [`useEquipmentDrag.ts`](src/useEquipmentDrag.ts) | Drag behavior |
 | [`stageHistory.ts`](src/stageHistory.ts) | Undo and redo |
 | [`stageStorage.ts`](src/stageStorage.ts) | Saving and loading |
+| [`exportStage.ts`](src/exportStage.ts) | PNG export |
 | [`stageGeometry.ts`](src/stageGeometry.ts) | Stage bounds and coordinates |
 | [`equipment.ts`](src/equipment.ts) | Equipment types, defaults and sample setup |
 
 ## Roadmap
 
-- Export to PNG and PDF
+- Export to PDF
 - Full keyboard control of items on the stage
 - Rotation and more equipment, such as keyboards, DI boxes and power
 - Input and channel list
