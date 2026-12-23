@@ -1,75 +1,72 @@
-# React + TypeScript + Vite
+# Stage Plot Builder
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A browser-based stage plot builder for bands and live sound crews.
 
-Currently, two official plugins are available:
+A stage plot shows a venue's sound crew where each musician, microphone, amp and monitor goes on stage. This app lets you lay one out by dragging equipment onto a stage.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+![Stage Plot Builder with a sample band setup and the bass amp selected](docs/screenshot.png)
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Add equipment:** click or drag microphones, monitors, amplifiers and drum kits onto the stage.
+- **Arrange and label:** drag items to move them, and select one to rename it.
+- **Delete:** use the Delete button or key, or drag an item off the stage.
+- **Undo and redo:** step back through up to 100 changes, including deletes and resets.
+- **Autosave:** your stage is saved in your browser and restored when you return. There is no account or server.
+- **Light and dark themes:** the app follows your system setting.
 
-## Expanding the ESLint configuration
+### Keyboard shortcuts
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+| Action | Shortcut |
+| --- | --- |
+| Undo | Cmd/Ctrl + Z |
+| Redo | Shift + Cmd/Ctrl + Z, or Ctrl + Y |
+| Delete selected item | Delete or Backspace |
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Getting started
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+You need [Node.js](https://nodejs.org/) 22.13 or later in the 22.x line, or 24 or later.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+git clone https://github.com/theo-arampatzis/stage-plot-builder.git
+cd stage-plot-builder
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Then open the address shown in the terminal.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Type-check and build for production |
+| `npm run preview` | Preview the production build |
+| `npm run lint` | Run ESLint |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## How it works
 
-```
+The app is built with React, TypeScript and Vite. React is its only runtime dependency; dragging, history and saving are written from scratch.
+
+- **The stage is an SVG**, so it stays sharp at any size. Pointer positions are converted into stage coordinates, which keeps dragging accurate when the stage is scaled.
+- **Dragging uses Pointer Events** in a custom hook shared by the equipment list and the stage.
+- **Undo and redo use a pure reducer** that keeps past and future versions of the stage. Typing a label counts as one step.
+- **Saved data is checked on load.** If it is damaged, the app opens with the sample setup.
+
+| File | Responsibility |
+| --- | --- |
+| [`App.tsx`](src/App.tsx) | App state, shortcuts and controls |
+| [`EquipmentPalette.tsx`](src/EquipmentPalette.tsx) | Equipment list |
+| [`StageCanvas.tsx`](src/StageCanvas.tsx) | SVG stage and its items |
+| [`useEquipmentDrag.ts`](src/useEquipmentDrag.ts) | Drag behavior |
+| [`stageHistory.ts`](src/stageHistory.ts) | Undo and redo |
+| [`stageStorage.ts`](src/stageStorage.ts) | Saving and loading |
+| [`stageGeometry.ts`](src/stageGeometry.ts) | Stage bounds and coordinates |
+| [`equipment.ts`](src/equipment.ts) | Equipment types, defaults and sample setup |
+
+## Roadmap
+
+- Export to PNG and PDF
+- Full keyboard control of items on the stage
+- Rotation and more equipment, such as keyboards, DI boxes and power
+- Input and channel list
+- Automated tests and a live demo
