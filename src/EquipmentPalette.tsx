@@ -10,6 +10,7 @@ type EquipmentPaletteProps = Pick<
   EquipmentDrag,
   "startEquipmentPointer" | "isEquipmentClick" | "equipmentPointerHandlers"
 > & {
+  hidden: boolean;
   onAdd: (kind: EquipmentKind) => void;
 };
 
@@ -17,10 +18,16 @@ export default function EquipmentPalette({
   startEquipmentPointer,
   isEquipmentClick,
   equipmentPointerHandlers,
+  hidden,
   onAdd,
 }: EquipmentPaletteProps) {
   return (
-    <aside className="equipment-palette" aria-labelledby="equipment-heading">
+    <aside
+      id="equipment-panel"
+      className="equipment-palette"
+      aria-labelledby="equipment-heading"
+      hidden={hidden}
+    >
       <h2 id="equipment-heading">Equipment</h2>
       <div className="equipment-buttons">
         {equipmentKinds.map((kind) => {

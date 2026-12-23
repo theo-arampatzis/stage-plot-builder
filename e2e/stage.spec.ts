@@ -124,3 +124,32 @@ test("exports a PNG without the selection highlight", async ({ page }) => {
   await labelField(page).fill("Changed");
   expect((await exportPng()).equals(unselected)).toBe(false);
 });
+
+test("fits the window, and hiding the panel gives the stage more room", async ({ page }) => {
+  const stage = page.locator(".stage-canvas");
+  const panel = page.getByRole("complementary", { name: "Equipment" });
+  const toggle = page.getByRole("button", { name: "Equipment panel" });
+  const size = await stage.boundingBox();
+  const viewport = page.viewportSize()!;
+  expect(size!.y + size!.height).toBeLessThanOrEqual(viewport.height);
+
+  await page.setViewportSize({ width: 1000, height: 800 });
+  const before = await stage.boundingBox();
+  await toggle.click();
+  await expect(panel).toBeHidden();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect.poll(async () => (await stage.boundingBox())!.width).toBeGreaterThan(before!.width);
+
+  await toggle.click();
+  await expect(panel).toBeVisible();
+});
+
+test("has no sideways scrolling on a small phone", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await clickStage(page, 150, 130);
+  await expect(labelField(page)).toBeVisible();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
+});

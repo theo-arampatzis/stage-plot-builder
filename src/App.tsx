@@ -1,7 +1,9 @@
 import { useEffect, useReducer, useRef, useState } from "react";
 import DragPreview from "./DragPreview";
 import EquipmentPalette from "./EquipmentPalette";
+import SelectionBar from "./SelectionBar";
 import StageCanvas from "./StageCanvas";
+import TopBar from "./TopBar";
 import {
   equipmentDefaults,
   initialStageItems,
@@ -11,7 +13,6 @@ import {
 import { downloadStagePng } from "./exportStage";
 import type { StagePosition } from "./stageGeometry";
 import { createStageHistory, stageHistoryReducer } from "./stageHistory";
-import { labelMaxLength } from "./stageLabel";
 import { loadStageItems, saveStageItems } from "./stageStorage";
 import { useEquipmentDrag } from "./useEquipmentDrag";
 import "./App.css";
@@ -28,6 +29,7 @@ export default function App() {
     createStageHistory(loadStageItems()),
   );
   const stageItems = history.present;
+  const [isPanelOpen, setIsPanelOpen] = useState(true);
   const [exportFailed, setExportFailed] = useState(false);
   const stage = useRef<SVGSVGElement>(null);
   const { dragPreview, ...dragHandlers } = useEquipmentDrag({
@@ -138,62 +140,44 @@ export default function App() {
   }
 
   return (
-    <main className="stage-layout">
-      <EquipmentPalette {...dragHandlers} onAdd={addEquipment} />
-      <div>
-        <StageCanvas
-          {...dragHandlers}
-          stage={stage}
-          items={stageItems}
-          selectedId={selectedId}
-          draggedId={draggedId}
-          onSelect={setSelectedId}
-        />
-        <div className="stage-controls">
-          <button
-            type="button"
-            disabled={history.past.length === 0}
-            onClick={() => dispatch({ type: "undo" })}
-          >
-            Undo
-          </button>
-          <button
-            type="button"
-            disabled={history.future.length === 0}
-            onClick={() => dispatch({ type: "redo" })}
-          >
-            Redo
-          </button>
-          <button type="button" className="export-button" onClick={exportPng}>
-            Download PNG
-          </button>
-          <button type="button" onClick={resetStage}>
-            Reset
-          </button>
-        </div>
-        {exportFailed && (
-          <p role="alert">The image couldn't be created. Please try again.</p>
-        )}
-        {selectedItem && (
-          <div className="stage-controls">
-            <label className="equipment-label">
-              Equipment label
-              <input
-                value={selectedItem.label}
-                maxLength={labelMaxLength}
-                onChange={(event) =>
-                  renameEquipment(selectedItem.id, event.currentTarget.value)
-                }
-                onBlur={() => dispatch({ type: "endGroup" })}
-              />
-            </label>
-            <button type="button" onClick={() => removeEquipment(selectedItem.id)}>
-              Delete
-            </button>
+    <div className="app">
+      <TopBar
+        isPanelOpen={isPanelOpen}
+        canUndo={history.past.length > 0}
+        canRedo={history.future.length > 0}
+        onTogglePanel={() => setIsPanelOpen((open) => !open)}
+        onUndo={() => dispatch({ type: "undo" })}
+        onRedo={() => dispatch({ type: "redo" })}
+        onReset={resetStage}
+        onExport={exportPng}
+      />
+      <div className="workspace">
+        <EquipmentPalette {...dragHandlers} hidden={!isPanelOpen} onAdd={addEquipment} />
+        <main className="stage-area">
+          <SelectionBar
+            item={selectedItem}
+            onRename={renameEquipment}
+            onRenameEnd={() => dispatch({ type: "endGroup" })}
+            onDelete={removeEquipment}
+          />
+          {exportFailed && (
+            <p className="error-message" role="alert">
+              The image couldn't be created. Please try again.
+            </p>
+          )}
+          <div className="stage-frame">
+            <StageCanvas
+              {...dragHandlers}
+              stage={stage}
+              items={stageItems}
+              selectedId={selectedId}
+              draggedId={draggedId}
+              onSelect={setSelectedId}
+            />
           </div>
-        )}
+        </main>
       </div>
       {dragPreview && <DragPreview {...dragPreview} />}
-    </main>
+    </div>
   );
 }
