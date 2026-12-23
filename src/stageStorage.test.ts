@@ -2,8 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { initialStageItems, type StageItem } from "./equipment";
 import { loadStageItems, saveStageItems } from "./stageStorage";
 
-const storageKey = "stage-plot-builder:items:v1";
-const mic: StageItem = { id: "mic", kind: "mic", x: 100, y: 100, label: "Mic" };
+const storageKey = "stage-plot-builder:items:v2";
+const mic: StageItem = { id: "mic", kind: "vocal-mic", x: 100, y: 100, label: "Mic" };
+const storageKeyV1 = "stage-plot-builder:items:v1";
 let stored: Map<string, string>;
 
 beforeEach(() => {
@@ -47,9 +48,35 @@ describe("stage storage", () => {
   });
 
   it("moves saved items inside the current limits", () => {
-    stored.set(storageKey, JSON.stringify([{ ...mic, y: 340 }]));
-    expect(loadStageItems()[0].y).toBeLessThan(340);
+    stored.set(storageKey, JSON.stringify([{ ...mic, y: 499 }]));
+    expect(loadStageItems()[0].y).toBeLessThan(499);
   });
+
+  it("converts a stage saved by version 1, then removes the old copy", () => {
+    const saved = [
+      { id: "a", kind: "amp", x: 300, y: 180, label: "My amp" },
+      { id: "b", kind: "mic", x: 160, y: 180, label: "My mic" },
+    ];
+    stored.set(storageKeyV1, JSON.stringify(saved));
+
+    const items = loadStageItems();
+    expect(items).toEqual([
+      { id: "a", kind: "guitar-amp", x: 400, y: 250, label: "My amp" },
+      { id: "b", kind: "vocal-mic", x: 200, y: 250, label: "My mic" },
+    ]);
+
+    saveStageItems(items);
+    expect([...stored.keys()]).toEqual([storageKey]);
+    expect(loadStageItems()).toEqual(items);
+  });
+
+  it.each(["{bad", "[null]", '[{"id":"a","kind":"toString","x":100,"y":100,"label":"x"}]'])(
+    "falls back to the sample for damaged version 1 data: %s",
+    (value) => {
+      stored.set(storageKeyV1, value);
+      expect(loadStageItems()).toBe(initialStageItems);
+    },
+  );
 
   it("keeps working when storage is blocked", () => {
     const blocked = () => {

@@ -1,19 +1,22 @@
-const exportScale = 4;
+const exportWidth = 2400;
 
 function createExportSvg(stage: SVGSVGElement, width: number, height: number) {
   const svg = stage.cloneNode(true) as SVGSVGElement;
   svg.setAttribute("width", String(width));
   svg.setAttribute("height", String(height));
   svg.querySelector(".selection-highlight")?.remove();
-  // Page styles don't reach the exported image, so set the caption color here.
-  svg.querySelector(".stage-caption")?.setAttribute("fill", "#08060d");
+  // Page styles don't reach the exported image, so set the caption colors here.
+  for (const caption of svg.querySelectorAll(".stage-caption")) {
+    caption.setAttribute("fill", "#111827");
+  }
 
   return new XMLSerializer().serializeToString(svg);
 }
 
 export async function downloadStagePng(stage: SVGSVGElement) {
-  const width = stage.viewBox.baseVal.width * exportScale;
-  const height = stage.viewBox.baseVal.height * exportScale;
+  const viewBox = stage.viewBox.baseVal;
+  const width = exportWidth;
+  const height = Math.round((exportWidth * viewBox.height) / viewBox.width);
   const svgUrl = URL.createObjectURL(
     new Blob([createExportSvg(stage, width, height)], { type: "image/svg+xml" }),
   );

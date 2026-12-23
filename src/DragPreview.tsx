@@ -1,26 +1,21 @@
-import { stageSymbols } from "./equipment";
+import { equipment } from "./equipment";
 import type { DragPreviewState } from "./useEquipmentDrag";
 
-export default function DragPreview({ x, y, scale, equipment }: DragPreviewState) {
-  const Symbol = stageSymbols[equipment.kind];
+export default function DragPreview({ x, y, scale, equipment: dragged }: DragPreviewState) {
+  const { Art, box } = equipment[dragged.kind];
+  const width = box.right - box.left;
+  const height = box.bottom - box.top;
 
   return (
     <svg
       className="drag-preview"
-      viewBox="-36 -24 72 48"
-      width={72 * scale}
-      height={48 * scale}
+      viewBox={`${box.left} ${box.top} ${width} ${height}`}
+      width={width * scale}
+      height={height * scale}
       aria-hidden="true"
-      style={{
-        position: "fixed",
-        left: x,
-        top: y,
-        transform: "translate(-50%, -50%)",
-        pointerEvents: "none",
-        zIndex: 1,
-      }}
+      style={{ left: x + box.left * scale, top: y + box.top * scale }}
     >
-      <Symbol x={0} y={0} />
+      <Art />
     </svg>
   );
 }

@@ -1,6 +1,6 @@
 import type { RefObject } from "react";
-import { equipmentLayout, stageSymbols, type StageItem } from "./equipment";
-import { stageBounds } from "./stageGeometry";
+import { equipment, type StageItem } from "./equipment";
+import { labelOffset, stageBounds, stageViewBox } from "./stageGeometry";
 import {
   getLabelX,
   labelFontSize,
@@ -20,6 +20,9 @@ type StageCanvasProps = Pick<
   onSelect: (id: string | null) => void;
 };
 
+const selectionPadding = 5;
+const captionY = stageBounds.y + stageBounds.height + 48;
+
 export default function StageCanvas({
   stage,
   items,
@@ -30,55 +33,86 @@ export default function StageCanvas({
   isEquipmentClick,
   equipmentPointerHandlers,
 }: StageCanvasProps) {
+  const { x: viewX, y: viewY, width: viewWidth, height: viewHeight } = stageViewBox;
+
   return (
     <svg
       ref={stage}
       className="stage-canvas"
-      viewBox="0 0 600 400"
+      viewBox={`${viewX} ${viewY} ${viewWidth} ${viewHeight}`}
       fontFamily={stageFontFamily}
       letterSpacing={stageLetterSpacing}
     >
       <rect
         {...stageBounds}
-        fill="#f1f5f9"
+        fill="#f8fafc"
         stroke="#334155"
+        strokeWidth={1.5}
         onClick={() => onSelect(null)}
       />
-      <text className="stage-caption" x={300} y={375} textAnchor="middle" fontSize={18}>
+      <text
+        className="stage-caption"
+        x={stageBounds.x + stageBounds.width / 2}
+        y={captionY}
+        textAnchor="middle"
+        fontSize={24}
+      >
         Audience / Front of Stage
+      </text>
+      <text
+        className="stage-caption"
+        x={stageBounds.x + stageBounds.width}
+        y={captionY}
+        textAnchor="end"
+        fontSize={16}
+      >
+        {stageBounds.width / 100} × {stageBounds.height / 100} m
       </text>
       {items.map((item) => {
         const { id, kind, x, y, label } = item;
-        const Symbol = stageSymbols[kind];
+        const { Art, box } = equipment[kind];
+        const area = {
+          x: box.left,
+          y: box.top,
+          width: box.right - box.left,
+          height: box.bottom - box.top,
+        };
 
         return (
           <g
             key={id}
+            className="stage-item"
             opacity={draggedId === id ? 0 : undefined}
             onClick={(event) => {
               if (isEquipmentClick(event)) onSelect(id);
             }}
             onPointerDown={(event) => startEquipmentPointer(event, item)}
             {...equipmentPointerHandlers}
-            style={{ cursor: "grab", touchAction: "none", userSelect: "none" }}
           >
-            {selectedId === id && (
-              <circle
-                className="selection-highlight"
-                cx={x}
-                cy={y}
-                r={32}
-                fill="#dbeafe"
-                pointerEvents="none"
-              />
-            )}
-            <Symbol x={x} y={y} />
+            <g transform={`translate(${x} ${y})`}>
+              {/* Makes the gaps in the artwork easy to grab. */}
+              <rect {...area} fill="transparent" />
+              {selectedId === id && (
+                <rect
+                  className="selection-highlight"
+                  x={area.x - selectionPadding}
+                  y={area.y - selectionPadding}
+                  width={area.width + selectionPadding * 2}
+                  height={area.height + selectionPadding * 2}
+                  rx={6}
+                  fill="#dbeafe"
+                  stroke="#2563eb"
+                  strokeWidth={1.5}
+                />
+              )}
+              <Art />
+            </g>
             <text
-              x={getLabelX(label, x)}
-              y={y + equipmentLayout[kind].labelY}
+              x={getLabelX(label, x + (box.left + box.right) / 2)}
+              y={y + box.bottom + labelOffset}
               textAnchor="middle"
               fontSize={labelFontSize}
-              fill="#334155"
+              fill="#1e293b"
             >
               {label}
             </text>

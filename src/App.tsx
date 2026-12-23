@@ -5,13 +5,13 @@ import SelectionBar from "./SelectionBar";
 import StageCanvas from "./StageCanvas";
 import TopBar from "./TopBar";
 import {
-  equipmentDefaults,
+  equipment,
   initialStageItems,
   type EquipmentKind,
   type StageItem,
 } from "./equipment";
 import { downloadStagePng } from "./exportStage";
-import type { StagePosition } from "./stageGeometry";
+import { findOpenPosition, type StagePosition } from "./stageGeometry";
 import { createStageHistory, stageHistoryReducer } from "./stageHistory";
 import { loadStageItems, saveStageItems } from "./stageStorage";
 import { useEquipmentDrag } from "./useEquipmentDrag";
@@ -73,6 +73,9 @@ export default function App() {
       const isRedo = (key === "z" && event.shiftKey) || (key === "y" && event.ctrlKey);
       if (key !== "z" && !isRedo) return;
 
+      // The search field keeps its own undo.
+      if (event.target instanceof HTMLInputElement && event.target.type === "search") return;
+
       // Also replaces the label field's own undo, so a rename is one step.
       event.preventDefault();
       if (!isDragging) dispatch({ type: isRedo ? "redo" : "undo" });
@@ -83,14 +86,13 @@ export default function App() {
   }, [isDragging]);
 
   function addEquipment(kind: EquipmentKind, position?: StagePosition) {
-    const defaults = equipmentDefaults[kind];
-    const { x, y } = position ?? defaults;
+    const { x, y } = position ?? findOpenPosition(kind, stageItems);
     const item: StageItem = {
       id: crypto.randomUUID(),
       kind,
       x,
       y,
-      label: `New ${defaults.name.toLowerCase()}`,
+      label: equipment[kind].name,
     };
 
     dispatch({ type: "change", update: (items) => [...items, item] });

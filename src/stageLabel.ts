@@ -2,7 +2,7 @@ import { stageBounds } from "./stageGeometry";
 
 export const stageFontFamily = "system-ui, 'Segoe UI', Roboto, sans-serif";
 export const stageLetterSpacing = 0.18;
-export const labelFontSize = 14;
+export const labelFontSize = 18;
 export const labelMaxLength = 40;
 
 const labelMargin = 4;

@@ -1,8 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 
-const sampleSize = 8;
-const items = (page: Page) => page.locator(".stage-canvas > g");
+const sampleSize = 9;
+const items = (page: Page) => page.locator(".stage-item");
 const labelField = (page: Page) => page.getByLabel("Equipment label");
 const item = (page: Page, label: string) => items(page).filter({ hasText: label });
 
@@ -36,18 +36,53 @@ async function placeCursorAtEnd(page: Page) {
   );
 }
 
+async function dragFromPanel(page: Page, name: string, x: number, y: number) {
+  const button = await page.getByRole("button", { name }).boundingBox();
+  await drag(page, { x: button!.x + 20, y: button!.y + 20 }, await stagePoint(page, x, y));
+}
+
+async function exportPng(page: Page) {
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download PNG" }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe("stage-plot.png");
+  return readFile(await file.path());
+}
+
+// Safari's engine renders gradients with tiny variations, so exact bytes can't be compared.
+function largestColorDifference(page: Page, images: Buffer[]) {
+  return page.evaluate(
+    async (sources) => {
+      const [a, b] = await Promise.all(
+        sources.map(async (source) => {
+          const image = new Image();
+          image.src = `data:image/png;base64,${source}`;
+          await image.decode();
+          const canvas = document.createElement("canvas");
+          canvas.width = image.width;
+          canvas.height = image.height;
+          const context = canvas.getContext("2d")!;
+          context.drawImage(image, 0, 0);
+          return context.getImageData(0, 0, image.width, image.height).data;
+        }),
+      );
+      return a.reduce((largest, value, i) => Math.max(largest, Math.abs(value - b[i])), 0);
+    },
+    images.map((image) => image.toString("base64")),
+  );
+}
+
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
   await expect(items(page)).toHaveCount(sampleSize);
 });
 
 test("adds equipment by click and by drag", async ({ page }) => {
-  await page.getByRole("button", { name: "Microphone" }).click();
-  await expect(item(page, "New microphone")).toHaveCount(1);
+  await page.getByRole("button", { name: "Vocal mic" }).click();
+  await expect(item(page, "Vocal mic")).toHaveCount(1);
 
-  const button = await page.getByRole("button", { name: "Amplifier" }).boundingBox();
-  await drag(page, { x: button!.x + 20, y: button!.y + 20 }, await stagePoint(page, 220, 200));
-  await expect(item(page, "New amplifier")).toHaveCount(1);
+  await dragFromPanel(page, "Floor monitor", 600, 300);
+  await expect(item(page, "Floor monitor")).toHaveCount(1);
   await expect(items(page)).toHaveCount(sampleSize + 2);
 });
 
@@ -55,31 +90,31 @@ test("moves an item, and removes it when dragged off the stage", async ({ page }
   const label = item(page, "Guitar amp").locator("text");
   const before = await label.boundingBox();
   const target = await stagePoint(page, 80, 60);
-  await drag(page, await stagePoint(page, 150, 130), target);
+  await drag(page, await stagePoint(page, 170, 80), target);
   await expect.poll(async () => (await label.boundingBox())!.x).toBeLessThan(before!.x - 20);
 
-  await drag(page, target, await stagePoint(page, 300, 390));
+  await drag(page, target, await stagePoint(page, 300, 550));
   await expect(item(page, "Guitar amp")).toHaveCount(0);
 });
 
 test("deletes with the button and keys, but not while typing", async ({ page }) => {
-  await clickStage(page, 150, 130);
+  await clickStage(page, 170, 80);
   await page.getByRole("button", { name: "Delete" }).click();
   await expect(items(page)).toHaveCount(sampleSize - 1);
 
-  await clickStage(page, 450, 130);
+  await clickStage(page, 640, 80);
   await placeCursorAtEnd(page);
   await labelField(page).press("Backspace");
   await expect(labelField(page)).toHaveValue("Bass am");
   await expect(items(page)).toHaveCount(sampleSize - 1);
 
-  await clickStage(page, 450, 130);
+  await clickStage(page, 640, 80);
   await page.keyboard.press("Delete");
   await expect(items(page)).toHaveCount(sampleSize - 2);
 });
 
 test("undoes and redoes a rename as one step", async ({ page }) => {
-  await clickStage(page, 150, 130);
+  await clickStage(page, 170, 80);
   await placeCursorAtEnd(page);
   await labelField(page).pressSequentially(" left");
   await expect(labelField(page)).toHaveValue("Guitar amp left");
@@ -93,7 +128,7 @@ test("undoes and redoes a rename as one step", async ({ page }) => {
 });
 
 test("restores the stage after a refresh, and resets it", async ({ page }) => {
-  await page.getByRole("button", { name: "Microphone" }).click();
+  await page.getByRole("button", { name: "Vocal mic" }).click();
   await labelField(page).fill("Saxophone");
   await page.reload();
   await expect(item(page, "Saxophone")).toHaveCount(1);
@@ -105,24 +140,19 @@ test("restores the stage after a refresh, and resets it", async ({ page }) => {
 });
 
 test("exports a PNG without the selection highlight", async ({ page }) => {
-  async function exportPng() {
-    const download = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Download PNG" }).click();
-    const file = await download;
-    expect(file.suggestedFilename()).toBe("stage-plot.png");
-    return readFile(await file.path());
-  }
-
-  const unselected = await exportPng();
+  const unselected = await exportPng(page);
   expect(unselected.readUInt32BE(16)).toBe(2400);
   expect(unselected.readUInt32BE(20)).toBe(1600);
 
-  await clickStage(page, 150, 130);
+  await clickStage(page, 170, 80);
   await expect(page.locator(".selection-highlight")).toHaveCount(1);
-  expect((await exportPng()).equals(unselected)).toBe(true);
+  expect(await largestColorDifference(page, [unselected, await exportPng(page)])).toBeLessThan(6);
 
-  await labelField(page).fill("Changed");
-  expect((await exportPng()).equals(unselected)).toBe(false);
+  await page.emulateMedia({ colorScheme: "dark" });
+  expect(await largestColorDifference(page, [unselected, await exportPng(page)])).toBeLessThan(6);
+
+  await labelField(page).fill('Bass & <DI> "Ω"');
+  expect(await largestColorDifference(page, [unselected, await exportPng(page)])).toBeGreaterThan(50);
 });
 
 test("fits the window, and hiding the panel gives the stage more room", async ({ page }) => {
@@ -146,10 +176,137 @@ test("fits the window, and hiding the panel gives the stage more room", async ({
 
 test("has no sideways scrolling on a small phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
-  await clickStage(page, 150, 130);
+  await clickStage(page, 170, 80);
   await expect(labelField(page)).toBeVisible();
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBe(0);
+});
+
+test("shows a message when the export fails", async ({ page }) => {
+  await page.evaluate(() => {
+    HTMLCanvasElement.prototype.toBlob = (callback) => callback(null);
+  });
+  await page.getByRole("button", { name: "Download PNG" }).click();
+  await expect(page.getByRole("alert")).toBeVisible();
+});
+
+test("filters equipment by category and search", async ({ page }) => {
+  const panel = page.getByRole("complementary", { name: "Equipment" });
+  const search = page.getByRole("searchbox", { name: "Search equipment" });
+  const cards = panel.locator(".equipment-buttons button");
+  const all = await cards.count();
+
+  await panel.getByRole("button", { name: "Amps" }).click();
+  await expect(cards).toHaveText(["Guitar amp"]);
+
+  await search.fill("wedge");
+  await expect(cards).toHaveText(["Floor monitor"]);
+  await expect(panel.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
+
+  await search.fill("tuba");
+  await expect(panel.getByText("No matching equipment.")).toBeVisible();
+  await search.fill("");
+  await expect(cards).toHaveCount(all);
+});
+
+test("leaves the stage alone while typing in the search", async ({ page }) => {
+  const search = page.getByRole("searchbox", { name: "Search equipment" });
+  await page.getByRole("button", { name: "Vocal mic" }).click();
+  await search.fill("am");
+  await search.press("Backspace");
+  await search.press("ControlOrMeta+z");
+  await expect(items(page)).toHaveCount(sampleSize + 1);
+});
+
+test("keeps equipment and long labels inside the stage at every corner", async ({ page }) => {
+  const stage = page.locator(".stage-canvas > rect");
+
+  for (const name of ["Drum kit", "Vocal mic", "Floor monitor", "Guitarist"]) {
+    for (const [x, y] of [
+      [5, 5],
+      [795, 495],
+    ]) {
+      await dragFromPanel(page, name, x, y);
+      await labelField(page).fill("W".repeat(40));
+      const edge = (await stage.boundingBox())!;
+      const added = items(page).last();
+
+      for (const part of [added.locator("rect").first(), added.locator("> text")]) {
+        const box = (await part.boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(edge.x - 1);
+        expect(box.y).toBeGreaterThanOrEqual(edge.y - 1);
+        expect(box.x + box.width).toBeLessThanOrEqual(edge.x + edge.width + 1);
+        expect(box.y + box.height).toBeLessThanOrEqual(edge.y + edge.height + 1);
+      }
+    }
+  }
+});
+
+test("ignores shortcuts during a drag", async ({ page }) => {
+  await clickStage(page, 170, 80);
+  const start = await stagePoint(page, 170, 80);
+  const end = await stagePoint(page, 280, 250);
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(end.x, end.y, { steps: 5 });
+  await expect(page.locator(".drag-preview")).toBeVisible();
+  await page.keyboard.press("Delete");
+  await page.keyboard.press("ControlOrMeta+z");
+  await page.mouse.up();
+  await expect(items(page)).toHaveCount(sampleSize);
+
+  await page.keyboard.press("ControlOrMeta+Backspace");
+  await expect(items(page)).toHaveCount(sampleSize);
+});
+
+test("undoes moving, removing and resetting", async ({ page }) => {
+  const undo = page.getByRole("button", { name: "Undo" });
+  const amp = item(page, "Guitar amp").locator("> text");
+  const before = await amp.boundingBox();
+
+  await drag(page, await stagePoint(page, 170, 80), await stagePoint(page, 280, 250));
+  await expect.poll(() => amp.boundingBox()).not.toEqual(before);
+  await undo.click();
+  await expect.poll(() => amp.boundingBox()).toEqual(before);
+
+  await drag(page, await stagePoint(page, 170, 80), await stagePoint(page, 300, 550));
+  await expect(items(page)).toHaveCount(sampleSize - 1);
+
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(items(page)).toHaveCount(sampleSize - 1);
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(items(page)).toHaveCount(sampleSize);
+
+  await undo.click();
+  await expect(items(page)).toHaveCount(sampleSize - 1);
+  await undo.click();
+  await expect(items(page)).toHaveCount(sampleSize);
+
+  // Ctrl+Y, and Ctrl+Shift+Z on a Greek keyboard.
+  await page.keyboard.press("Control+y");
+  await expect(items(page)).toHaveCount(sampleSize - 1);
+  await page.evaluate(() =>
+    window.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Ζ", code: "KeyZ", ctrlKey: true, shiftKey: true }),
+    ),
+  );
+  await expect(items(page)).toHaveCount(sampleSize);
+});
+
+test("converts a stage saved by the previous version", async ({ page }) => {
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "stage-plot-builder:items:v1",
+      '[{"id":"a","kind":"amp","x":300,"y":180,"label":"Old amp"}]',
+    );
+  });
+  await page.reload();
+  await expect(item(page, "Old amp")).toHaveCount(1);
+  await expect(items(page)).toHaveCount(1);
+  await page.reload();
+  await expect(item(page, "Old amp")).toHaveCount(1);
 });

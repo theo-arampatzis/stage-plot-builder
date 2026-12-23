@@ -7,8 +7,8 @@ import {
   type StageHistoryAction,
 } from "./stageHistory";
 
-const mic: StageItem = { id: "mic", kind: "mic", x: 100, y: 100, label: "Mic" };
-const amp: StageItem = { id: "amp", kind: "amp", x: 200, y: 100, label: "Amp" };
+const mic: StageItem = { id: "mic", kind: "vocal-mic", x: 100, y: 100, label: "Mic" };
+const amp: StageItem = { id: "amp", kind: "guitar-amp", x: 200, y: 100, label: "Amp" };
 
 function change(items: StageItem[], group?: string): StageHistoryAction {
   return { type: "change", update: () => items, group };
