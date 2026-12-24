@@ -492,8 +492,9 @@ test("names the plot, and adds the name to the image", async ({ page }) => {
 
 test("edits an item using only the keyboard", async ({ page, browserName }) => {
   await page.getByLabel("Stage depth").focus();
-  // Safari skips some controls with Tab unless Option is held.
-  await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
+  // On a Mac, Safari skips some controls with Tab unless Option is held.
+  const needsOption = browserName === "webkit" && process.platform === "darwin";
+  await page.keyboard.press(needsOption ? "Alt+Tab" : "Tab");
   const drumKit = page.getByRole("button", { name: "Drum kit", exact: true }).last();
   await expect(drumKit).toBeFocused();
 
