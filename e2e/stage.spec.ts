@@ -37,7 +37,9 @@ async function placeCursorAtEnd(page: Page) {
 }
 
 async function dragFromPanel(page: Page, name: string, x: number, y: number) {
-  const button = await page.getByRole("button", { name }).boundingBox();
+  const card = page.getByRole("button", { name, exact: true });
+  await card.scrollIntoViewIfNeeded();
+  const button = await card.boundingBox();
   await drag(page, { x: button!.x + 20, y: button!.y + 20 }, await stagePoint(page, x, y));
 }
 
@@ -223,7 +225,7 @@ test("leaves the stage alone while typing in the search", async ({ page }) => {
 test("keeps equipment and long labels inside the stage at every corner", async ({ page }) => {
   const stage = page.locator(".stage-canvas > rect");
 
-  for (const name of ["Drum kit", "Vocal mic", "Floor monitor", "Stage keyboard", "Bass guitar"]) {
+  for (const name of ["Drum kit", "Vocal mic", "Floor monitor", "Stage keyboard", "Bass guitar", "Bassist", "Drummer"]) {
     for (const [x, y] of [
       [5, 5],
       [795, 495],

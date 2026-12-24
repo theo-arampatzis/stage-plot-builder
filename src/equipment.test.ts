@@ -13,6 +13,7 @@ describe("findEquipment", () => {
   it("searches names and keywords, ignoring case and word order", () => {
     expect(findEquipment("WEDGE", null)).toEqual(["floor-monitor"]);
     expect(findEquipment("mic vocal", null)).toEqual(["vocal-mic"]);
+    expect(findEquipment("cajon", null)).toEqual(["cajon"]);
     expect(findEquipment("tuba", null)).toEqual([]);
   });
 });

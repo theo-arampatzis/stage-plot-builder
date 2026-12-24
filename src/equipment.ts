@@ -1,16 +1,25 @@
 import type { ComponentType } from "react";
 import AcousticGuitarArt from "./equipment-art/AcousticGuitarArt";
 import BassAmpArt from "./equipment-art/BassAmpArt";
+import BassistArt from "./equipment-art/BassistArt";
 import BassGuitarArt from "./equipment-art/BassGuitarArt";
+import CajonArt from "./equipment-art/CajonArt";
 import DiBoxArt from "./equipment-art/DiBoxArt";
 import DrumKitArt from "./equipment-art/DrumKitArt";
+import DrummerArt from "./equipment-art/DrummerArt";
 import ElectricGuitarArt from "./equipment-art/ElectricGuitarArt";
+import ElectronicDrumKitArt from "./equipment-art/ElectronicDrumKitArt";
 import GuitarAmpArt from "./equipment-art/GuitarAmpArt";
 import GuitaristArt from "./equipment-art/GuitaristArt";
+import InstrumentMicArt from "./equipment-art/InstrumentMicArt";
 import KeyboardArt from "./equipment-art/KeyboardArt";
+import KeyboardistArt from "./equipment-art/KeyboardistArt";
+import MainSpeakerArt from "./equipment-art/MainSpeakerArt";
 import MicrophoneArt from "./equipment-art/MicrophoneArt";
+import MixingDeskArt from "./equipment-art/MixingDeskArt";
 import MonitorArt from "./equipment-art/MonitorArt";
 import PowerStripArt from "./equipment-art/PowerStripArt";
+import SingerArt from "./equipment-art/SingerArt";
 
 export const equipmentCategories = [
   { id: "drums", name: "Drums" },
@@ -41,6 +50,20 @@ const catalogue = {
     keywords: "drums drummer cymbals percussion",
     Art: DrumKitArt,
     box: { left: -88, top: -70, right: 80, bottom: 56 },
+  },
+  "electronic-drum-kit": {
+    name: "Electronic drum kit",
+    category: "drums",
+    keywords: "drums drummer pads module percussion",
+    Art: ElectronicDrumKitArt,
+    box: { left: -70, top: -62, right: 63, bottom: 54 },
+  },
+  cajon: {
+    name: "Cajón",
+    category: "drums",
+    keywords: "cajon box drum percussion",
+    Art: CajonArt,
+    box: { left: -17, top: -25, right: 20, bottom: 28 },
   },
   "electric-guitar": {
     name: "Electric guitar",
@@ -91,12 +114,33 @@ const catalogue = {
     Art: MicrophoneArt,
     box: { left: -20, top: -49, right: 33, bottom: 46 },
   },
+  "instrument-mic": {
+    name: "Instrument mic",
+    category: "mics",
+    keywords: "microphone short stand amp drum",
+    Art: InstrumentMicArt,
+    box: { left: -19, top: -30, right: 17, bottom: 28 },
+  },
+  "main-speaker": {
+    name: "Main speaker",
+    category: "audio",
+    keywords: "pa loudspeaker foh front tripod",
+    Art: MainSpeakerArt,
+    box: { left: -37, top: -39, right: 37, bottom: 39 },
+  },
   "floor-monitor": {
     name: "Floor monitor",
     category: "audio",
     keywords: "wedge speaker foldback",
     Art: MonitorArt,
     box: { left: -32, top: -21, right: 34, bottom: 25 },
+  },
+  "mixing-desk": {
+    name: "Mixing desk",
+    category: "audio",
+    keywords: "mixer console sound faders",
+    Art: MixingDeskArt,
+    box: { left: -45, top: -29, right: 48, bottom: 32 },
   },
   "di-box": {
     name: "DI box",
@@ -112,12 +156,40 @@ const catalogue = {
     Art: PowerStripArt,
     box: { left: -40, top: -13, right: 28, bottom: 9 },
   },
+  singer: {
+    name: "Singer",
+    category: "people",
+    keywords: "vocalist vocals musician person",
+    Art: SingerArt,
+    box: { left: -34, top: -15, right: 55, bottom: 38 },
+  },
   guitarist: {
     name: "Guitarist",
     category: "people",
     keywords: "guitar player musician person",
     Art: GuitaristArt,
     box: { left: -33, top: -16, right: 54, bottom: 38 },
+  },
+  bassist: {
+    name: "Bassist",
+    category: "people",
+    keywords: "bass guitar player musician person",
+    Art: BassistArt,
+    box: { left: -33, top: -16, right: 68, bottom: 38 },
+  },
+  keyboardist: {
+    name: "Keyboard player",
+    category: "people",
+    keywords: "keyboardist pianist keys musician person",
+    Art: KeyboardistArt,
+    box: { left: -34, top: -20, right: 34, bottom: 41 },
+  },
+  drummer: {
+    name: "Drummer",
+    category: "people",
+    keywords: "drums player sticks musician person",
+    Art: DrummerArt,
+    box: { left: -35, top: -16, right: 35, bottom: 52 },
   },
 } satisfies Record<string, EquipmentEntry>;
 
