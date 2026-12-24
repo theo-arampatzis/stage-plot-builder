@@ -6,6 +6,8 @@ A browser-based stage plot builder for bands and live sound crews.
 
 A stage plot shows a venue's sound crew where each musician, microphone, amp and monitor goes on stage. This app lets you lay one out by dragging equipment onto a stage drawn to scale.
 
+**[Open the live demo](https://theo-arampatzis.github.io/stage-plot-builder/)**
+
 ![Stage Plot Builder with a five-piece band on an 8 by 5 metre stage and the singer selected](docs/screenshot.png)
 
 ## Features
@@ -90,7 +92,6 @@ While `npm run dev` is running, `/art-preview.html` shows every drawing up close
 
 ## Roadmap
 
-- Live demo
 - Input and channel list
 - Export to PDF
 - Several saved plots
