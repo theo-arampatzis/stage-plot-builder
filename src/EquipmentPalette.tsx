@@ -35,7 +35,7 @@ export default function EquipmentPalette({
   const kinds = findEquipment(search, category);
 
   return (
-    <aside
+    <section
       id="equipment-panel"
       className="equipment-palette"
       aria-label="Equipment"
@@ -90,6 +90,6 @@ export default function EquipmentPalette({
           {kinds.length === 0 && "No matching equipment."}
         </p>
       </div>
-    </aside>
+    </section>
   );
 }

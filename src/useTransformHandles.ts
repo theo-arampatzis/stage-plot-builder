@@ -7,6 +7,7 @@ import {
   type ItemTransform,
 } from "./stageEditing";
 import { getSvgPosition, type StagePosition } from "./stageGeometry";
+import { usePointerRelease } from "./usePointerRelease";
 
 type HandleDrag = {
   pointerId: number;
@@ -36,12 +37,14 @@ export function useTransformHandles({
     return screenMatrix ? getSvgPosition(screenMatrix, event.clientX, event.clientY) : null;
   }
 
-  function endHandleDrag(event: PointerEvent) {
+  function endHandleDrag(event: { pointerId: number }) {
     if (handleDrag.current?.pointerId !== event.pointerId) return;
 
     handleDrag.current = null;
     onTransformEnd();
   }
+
+  usePointerRelease(endHandleDrag);
 
   function getHandleProps(item: StageItem, mode: HandleDrag["mode"]) {
     return {

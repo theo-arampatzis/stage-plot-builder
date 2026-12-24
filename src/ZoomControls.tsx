@@ -9,6 +9,8 @@ export default function ZoomControls({
   zoomBy,
   showAll,
 }: Pick<StageViewControls, "zoom" | "zoomBy" | "showAll">) {
+  const level = zoom === 1 ? "Fit" : `${Math.round(zoom * 100)}%`;
+
   return (
     <div className="zoom-controls" role="group" aria-label="Zoom">
       <button
@@ -24,12 +26,12 @@ export default function ZoomControls({
       <button
         type="button"
         className="zoom-level"
-        aria-label={`Show the whole stage (now ${Math.round(zoom * 100)}%)`}
+        aria-label={`${level}, show the whole stage`}
         title="Show the whole stage"
         aria-disabled={zoom === 1}
         onClick={showAll}
       >
-        {zoom === 1 ? "Fit" : `${Math.round(zoom * 100)}%`}
+        {level}
       </button>
       <button
         type="button"

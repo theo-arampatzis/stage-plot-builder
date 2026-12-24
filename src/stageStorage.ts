@@ -215,6 +215,19 @@ export function deletePlot(id: string) {
   }
 }
 
+/** Calls back when another tab saves a plot, or deletes one. Returns a function that stops it. */
+export function watchPlots(onChange: (id: string, plot: StagePlot | null) => void) {
+  function handleStorage({ key }: StorageEvent) {
+    if (!key?.startsWith(plotKeyPrefix)) return;
+
+    const id = key.slice(plotKeyPrefix.length);
+    onChange(id, readPlot(id)?.plot ?? null);
+  }
+
+  window.addEventListener("storage", handleStorage);
+  return () => window.removeEventListener("storage", handleStorage);
+}
+
 export function loadGridSetting() {
   try {
     return localStorage.getItem(gridStorageKey) !== "off";

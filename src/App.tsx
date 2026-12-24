@@ -26,15 +26,12 @@ import {
   duplicateItem,
   getOverlaps,
   moveItem,
-  nudgeItem,
   removeItem,
   reorderItem,
   resetItemSize,
   resizeItem,
   resizeStage,
   rotateItem,
-  rotationStep,
-  scaleStep,
   toggleItemLabel,
   transformItem,
   type ItemTransform,
@@ -50,25 +47,17 @@ import {
   saveCurrentPlot,
   saveGridSetting,
   savePlot,
+  watchPlots,
   type SavedPlot,
 } from "./stageStorage";
 import { useEquipmentDrag } from "./useEquipmentDrag";
+import { useShortcuts } from "./useShortcuts";
 import { useStageView } from "./useStageView";
 import { useTransformHandles } from "./useTransformHandles";
 import "./App.css";
 
 // Screens where the open equipment panel would cover most of the stage.
 const smallScreen = "(max-width: 720px), (max-height: 540px) and (min-aspect-ratio: 4/3)";
-
-// Centimetres per arrow key press, and with Shift.
-const nudge = 5;
-const largeNudge = 50;
-const arrowDirections: Record<string, StagePosition> = {
-  ArrowLeft: { x: -1, y: 0 },
-  ArrowRight: { x: 1, y: 0 },
-  ArrowUp: { x: 0, y: -1 },
-  ArrowDown: { x: 0, y: 1 },
-};
 
 /** Tells screen readers what an edit did. Leaves out the label, which is read while typing. */
 function describeItem({ kind, x, y, rotation = 0, scale = 1 }: StageItem) {
@@ -81,10 +70,11 @@ function describeItem({ kind, x, y, rotation = 0, scale = 1 }: StageItem) {
   ].join(", ");
 }
 
-function getShortcutKey(event: KeyboardEvent) {
-  // Non-Latin layouts report their own letters, so fall back to the physical key.
-  const key = /^[a-z]$/i.test(event.key) ? event.key : event.code.replace("Key", "");
-  return key.toLowerCase();
+function listPlots(openId: string, openPlot: StagePlot): SavedPlot[] {
+  const saved = loadPlots();
+  const isSaved = saved.some(({ id }) => id === openId);
+  // An untouched sample is open, but not saved.
+  return isSaved ? saved : [{ id: openId, plot: openPlot, updatedAt: 0 }, ...saved];
 }
 
 export default function App() {
@@ -133,37 +123,32 @@ export default function App() {
     onTapEmpty: () => setSelectedId(null),
   });
   const selectedItem = plot.items.find((item) => item.id === selectedId);
-  const activeId = selectedItem?.id ?? null;
   const draggedEquipment = dragPreview?.equipment;
   const draggedId = draggedEquipment && "id" in draggedEquipment ? draggedEquipment.id : null;
-  const isDragging = dragPreview !== null;
 
-  const isChoosingPlot = plots !== null;
+  useShortcuts({
+    itemId: selectedItem?.id ?? null,
+    isOff: dragPreview !== null || plots !== null,
+    dispatch,
+    onDeselect: () => setSelectedId(null),
+    onDuplicate: duplicateEquipment,
+    onRemove: removeEquipment,
+  });
 
   useEffect(() => {
     saveCurrentPlot(plotId, plot);
   }, [plotId, plot]);
   useEffect(() => saveGridSetting(isGridOn), [isGridOn]);
 
-  useEffect(() => {
-    function handleHistoryShortcut(event: KeyboardEvent) {
-      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
-
-      const key = getShortcutKey(event);
-      const isRedo = (key === "z" && event.shiftKey) || (key === "y" && event.ctrlKey);
-      if (key !== "z" && !isRedo) return;
-
-      // The search field keeps its own undo.
-      if (event.target instanceof HTMLInputElement && event.target.type === "search") return;
-
-      // Also replaces the label field's own undo, so a rename is one step.
-      event.preventDefault();
-      if (!isDragging && !isChoosingPlot) dispatch({ type: isRedo ? "redo" : "undo" });
-    }
-
-    window.addEventListener("keydown", handleHistoryShortcut);
-    return () => window.removeEventListener("keydown", handleHistoryShortcut);
-  }, [isDragging, isChoosingPlot]);
+  // Follows edits in another tab, which this one would otherwise overwrite.
+  useEffect(
+    () =>
+      watchPlots((id, changed) => {
+        if (id === plotId && changed) dispatch({ type: "open", plot: changed });
+        setPlots((plots) => plots && listPlots(plotId, plot));
+      }),
+    [plotId, plot],
+  );
 
   function addEquipment(kind: EquipmentKind, position?: StagePosition) {
     const { x, y } = position ?? findOpenPosition({ kind }, plot, view.visibleCenter);
@@ -268,10 +253,7 @@ export default function App() {
 
   function showPlots() {
     setCanSave(saveCurrentPlot(plotId, plot));
-    const saved = loadPlots();
-    const isSaved = saved.some(({ id }) => id === plotId);
-    // An untouched sample is open, but not saved.
-    setPlots(isSaved ? saved : [{ id: plotId, plot, updatedAt: 0 }, ...saved]);
+    setPlots(listPlots(plotId, plot));
   }
 
   function openPlot(id: string, plot: StagePlot) {
@@ -355,70 +337,6 @@ export default function App() {
     setSelectedId(null);
   }
 
-  useEffect(() => {
-    if (activeId === null || isDragging || isChoosingPlot) return;
-    const id = activeId;
-
-    function handleEditingShortcut(event: KeyboardEvent) {
-      if (event.target instanceof HTMLInputElement || event.altKey) return;
-      // Keys pressed in the channel list or a menu are not for the item on the stage.
-      const target = event.target instanceof Element ? event.target : null;
-      if (target?.closest(".channel-panel, .download-menu")) return;
-
-      if (event.ctrlKey || event.metaKey) {
-        if (getShortcutKey(event) !== "d" || event.shiftKey) return;
-        // The browser would bookmark the page.
-        event.preventDefault();
-        if (!event.repeat) duplicateEquipment(id);
-        return;
-      }
-
-      const direction = Object.hasOwn(arrowDirections, event.key)
-        ? arrowDirections[event.key]
-        : null;
-      if (event.key === "Escape") {
-        setSelectedId(null);
-      } else if (event.key === "Delete" || event.key === "Backspace") {
-        removeEquipment(id);
-      } else if (direction) {
-        const step = event.shiftKey ? largeNudge : nudge;
-        dispatch({
-          type: "change",
-          group: `nudge:${id}`,
-          update: (plot) => nudgeItem(plot, id, direction.x * step, direction.y * step),
-        });
-      } else if (getShortcutKey(event) === "r") {
-        dispatch({
-          type: "change",
-          group: `rotate:${id}`,
-          update: (plot) => rotateItem(plot, id, event.shiftKey ? -rotationStep : rotationStep),
-        });
-      } else if (["+", "=", "-", "_"].includes(event.key)) {
-        const change = event.key === "+" || event.key === "=" ? scaleStep : -scaleStep;
-        dispatch({
-          type: "change",
-          group: `resize:${id}`,
-          update: (plot) => resizeItem(plot, id, change),
-        });
-      } else {
-        return;
-      }
-      event.preventDefault();
-    }
-
-    // Holding a key down is one undo step.
-    function endHeldKey(event: KeyboardEvent) {
-      if (!(event.target instanceof HTMLInputElement)) dispatch({ type: "endGroup" });
-    }
-
-    window.addEventListener("keydown", handleEditingShortcut);
-    window.addEventListener("keyup", endHeldKey);
-    return () => {
-      window.removeEventListener("keydown", handleEditingShortcut);
-      window.removeEventListener("keyup", endHeldKey);
-    };
-  }, [activeId, isDragging, isChoosingPlot]);
-
   async function exportPlot(format: DownloadFormat) {
     if (!stage.current) return;
 
@@ -455,7 +373,12 @@ export default function App() {
         onExport={exportPlot}
       />
       <div className="workspace">
-        <div id="side-panel" className="side-panel" hidden={!isPanelOpen}>
+        <aside
+          id="side-panel"
+          className="side-panel"
+          aria-label="Side panel"
+          hidden={!isPanelOpen}
+        >
           <div className="panel-tabs" role="group" aria-label="Panel">
             <button
               type="button"
@@ -494,7 +417,7 @@ export default function App() {
               onToggleInImage={() => changeChannels(toggleChannelsInImage)}
             />
           )}
-        </div>
+        </aside>
         <main className="stage-area">
           {selectedItem ? (
             <SelectionBar

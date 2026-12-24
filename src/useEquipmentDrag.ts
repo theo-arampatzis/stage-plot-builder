@@ -8,6 +8,7 @@ import {
   type StagePosition,
 } from "./stageGeometry";
 import type { StageSize } from "./stagePlot";
+import { usePointerRelease } from "./usePointerRelease";
 
 // Palette equipment only has a kind; equipment already on the stage is a full item.
 type DraggedEquipment = ItemShape | StageItem;
@@ -164,7 +165,7 @@ export function useEquipmentDrag({
     }
   }
 
-  function cancelEquipmentPointer(event: PointerEvent) {
+  function cancelEquipmentPointer(event: { pointerId: number }) {
     if (equipmentPointer.current?.pointerId !== event.pointerId) return;
 
     suppressPointerClick.current = equipmentPointer.current.moved;
@@ -183,6 +184,9 @@ export function useEquipmentDrag({
     suppressPointerClick.current = false;
     return activate;
   }
+
+  // After the handlers below, so it only finds drags that they missed.
+  usePointerRelease(cancelEquipmentPointer);
 
   const equipmentPointerHandlers = {
     onPointerMove: moveEquipmentPointer,

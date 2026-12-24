@@ -1,4 +1,4 @@
-import { getLabelScale } from "./stageGeometry";
+import { clampAxis, getLabelScale } from "./stageGeometry";
 import type { StageSize } from "./stagePlot";
 
 export const stageFontFamily = "system-ui, 'Segoe UI', Roboto, sans-serif";
@@ -20,7 +20,5 @@ function measureLabel(label: string) {
 // Centers the label under its equipment, shifting it sideways to stay on the stage.
 export function getLabelX(label: string, x: number, stage: StageSize) {
   const min = (labelMargin + measureLabel(label) / 2) * getLabelScale(stage);
-  const max = stage.width - min;
-
-  return min > max ? (min + max) / 2 : Math.min(max, Math.max(min, x));
+  return clampAxis(x, min, stage.width - min);
 }

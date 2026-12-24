@@ -104,7 +104,7 @@ export default function SelectionBar({
         <button
           type="button"
           className="size-button"
-          aria-label={`Real size (now ${Math.round(scale * 100)}%)`}
+          aria-label={`${Math.round(scale * 100)}%, ${scale === 1 ? "real size" : "back to real size"}`}
           title={scale === 1 ? "Real size" : "Back to real size"}
           aria-disabled={scale === 1}
           onClick={() => onResetSize(id)}

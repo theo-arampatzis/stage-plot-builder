@@ -44,6 +44,7 @@ export default function PlotsDialog({
 }: PlotsDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const isPressedOutside = useRef(false);
 
   useEffect(() => {
     const element = dialog.current;
@@ -66,7 +67,11 @@ export default function PlotsDialog({
         // In development, React closes and reopens it once.
         if (!dialog.current?.open) onClose();
       }}
-      onClick={(event) => closeIf(event.target === event.currentTarget)}
+      // Selecting text in a name can end outside the window, which shouldn't close it.
+      onPointerDown={(event) => {
+        isPressedOutside.current = event.target === event.currentTarget;
+      }}
+      onClick={(event) => closeIf(isPressedOutside.current && event.target === event.currentTarget)}
     >
       <div className="plots-content">
         <header>

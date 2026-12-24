@@ -79,7 +79,7 @@ The app is built with React, TypeScript and Vite. React is its only runtime depe
 
 | File | Responsibility |
 | --- | --- |
-| [`App.tsx`](src/App.tsx) | App state and keyboard shortcuts |
+| [`App.tsx`](src/App.tsx) | App state, and putting the parts together |
 | [`StageCanvas.tsx`](src/StageCanvas.tsx) | The SVG stage and its items |
 | [`EquipmentPalette.tsx`](src/EquipmentPalette.tsx) | Equipment list with categories and search |
 | [`SelectionBar.tsx`](src/SelectionBar.tsx) | Controls for the selected item |
@@ -94,6 +94,7 @@ The app is built with React, TypeScript and Vite. React is its only runtime depe
 | [`stageStorage.ts`](src/stageStorage.ts) | Saving, loading and converting |
 | [`useEquipmentDrag.ts`](src/useEquipmentDrag.ts) | Dragging equipment |
 | [`useTransformHandles.ts`](src/useTransformHandles.ts) | Turning and resizing by hand |
+| [`useShortcuts.ts`](src/useShortcuts.ts) | Keyboard shortcuts |
 | [`useStageView.ts`](src/useStageView.ts) | Zooming and moving around the stage |
 | [`exportStage.ts`](src/exportStage.ts) | Pictures of the stage, and PNG export |
 | [`exportChannels.ts`](src/exportChannels.ts) | The channel list in downloads |

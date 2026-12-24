@@ -187,7 +187,7 @@ test("exports a PNG without the grid and the selection", async ({ page }) => {
 
 test("fits the window, and hiding the panel gives the stage more room", async ({ page }) => {
   const stage = page.locator(".stage-canvas");
-  const panel = page.getByRole("complementary", { name: "Equipment" });
+  const panel = page.locator("#equipment-panel");
   const toggle = page.getByRole("button", { name: "Side panel" });
   const size = await stage.boundingBox();
   const viewport = page.viewportSize()!;
@@ -225,7 +225,7 @@ test("shows a message when the export fails", async ({ page }) => {
 });
 
 test("filters equipment by category and search", async ({ page }) => {
-  const panel = page.getByRole("complementary", { name: "Equipment" });
+  const panel = page.locator("#equipment-panel");
   const search = page.getByRole("searchbox", { name: "Search equipment" });
   const cards = panel.locator(".equipment-buttons button");
   const all = await cards.count();
@@ -457,7 +457,7 @@ test("turns and resizes with the handles, one undo step each", async ({ page }) 
 
   await dragHandle(page, "resize", 440, 278);
   await expect(art).toHaveAttribute("transform", "translate(400 250) rotate(0) scale(0.5)");
-  await page.getByRole("button", { name: "Real size (now 50%)" }).click();
+  await page.getByRole("button", { name: "50%, back to real size" }).click();
   await expect(art).toHaveAttribute("transform", "translate(400 250) rotate(0) scale(1)");
 
   await page.keyboard.press("-");
@@ -466,6 +466,30 @@ test("turns and resizes with the handles, one undo step each", async ({ page }) 
   await expect(art).toHaveAttribute("transform", /scale\(0\.9\)/);
   await page.reload();
   await expect(art).toHaveAttribute("transform", /scale\(0\.9\)/);
+});
+
+test("can drag again after a key ended a drag", async ({ page }) => {
+  const art = item(page, "Drum kit").locator("> g");
+  await clickStage(page, 400, 90);
+  const handle = (await page.locator(".rotate-handle").boundingBox())!;
+  await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+  await page.mouse.down();
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await drag(page, await stagePoint(page, 400, 90), await stagePoint(page, 400, 250));
+  await dragHandle(page, "rotate", 550, 250);
+  await expect(art).toHaveAttribute("transform", /rotate\(90\)/);
+
+  // Deleting an item while it is pressed.
+  await card(page, "Cajón").click();
+  const box = (await item(page, "Cajón").locator("> g").boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.keyboard.press("Delete");
+  await page.mouse.up();
+  await expect(items(page)).toHaveCount(sampleSize);
+  await drag(page, await stagePoint(page, 400, 250), await stagePoint(page, 300, 250));
+  await expect(art).toHaveAttribute("transform", /^translate\(300 /);
 });
 
 test("snaps to the grid until it is turned off", async ({ page }) => {
@@ -697,6 +721,34 @@ test("keeps several plots", async ({ page }) => {
   await expect(items(page)).toHaveCount(1);
 });
 
+test("shows edits from another tab instead of overwriting them", async ({ page, context }) => {
+  const name = page.getByLabel("Plot name");
+  await name.fill("First tab");
+  const otherTab = await context.newPage();
+  await otherTab.goto("/");
+  await expect(otherTab.getByLabel("Plot name")).toHaveValue("First tab");
+  await otherTab.getByLabel("Plot name").fill("Second tab");
+  await otherTab.locator("#equipment-panel").getByRole("button", { name: "Cajón" }).click();
+
+  await expect(name).toHaveValue("Second tab");
+  await expect(items(page)).toHaveCount(sampleSize + 1);
+  await page.getByRole("button", { name: "My plots" }).click();
+  await expect(page.getByLabel("Name of Second tab")).toBeVisible();
+  await otherTab.getByLabel("Plot name").fill("Renamed");
+  await expect(page.getByLabel("Name of Renamed")).toBeVisible();
+});
+
+test("keeps the plots window open when selecting text ends outside it", async ({ page }) => {
+  const plots = page.getByRole("dialog", { name: "My plots" });
+  await page.getByRole("button", { name: "My plots" }).click();
+  const box = (await plots.locator(".plot-list input").first().boundingBox())!;
+  await drag(page, { x: box.x + 20, y: box.y + box.height / 2 }, { x: 5, y: 300 });
+  await expect(plots).toBeVisible();
+
+  await page.mouse.click(5, 300);
+  await expect(plots).toBeHidden();
+});
+
 test("asks before leaving a plot that can't be saved", async ({ page }) => {
   await page.evaluate(() => {
     Storage.prototype.setItem = () => {
@@ -758,9 +810,11 @@ test("zooms and moves around, and still exports the whole stage", async ({ page 
   const drums = item(page, "Drum kit").locator("> g");
   const start = await stagePoint(page, 500, 250);
   await drag(page, start, { x: start.x - 60, y: start.y + 40 });
-  const moved = await stagePoint(page, 500, 250);
-  expect(moved.x).toBeCloseTo(start.x - 60, 0);
-  expect(moved.y).toBeCloseTo(start.y + 40, 0);
+  await expect(async () => {
+    const moved = await stagePoint(page, 500, 250);
+    expect(moved.x).toBeCloseTo(start.x - 60, 0);
+    expect(moved.y).toBeCloseTo(start.y + 40, 0);
+  }).toPass({ timeout: 5000 });
   await expect(drums).toHaveAttribute("transform", /translate\(400 90\)/);
 
   // Equipment dropped back on the panel isn't added to the part of the stage behind it.
@@ -768,7 +822,7 @@ test("zooms and moves around, and still exports the whole stage", async ({ page 
   await drag(page, { x: button.x + 20, y: button.y + 20 }, { x: button.x + 90, y: button.y + 60 });
   await expect(items(page)).toHaveCount(sampleSize);
 
-  await page.getByRole("button", { name: /^Show the whole stage/ }).click();
+  await page.getByRole("button", { name: /show the whole stage$/ }).click();
   await expect.poll(async () => (await amp.boundingBox())!.width).toBeCloseTo(before.width, 0);
 });
 
@@ -849,7 +903,7 @@ test.describe("on a phone", () => {
       { from: { x, y }, to: { x: x - 40, y } },
       { from: { x: x + 40, y }, to: { x: x + 80, y } },
     ]);
-    await expect(page.getByRole("button", { name: /now 300%/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^300%/ })).toBeVisible();
     await expect(art).toHaveAttribute("transform", "translate(400 90) rotate(0) scale(1)");
   });
 
