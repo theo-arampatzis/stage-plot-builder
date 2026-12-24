@@ -54,13 +54,27 @@ const channelNames = (page: Page) =>
     .locator(".channel-name")
     .evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value));
 
-async function exportPng(page: Page, fileName = "stage-plot.png") {
+async function download(page: Page, format: "PNG" | "PDF", fileName: string) {
   const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Download PNG" }).click();
+  await page.getByRole("button", { name: /^Download/ }).click();
+  await page.getByRole("button", { name: format }).click();
   const file = await download;
   // WebKit on Linux replaces spaces in file names.
   expect(file.suggestedFilename().replaceAll("_", " ")).toBe(fileName);
   return readFile(await file.path());
+}
+
+function exportPng(page: Page, fileName = "stage-plot.png") {
+  return download(page, "PNG", fileName);
+}
+
+/** The paper size of every page, in whole millimetres. */
+async function getPdfPages(page: Page, fileName = "stage-plot.pdf") {
+  const text = (await download(page, "PDF", fileName)).toString("latin1");
+  expect(text.startsWith("%PDF-")).toBe(true);
+  return [...text.matchAll(/\/MediaBox \[0 0 (\S+) (\S+)\]/g)].map(([, width, height]) =>
+    [width, height].map((points) => Math.round((Number(points) / 72) * 25.4)).join(" × "),
+  );
 }
 
 // Safari's engine renders gradients with tiny variations, so exact bytes can't be compared.
@@ -155,7 +169,7 @@ test("restores the stage after a refresh, and resets it", async ({ page }) => {
 
 test("exports a PNG without the grid and the selection", async ({ page }) => {
   await showChannels(page);
-  await page.getByLabel("Include in the PNG").uncheck();
+  await page.getByLabel("Include in downloads").uncheck();
   const unselected = await exportPng(page);
   expect(unselected.readUInt32BE(16)).toBe(2400);
   expect(unselected.readUInt32BE(20)).toBe(1600);
@@ -205,7 +219,8 @@ test("shows a message when the export fails", async ({ page }) => {
   await page.evaluate(() => {
     HTMLCanvasElement.prototype.toBlob = (callback) => callback(null);
   });
-  await page.getByRole("button", { name: "Download PNG" }).click();
+  await page.getByRole("button", { name: "Download" }).click();
+  await page.getByRole("button", { name: "PNG" }).click();
   await expect(page.getByRole("alert")).toBeVisible();
 });
 
@@ -481,7 +496,7 @@ test("changes the stage size, and exports it", async ({ page }) => {
   );
 
   await showChannels(page);
-  await page.getByLabel("Include in the PNG").uncheck();
+  await page.getByLabel("Include in downloads").uncheck();
   const image = await exportPng(page);
   expect(image.readUInt32BE(16)).toBe(2400);
   expect(image.readUInt32BE(20)).toBe(1333);
@@ -594,6 +609,44 @@ test("adds the channel list to the image", async ({ page }) => {
   await showChannels(page);
   await page.getByLabel("Channel 1 notes").fill("Hole in the front skin");
   expect((await exportPng(page)).readUInt32BE(20)).toBeGreaterThan(listed.readUInt32BE(20));
+});
+
+test("downloads a PDF on A4 paper", async ({ page }) => {
+  await page.getByLabel("Plot name").fill("Summer tour");
+  expect(await getPdfPages(page, "Summer tour.pdf")).toEqual(["210 × 297"]);
+
+  // A long channel list goes on pages of its own.
+  await clickStage(page, 400, 90);
+  for (let copies = 0; copies < 9; copies++) {
+    await page.getByRole("button", { name: "Duplicate" }).click();
+  }
+  await showChannels(page);
+  await expect.poll(() => channelNames(page)).toHaveLength(84);
+  expect(await getPdfPages(page, "Summer tour.pdf")).toEqual(["297 × 210", "210 × 297", "210 × 297"]);
+
+  await page.getByLabel("Include in downloads").uncheck();
+  expect(await getPdfPages(page, "Summer tour.pdf")).toEqual(["297 × 210"]);
+});
+
+test("closes the download menu without changing the stage", async ({ page }) => {
+  const button = page.getByRole("button", { name: "Download" });
+  const pdf = page.getByRole("button", { name: "PDF" });
+  await clickStage(page, 170, 80);
+  await button.click();
+  const menu = (await page.locator(".download-formats").boundingBox())!;
+  const option = (await pdf.boundingBox())!;
+  expect(option.x + option.width).toBeLessThanOrEqual(menu.x + menu.width);
+  await pdf.focus();
+  await page.keyboard.press("Delete");
+  await page.keyboard.press("Escape");
+  await expect(pdf).toBeHidden();
+  await expect(button).toBeFocused();
+  await expect(labelField(page)).toHaveValue("Guitar amp");
+
+  await button.click();
+  await clickStage(page, 640, 80);
+  await expect(pdf).toBeHidden();
+  await expect(items(page)).toHaveCount(sampleSize);
 });
 
 test("keeps several plots", async ({ page }) => {

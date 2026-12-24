@@ -10,6 +10,10 @@ describe("getFileName", () => {
     ["AC/DC: live?", "AC DC live.png"],
     ["Καλοκαίρι", "Καλοκαίρι.png"],
   ])("turns %j into %j", (name, fileName) => {
-    expect(getFileName(name)).toBe(fileName);
+    expect(getFileName(name, "png")).toBe(fileName);
+  });
+
+  it("ends with the type of the file", () => {
+    expect(getFileName("Tour", "pdf")).toBe("Tour.pdf");
   });
 });

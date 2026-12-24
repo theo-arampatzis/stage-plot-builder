@@ -220,7 +220,7 @@ export default function ChannelList({
         </button>
         <label>
           <input type="checkbox" checked={!channelsHidden} onChange={onToggleInImage} />
-          Include in the PNG
+          Include in downloads
         </label>
       </div>
       <p className="visually-hidden" role="status">

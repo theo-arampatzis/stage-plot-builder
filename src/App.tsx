@@ -1,5 +1,6 @@
 import { useEffect, useReducer, useRef, useState } from "react";
 import ChannelList from "./ChannelList";
+import type { DownloadFormat } from "./DownloadMenu";
 import DragPreview from "./DragPreview";
 import EquipmentPalette from "./EquipmentPalette";
 import Icon from "./Icon";
@@ -18,6 +19,7 @@ import {
   type ChannelText,
 } from "./channels";
 import { equipment, type EquipmentKind, type StageItem } from "./equipment";
+import { downloadStagePdf } from "./exportPdf";
 import { downloadStagePng } from "./exportStage";
 import {
   addItem,
@@ -103,6 +105,7 @@ export default function App() {
   );
   const [panel, setPanel] = useState<"equipment" | "channels">("equipment");
   const [isGridOn, setIsGridOn] = useState(loadGridSetting);
+  const [isExporting, setIsExporting] = useState(false);
   const [exportFailed, setExportFailed] = useState(false);
   const stage = useRef<SVGSVGElement>(null);
   const { dragPreview, cancelEquipmentDrag, ...dragHandlers } = useEquipmentDrag({
@@ -358,8 +361,9 @@ export default function App() {
 
     function handleEditingShortcut(event: KeyboardEvent) {
       if (event.target instanceof HTMLInputElement || event.altKey) return;
-      // Keys pressed in the channel list are not for the item on the stage.
-      if (event.target instanceof Element && event.target.closest(".channel-panel")) return;
+      // Keys pressed in the channel list or a menu are not for the item on the stage.
+      const target = event.target instanceof Element ? event.target : null;
+      if (target?.closest(".channel-panel, .download-menu")) return;
 
       if (event.ctrlKey || event.metaKey) {
         if (getShortcutKey(event) !== "d" || event.shiftKey) return;
@@ -415,15 +419,18 @@ export default function App() {
     };
   }, [activeId, isDragging, isChoosingPlot]);
 
-  async function exportPng() {
+  async function exportPlot(format: DownloadFormat) {
     if (!stage.current) return;
 
     setExportFailed(false);
+    setIsExporting(true);
     try {
-      await downloadStagePng(stage.current, plot);
+      if (format === "pdf") await downloadStagePdf(stage.current, plot);
+      else await downloadStagePng(stage.current, plot);
     } catch {
       setExportFailed(true);
     }
+    setIsExporting(false);
   }
 
   return (
@@ -444,7 +451,8 @@ export default function App() {
         onUndo={() => dispatch({ type: "undo" })}
         onRedo={() => dispatch({ type: "redo" })}
         onReset={resetStage}
-        onExport={exportPng}
+        isExporting={isExporting}
+        onExport={exportPlot}
       />
       <div className="workspace">
         <div id="side-panel" className="side-panel" hidden={!isPanelOpen}>
@@ -510,7 +518,7 @@ export default function App() {
           )}
           {exportFailed && (
             <p className="error-message" role="alert">
-              The image couldn't be created. Please try again.
+              The file couldn't be created. Please try again.
             </p>
           )}
           <div className="stage-frame">

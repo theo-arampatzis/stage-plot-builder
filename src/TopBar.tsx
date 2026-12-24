@@ -1,3 +1,4 @@
+import DownloadMenu, { type DownloadFormat } from "./DownloadMenu";
 import Icon from "./Icon";
 import { plotNameMaxLength } from "./stagePlot";
 
@@ -5,6 +6,7 @@ type TopBarProps = {
   plotName: string;
   isPanelOpen: boolean;
   isGridOn: boolean;
+  isExporting: boolean;
   canUndo: boolean;
   canRedo: boolean;
   onRenamePlot: (name: string) => void;
@@ -15,13 +17,14 @@ type TopBarProps = {
   onUndo: () => void;
   onRedo: () => void;
   onReset: () => void;
-  onExport: () => void;
+  onExport: (format: DownloadFormat) => void;
 };
 
 export default function TopBar({
   plotName,
   isPanelOpen,
   isGridOn,
+  isExporting,
   canUndo,
   canRedo,
   onRenamePlot,
@@ -96,17 +99,7 @@ export default function TopBar({
         <button type="button" onClick={onReset}>
           Reset
         </button>
-        <button
-          type="button"
-          className="primary-button"
-          aria-label="Download PNG"
-          onClick={onExport}
-        >
-          <Icon name="download" />
-          <span>
-            <span className="wide-only">Download </span>PNG
-          </span>
-        </button>
+        <DownloadMenu isBusy={isExporting} onDownload={onExport} />
       </div>
     </header>
   );

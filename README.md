@@ -19,7 +19,7 @@ A stage plot shows a venue's sound crew where each musician, microphone, amp and
 - **Full editing:** move, turn, resize, duplicate, rename and layer items, or hide their labels.
 - **Snapping grid:** items line up with a half-metre grid and the stage's centre lines.
 - **Channel list:** the mics and instruments that the sound engineer connects are listed as you place them. Rename, reorder and add channels, choose the mic or DI box, and add notes.
-- **PNG export:** download a high-resolution image with the plot's name and channel list to print or send to a venue.
+- **PDF and PNG export:** download A4 pages that are ready to print, or one high-resolution image, with the plot's name and channel list.
 - **Several saved plots:** keep one for each band or venue, with a picture of every stage. Open, copy, rename or delete them.
 - **Undo and redo:** step back through up to 100 changes.
 - **Autosave:** your plots are saved in your browser and restored when you return. There is no account or server.
@@ -95,12 +95,13 @@ The app is built with React, TypeScript and Vite. React is its only runtime depe
 | [`useEquipmentDrag.ts`](src/useEquipmentDrag.ts) | Dragging equipment |
 | [`useTransformHandles.ts`](src/useTransformHandles.ts) | Turning and resizing by hand |
 | [`useStageView.ts`](src/useStageView.ts) | Zooming and moving around the stage |
-| [`exportStage.ts`](src/exportStage.ts) | PNG export |
-| [`exportChannels.ts`](src/exportChannels.ts) | The channel list in the PNG |
+| [`exportStage.ts`](src/exportStage.ts) | Pictures of the stage, and PNG export |
+| [`exportChannels.ts`](src/exportChannels.ts) | The channel list in downloads |
+| [`exportPdf.ts`](src/exportPdf.ts) | Laying out the A4 pages |
+| [`pdf.ts`](src/pdf.ts) | Writing the PDF file |
 
 While `npm run dev` is running, `/art-preview.html` shows every drawing up close.
 
 ## Roadmap
 
-- Export to PDF
 - More instruments, such as strings and winds

@@ -9,7 +9,7 @@ export type StagePlot = {
   stage: StageSize;
   items: StageItem[];
   channels: Channel[];
-  /** Leaves the channel list out of the exported image. */
+  /** Leaves the channel list out of the downloaded files. */
   channelsHidden?: boolean;
 };
 
