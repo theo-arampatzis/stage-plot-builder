@@ -630,6 +630,7 @@ test.describe("on a phone", () => {
     await page.getByRole("button", { name: "Zoom in" }).click();
     const start = await stagePoint(page, 500, 250);
     await touchDrag(page, [{ from: start, to: { x: start.x, y: start.y + 300 } }]);
+    // Right after the swipe, when Chromium on Linux sends no click for the tap.
     const drums = await stagePoint(page, 400, 90);
     await page.touchscreen.tap(drums.x, drums.y);
 

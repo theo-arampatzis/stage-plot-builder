@@ -30,6 +30,7 @@ type EquipmentDragOptions = {
   stage: RefObject<SVGSVGElement | null>;
   stageSize: StageSize;
   isSnapping: boolean;
+  onSelect: (id: string) => void;
   onAdd: (kind: EquipmentKind, position: StagePosition) => void;
   onMove: (id: string, position: StagePosition) => void;
   onRemove: (id: string) => void;
@@ -41,6 +42,7 @@ export function useEquipmentDrag({
   stage,
   stageSize,
   isSnapping,
+  onSelect,
   onAdd,
   onMove,
   onRemove,
@@ -137,7 +139,13 @@ export function useEquipmentDrag({
     const releaseTarget = document.elementFromPoint(event.clientX, event.clientY);
     suppressPointerClick.current =
       gesture.moved || !event.currentTarget.contains(releaseTarget);
-    if (!gesture.moved) return;
+    if (!gesture.moved) {
+      // Right after a swipe, browsers send no click for a tap.
+      if ("id" in gesture.equipment && !suppressPointerClick.current) {
+        onSelect(gesture.equipment.id);
+      }
+      return;
+    }
 
     const screenMatrix = stage.current?.getScreenCTM();
     if (!screenMatrix) return;

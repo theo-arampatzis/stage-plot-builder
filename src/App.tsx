@@ -81,6 +81,7 @@ export default function App() {
     stage,
     stageSize: plot.stage,
     isSnapping: isGridOn,
+    onSelect: setSelectedId,
     onAdd: addEquipment,
     onMove: moveEquipment,
     onRemove: removeEquipment,
