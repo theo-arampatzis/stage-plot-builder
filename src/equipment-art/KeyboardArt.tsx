@@ -1,10 +1,5 @@
 import { useId } from "react";
-
-const whiteKeys = 52;
-const keyWidth = 122 / whiteKeys;
-const left = -61;
-// An 88-key keyboard starts on A. These notes have a black key after them: A, C, D, F and G.
-const notesWithBlackKey = [0, 2, 3, 5, 6];
+import PianoKeys from "./PianoKeys";
 
 /** 88-key stage keyboard on a stand, about 130 cm wide. The player stands at the top. */
 export default function KeyboardArt() {
@@ -20,10 +15,6 @@ export default function KeyboardArt() {
         <linearGradient id={`${id}front`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#20242a" />
           <stop offset="1" stopColor="#0c0e10" />
-        </linearGradient>
-        <linearGradient id={`${id}keys`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffffff" />
-          <stop offset="1" stopColor="#dcdfe4" />
         </linearGradient>
         <linearGradient id={`${id}screen`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#7dd3fc" />
@@ -43,19 +34,8 @@ export default function KeyboardArt() {
       <path d="M-65 12H65V15.5Q65 18 62.5 18H-62.5Q-65 18-65 15.5Z" fill={`url(#${id}front)`} />
       <line x1={-64.5} y1={12} x2={64.5} y2={12} stroke="#79828f" strokeWidth={0.4} />
 
-      <rect x={left - 0.6} y={-17.4} width={123.2} height={15.6} rx={0.6} fill="#0b0d10" />
-      {Array.from({ length: whiteKeys }, (_, i) => (
-        <rect key={i} x={left + i * keyWidth + 0.1} y={-17} width={keyWidth - 0.2} height={14.6} rx={0.35} fill={`url(#${id}keys)`} />
-      ))}
-      <rect x={left} y={-2.6} width={122} height={0.8} fill="#b91c1c" />
-      {Array.from({ length: whiteKeys - 1 }, (_, i) =>
-        notesWithBlackKey.includes(i % 7) ? (
-          <g key={i}>
-            <rect x={left + (i + 1) * keyWidth - 0.7} y={-11.6} width={1.4} height={9} rx={0.3} fill="#0b0d10" />
-            <rect x={left + (i + 1) * keyWidth - 0.4} y={-11} width={0.5} height={7.4} rx={0.2} fill="#4b535f" />
-          </g>
-        ) : null,
-      )}
+      <rect x={-61.6} y={-17.4} width={123.2} height={15.6} rx={0.6} fill="#0b0d10" />
+      <PianoKeys left={-61} top={-17} width={122} height={14.6} count={52} firstNote={0} />
 
       <rect x={-11} y={0.6} width={22} height={9} rx={1} fill="#0b0d10" stroke="#6b7482" strokeWidth={0.4} />
       <rect x={-9.8} y={1.7} width={19.6} height={6.8} rx={0.5} fill={`url(#${id}screen)`} />

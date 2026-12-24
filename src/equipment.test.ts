@@ -7,12 +7,12 @@ describe("findEquipment", () => {
   });
 
   it("filters by category", () => {
-    expect(findEquipment("", "amps")).toEqual(["guitar-amp", "bass-amp"]);
+    expect(findEquipment("", "amps")).toEqual(["guitar-amp", "guitar-stack", "bass-amp"]);
   });
 
   it("searches names and keywords, ignoring case and word order", () => {
     expect(findEquipment("WEDGE", null)).toEqual(["floor-monitor"]);
-    expect(findEquipment("mic vocal", null)).toEqual(["vocal-mic"]);
+    expect(findEquipment("mic vocal", null)).toEqual(["vocal-mic", "straight-mic"]);
     expect(findEquipment("cajon", null)).toEqual(["cajon"]);
     expect(findEquipment("tuba", null)).toEqual([]);
   });

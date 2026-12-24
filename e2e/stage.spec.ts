@@ -201,7 +201,7 @@ test("filters equipment by category and search", async ({ page }) => {
   const all = await cards.count();
 
   await panel.getByRole("button", { name: "Amps" }).click();
-  await expect(cards).toHaveText(["Guitar amp", "Bass amp"]);
+  await expect(cards).toHaveText(["Guitar amp", "Guitar amp stack", "Bass amp"]);
 
   await search.fill("wedge");
   await expect(cards).toHaveText(["Floor monitor"]);
@@ -225,7 +225,7 @@ test("leaves the stage alone while typing in the search", async ({ page }) => {
 test("keeps equipment and long labels inside the stage at every corner", async ({ page }) => {
   const stage = page.locator(".stage-canvas > rect");
 
-  for (const name of ["Drum kit", "Vocal mic", "Floor monitor", "Stage keyboard", "Bass guitar", "Bassist", "Drummer"]) {
+  for (const name of ["Drum kit", "Vocal mic", "Floor monitor", "Stage keyboard", "Bass guitar", "Bassist", "Drummer", "Grand piano"]) {
     for (const [x, y] of [
       [5, 5],
       [795, 495],

@@ -1,25 +1,34 @@
 import type { ComponentType } from "react";
 import AcousticGuitarArt from "./equipment-art/AcousticGuitarArt";
+import AcousticGuitaristArt from "./equipment-art/AcousticGuitaristArt";
 import BassAmpArt from "./equipment-art/BassAmpArt";
-import BassistArt from "./equipment-art/BassistArt";
 import BassGuitarArt from "./equipment-art/BassGuitarArt";
+import BassistArt from "./equipment-art/BassistArt";
 import CajonArt from "./equipment-art/CajonArt";
+import CongasArt from "./equipment-art/CongasArt";
 import DiBoxArt from "./equipment-art/DiBoxArt";
 import DrumKitArt from "./equipment-art/DrumKitArt";
 import DrummerArt from "./equipment-art/DrummerArt";
 import ElectricGuitarArt from "./equipment-art/ElectricGuitarArt";
 import ElectronicDrumKitArt from "./equipment-art/ElectronicDrumKitArt";
+import GrandPianoArt from "./equipment-art/GrandPianoArt";
 import GuitarAmpArt from "./equipment-art/GuitarAmpArt";
 import GuitaristArt from "./equipment-art/GuitaristArt";
+import GuitarStackArt from "./equipment-art/GuitarStackArt";
 import InstrumentMicArt from "./equipment-art/InstrumentMicArt";
 import KeyboardArt from "./equipment-art/KeyboardArt";
 import KeyboardistArt from "./equipment-art/KeyboardistArt";
+import LaptopArt from "./equipment-art/LaptopArt";
 import MainSpeakerArt from "./equipment-art/MainSpeakerArt";
 import MicrophoneArt from "./equipment-art/MicrophoneArt";
 import MixingDeskArt from "./equipment-art/MixingDeskArt";
 import MonitorArt from "./equipment-art/MonitorArt";
 import PowerStripArt from "./equipment-art/PowerStripArt";
 import SingerArt from "./equipment-art/SingerArt";
+import StageBoxArt from "./equipment-art/StageBoxArt";
+import StraightMicArt from "./equipment-art/StraightMicArt";
+import SubwooferArt from "./equipment-art/SubwooferArt";
+import SynthesizerArt from "./equipment-art/SynthesizerArt";
 
 export const equipmentCategories = [
   { id: "drums", name: "Drums" },
@@ -65,6 +74,13 @@ const catalogue = {
     Art: CajonArt,
     box: { left: -17, top: -25, right: 20, bottom: 28 },
   },
+  congas: {
+    name: "Congas",
+    category: "drums",
+    keywords: "conga drums percussion latin",
+    Art: CongasArt,
+    box: { left: -35, top: -26, right: 36, bottom: 28 },
+  },
   "electric-guitar": {
     name: "Electric guitar",
     category: "guitars",
@@ -93,6 +109,13 @@ const catalogue = {
     Art: GuitarAmpArt,
     box: { left: -34, top: -25, right: 37, bottom: 29 },
   },
+  "guitar-stack": {
+    name: "Guitar amp stack",
+    category: "amps",
+    keywords: "amplifier head cabinet half speaker",
+    Art: GuitarStackArt,
+    box: { left: -38, top: -39, right: 41, bottom: 43 },
+  },
   "bass-amp": {
     name: "Bass amp",
     category: "amps",
@@ -107,12 +130,33 @@ const catalogue = {
     Art: KeyboardArt,
     box: { left: -66, top: -23, right: 69, bottom: 26 },
   },
+  "grand-piano": {
+    name: "Grand piano",
+    category: "keys",
+    keywords: "acoustic keys",
+    Art: GrandPianoArt,
+    box: { left: -75, top: -79, right: 78, bottom: 83 },
+  },
+  synthesizer: {
+    name: "Synthesizer",
+    category: "keys",
+    keywords: "synth keyboard analog",
+    Art: SynthesizerArt,
+    box: { left: -43, top: -25, right: 46, bottom: 28 },
+  },
   "vocal-mic": {
     name: "Vocal mic",
     category: "mics",
     keywords: "microphone singer boom stand",
     Art: MicrophoneArt,
     box: { left: -20, top: -49, right: 33, bottom: 46 },
+  },
+  "straight-mic": {
+    name: "Straight-stand mic",
+    category: "mics",
+    keywords: "microphone vocal singer round base",
+    Art: StraightMicArt,
+    box: { left: -16, top: -45, right: 24, bottom: 45 },
   },
   "instrument-mic": {
     name: "Instrument mic",
@@ -128,6 +172,13 @@ const catalogue = {
     Art: MainSpeakerArt,
     box: { left: -37, top: -39, right: 37, bottom: 39 },
   },
+  subwoofer: {
+    name: "Subwoofer",
+    category: "audio",
+    keywords: "sub bass speaker pa",
+    Art: SubwooferArt,
+    box: { left: -31, top: -32, right: 35, bottom: 36 },
+  },
   "floor-monitor": {
     name: "Floor monitor",
     category: "audio",
@@ -141,6 +192,13 @@ const catalogue = {
     keywords: "mixer console sound faders",
     Art: MixingDeskArt,
     box: { left: -45, top: -29, right: 48, bottom: 32 },
+  },
+  "stage-box": {
+    name: "Stage box",
+    category: "audio",
+    keywords: "snake multicore xlr inputs cables",
+    Art: StageBoxArt,
+    box: { left: -24, top: -17, right: 38, bottom: 20 },
   },
   "di-box": {
     name: "DI box",
@@ -156,6 +214,13 @@ const catalogue = {
     Art: PowerStripArt,
     box: { left: -40, top: -13, right: 28, bottom: 9 },
   },
+  laptop: {
+    name: "Laptop",
+    category: "audio",
+    keywords: "computer playback tracks dj",
+    Art: LaptopArt,
+    box: { left: -26, top: -22, right: 28, bottom: 25 },
+  },
   singer: {
     name: "Singer",
     category: "people",
@@ -169,6 +234,13 @@ const catalogue = {
     keywords: "guitar player musician person",
     Art: GuitaristArt,
     box: { left: -33, top: -16, right: 54, bottom: 38 },
+  },
+  "acoustic-guitarist": {
+    name: "Acoustic guitarist",
+    category: "people",
+    keywords: "guitar player musician person",
+    Art: AcousticGuitaristArt,
+    box: { left: -33, top: -16, right: 58, bottom: 38 },
   },
   bassist: {
     name: "Bassist",
