@@ -1,4 +1,5 @@
 import { useEffect, useReducer, useRef, useState } from "react";
+import ChannelList from "./ChannelList";
 import DragPreview from "./DragPreview";
 import EquipmentPalette from "./EquipmentPalette";
 import Icon from "./Icon";
@@ -7,9 +8,18 @@ import StageCanvas from "./StageCanvas";
 import StageSizeControls from "./StageSizeControls";
 import TopBar from "./TopBar";
 import ZoomControls from "./ZoomControls";
+import {
+  addChannel,
+  editChannel,
+  moveChannel,
+  removeChannel,
+  toggleChannelsInImage,
+  type ChannelText,
+} from "./channels";
 import { equipment, type EquipmentKind, type StageItem } from "./equipment";
 import { downloadStagePng } from "./exportStage";
 import {
+  addItem,
   duplicateItem,
   getOverlaps,
   moveItem,
@@ -28,7 +38,7 @@ import {
 } from "./stageEditing";
 import { findOpenPosition, type StagePosition } from "./stageGeometry";
 import { createStageHistory, stageHistoryReducer } from "./stageHistory";
-import { samplePlot, type StageSize } from "./stagePlot";
+import { samplePlot, type StagePlot, type StageSize } from "./stagePlot";
 import { loadGridSetting, loadPlot, saveGridSetting, savePlot } from "./stageStorage";
 import { useEquipmentDrag } from "./useEquipmentDrag";
 import { useStageView } from "./useStageView";
@@ -74,6 +84,7 @@ export default function App() {
   const [isPanelOpen, setIsPanelOpen] = useState(
     () => !window.matchMedia(smallScreen).matches,
   );
+  const [panel, setPanel] = useState<"equipment" | "channels">("equipment");
   const [isGridOn, setIsGridOn] = useState(loadGridSetting);
   const [exportFailed, setExportFailed] = useState(false);
   const stage = useRef<SVGSVGElement>(null);
@@ -140,7 +151,7 @@ export default function App() {
       label: equipment[kind].name,
     };
 
-    dispatch({ type: "change", update: (plot) => ({ ...plot, items: [...plot.items, item] }) });
+    dispatch({ type: "change", update: (plot) => addItem(plot, item) });
     setSelectedId(item.id);
   }
 
@@ -209,6 +220,28 @@ export default function App() {
     setSelectedId((selected) => (selected === id ? null : selected));
   }
 
+  function changeChannelText(id: string, field: ChannelText, text: string) {
+    dispatch({
+      type: "change",
+      group: `channel-${field}:${id}`,
+      update: (plot) => editChannel(plot, id, field, text),
+    });
+  }
+
+  function changeChannels(update: (plot: StagePlot) => StagePlot) {
+    dispatch({ type: "change", update });
+  }
+
+  function addEmptyChannel() {
+    const id = crypto.randomUUID();
+    changeChannels((plot) => addChannel(plot, id));
+  }
+
+  function openPanel(panel: "equipment" | "channels") {
+    setPanel(panel);
+    setIsPanelOpen(true);
+  }
+
   function resetStage() {
     if (!window.confirm("Replace your stage with the sample setup?")) return;
 
@@ -222,6 +255,8 @@ export default function App() {
 
     function handleEditingShortcut(event: KeyboardEvent) {
       if (event.target instanceof HTMLInputElement || event.altKey) return;
+      // Keys pressed in the channel list are not for the item on the stage.
+      if (event.target instanceof Element && event.target.closest(".channel-panel")) return;
 
       if (event.ctrlKey || event.metaKey) {
         if (getShortcutKey(event) !== "d" || event.shiftKey) return;
@@ -289,7 +324,9 @@ export default function App() {
   }
 
   return (
-    <div className={isPanelOpen ? "app panel-open" : "app"}>
+    <div
+      className={`app${isPanelOpen ? " panel-open" : ""}${isPanelOpen && panel === "channels" ? " channels-open" : ""}`}
+    >
       <TopBar
         plotName={plot.name}
         isPanelOpen={isPanelOpen}
@@ -306,7 +343,46 @@ export default function App() {
         onExport={exportPng}
       />
       <div className="workspace">
-        <EquipmentPalette {...dragHandlers} hidden={!isPanelOpen} onAdd={addEquipment} />
+        <div id="side-panel" className="side-panel" hidden={!isPanelOpen}>
+          <div className="panel-tabs" role="group" aria-label="Panel">
+            <button
+              type="button"
+              aria-pressed={panel === "equipment"}
+              onClick={() => setPanel("equipment")}
+            >
+              <Icon name="add" />
+              Equipment
+            </button>
+            <button
+              type="button"
+              aria-pressed={panel === "channels"}
+              onClick={() => setPanel("channels")}
+            >
+              <Icon name="channels" />
+              Channels
+              <span className="count">{plot.channels.length}</span>
+            </button>
+          </div>
+          {/* Stays in the page while hidden, to keep its search and category. */}
+          <EquipmentPalette
+            {...dragHandlers}
+            hidden={panel !== "equipment"}
+            onAdd={addEquipment}
+          />
+          {panel === "channels" && (
+            <ChannelList
+              plot={plot}
+              selectedId={selectedId}
+              onSelectItem={setSelectedId}
+              onAdd={addEmptyChannel}
+              onEdit={changeChannelText}
+              onEditEnd={() => dispatch({ type: "endGroup" })}
+              onMove={(id, index) => changeChannels((plot) => moveChannel(plot, id, index))}
+              onRemove={(id) => changeChannels((plot) => removeChannel(plot, id))}
+              onToggleInImage={() => changeChannels(toggleChannelsInImage)}
+            />
+          )}
+        </div>
         <main className="stage-area">
           {selectedItem ? (
             <SelectionBar
@@ -351,17 +427,31 @@ export default function App() {
             {selectedItem && describeItem(selectedItem)}
           </p>
         </main>
-        {/* On phones, where the panel is a drawer at the bottom. */}
-        <button
-          type="button"
-          className="primary-button drawer-toggle"
-          aria-expanded={isPanelOpen}
-          aria-controls="equipment-panel"
-          onClick={() => setIsPanelOpen((open) => !open)}
-        >
-          <Icon name={isPanelOpen ? "done" : "add"} />
-          {isPanelOpen ? "Done" : "Add equipment"}
-        </button>
+        {/* On upright phones, where the panel opens from the bottom. */}
+        <div className="phone-actions">
+          {isPanelOpen ? (
+            <button type="button" className="primary-button" onClick={() => setIsPanelOpen(false)}>
+              <Icon name="done" />
+              Done
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="primary-button"
+                onClick={() => openPanel("equipment")}
+              >
+                <Icon name="add" />
+                Add equipment
+              </button>
+              <button type="button" onClick={() => openPanel("channels")}>
+                <Icon name="channels" />
+                Channels
+                <span className="count">{plot.channels.length}</span>
+              </button>
+            </>
+          )}
+        </div>
       </div>
       {dragPreview && <DragPreview {...dragPreview} />}
     </div>

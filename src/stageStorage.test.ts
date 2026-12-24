@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createChannels, editChannel } from "./channels";
 import type { StageItem } from "./equipment";
 import { samplePlot, type StagePlot } from "./stagePlot";
 import { loadGridSetting, loadPlot, saveGridSetting, savePlot } from "./stageStorage";
@@ -11,7 +12,7 @@ const storageKeyV1 = "stage-plot-builder:items:v1";
 let stored: Map<string, string>;
 
 function plotOf(...items: StageItem[]): StagePlot {
-  return { name: "", stage, items };
+  return { name: "", stage, items, channels: createChannels(items) };
 }
 
 beforeEach(() => {
@@ -28,7 +29,12 @@ afterEach(() => vi.unstubAllGlobals());
 describe("stage storage", () => {
   it("restores saved items", () => {
     const edited = { ...mic, id: "edited", rotation: 45, scale: 1.5, labelHidden: true };
-    const plot = { name: "Summer tour", stage: { width: 1000, height: 650 }, items: [mic, edited] };
+    const plot = {
+      ...editChannel(plotOf(mic, edited), "mic:0", "notes", "Own mic"),
+      name: "Summer tour",
+      stage: { width: 1000, height: 650 },
+      channelsHidden: true,
+    };
     savePlot(plot);
     expect(loadPlot()).toEqual(plot);
   });
@@ -75,6 +81,16 @@ describe("stage storage", () => {
   it("opens a plot saved before plots had names", () => {
     stored.set(storageKey, JSON.stringify({ stage, items: [mic] }));
     expect(loadPlot()).toEqual(plotOf(mic));
+  });
+
+  it("rebuilds a damaged channel list, and leaves out channels of missing items", () => {
+    const plot = plotOf(mic);
+    stored.set(storageKey, JSON.stringify({ ...plot, channels: [{ id: 5 }] }));
+    expect(loadPlot()).toEqual(plot);
+
+    const lost = { ...plot.channels[0], id: "lost", itemId: "lost" };
+    stored.set(storageKey, JSON.stringify({ ...plot, channels: [...plot.channels, lost] }));
+    expect(loadPlot()).toEqual(plot);
   });
 
   it("remembers whether the grid is on, starting with on", () => {

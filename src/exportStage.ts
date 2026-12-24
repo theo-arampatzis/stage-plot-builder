@@ -1,8 +1,9 @@
+import { addChannelList } from "./exportChannels";
+import { addText } from "./exportText";
 import { getStageViewBox, getTextScale } from "./stageGeometry";
-import { stageFontFamily } from "./stageLabel";
 import type { StagePlot } from "./stagePlot";
 
-/** Length of the image's longest side in pixels. */
+/** Length in pixels of the longest side of the stage picture. The channel list adds to it. */
 const exportSize = 2400;
 
 const titleSize = 30;
@@ -17,14 +18,6 @@ export function getFileName(name: string) {
   return `${safeName || "stage-plot"}.png`;
 }
 
-function getTitleWidth(name: string, fontSize: number) {
-  const context = document.createElement("canvas").getContext("2d");
-  if (!context) return 0;
-
-  context.font = `600 ${fontSize}px ${stageFontFamily}`;
-  return context.measureText(name).width;
-}
-
 /** Adds the plot's name above the stage, in extra space at the top. */
 function addTitle(svg: SVGSVGElement, { name, stage }: StagePlot) {
   const title = name.trim();
@@ -35,19 +28,14 @@ function addTitle(svg: SVGSVGElement, { name, stage }: StagePlot) {
   const space = titleSpace * scale;
   svg.setAttribute("viewBox", `${x} ${y - space} ${width} ${height + space}`);
 
-  // A long name gets smaller to fit.
-  const size = titleSize * scale;
-  const fit = Math.min(1, (width - 40 * scale) / getTitleWidth(title, size));
-  const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
-  text.textContent = title;
-  text.setAttribute("x", String(x + width / 2));
-  text.setAttribute("y", String(y + 5 * scale));
-  text.setAttribute("text-anchor", "middle");
-  text.setAttribute("font-size", String(size * fit));
-  text.setAttribute("font-weight", "600");
-  text.setAttribute("letter-spacing", "0");
-  text.setAttribute("fill", "#111827");
-  svg.append(text);
+  addText(svg, title, {
+    x: x + width / 2,
+    y: y + 5 * scale,
+    size: titleSize * scale,
+    maxWidth: width - 40 * scale,
+    weight: 600,
+    anchor: "middle",
+  });
 }
 
 function createExportSvg(stage: SVGSVGElement, plot: StagePlot) {
@@ -56,8 +44,9 @@ function createExportSvg(stage: SVGSVGElement, plot: StagePlot) {
   const view = getStageViewBox(plot.stage);
   svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.width} ${view.height}`);
   addTitle(svg, plot);
+  const scale = exportSize / Math.max(svg.viewBox.baseVal.width, svg.viewBox.baseVal.height);
+  if (plot.channels.length > 0 && !plot.channelsHidden) addChannelList(svg, plot);
   const { width: viewWidth, height: viewHeight } = svg.viewBox.baseVal;
-  const scale = exportSize / Math.max(viewWidth, viewHeight);
   const width = Math.round(viewWidth * scale);
   const height = Math.round(viewHeight * scale);
   svg.setAttribute("width", String(width));

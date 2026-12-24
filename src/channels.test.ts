@@ -1,0 +1,96 @@
+import { describe, expect, it } from "vitest";
+import {
+  addChannel,
+  createChannels,
+  editChannel,
+  getChannelName,
+  moveChannel,
+  removeChannel,
+} from "./channels";
+import type { EquipmentKind, StageItem } from "./equipment";
+import { addItem, duplicateItem, removeItem } from "./stageEditing";
+import { samplePlot, type StagePlot } from "./stagePlot";
+
+function itemOf(id: string, kind: EquipmentKind, label = id): StageItem {
+  return { id, kind, x: 300, y: 250, label };
+}
+
+function plotOf(...items: StageItem[]): StagePlot {
+  return { ...samplePlot, items, channels: createChannels(items) };
+}
+
+function namesOf({ channels, items }: StagePlot) {
+  return channels.map((channel) => getChannelName(channel, items));
+}
+
+describe("channel list", () => {
+  it("lists the sample setup in the usual order", () => {
+    expect(namesOf(samplePlot)).toEqual([
+      "Kick",
+      "Snare",
+      "Hi-hat",
+      "Tom 1",
+      "Tom 2",
+      "Floor tom",
+      "Overhead L",
+      "Overhead R",
+      "Bass amp",
+      "Guitar amp",
+      "Backing vocal",
+      "Lead vocal",
+    ]);
+  });
+
+  it("adds a new item's channels after the others of its sort", () => {
+    const plot = plotOf(itemOf("Voice", "vocal-mic"), itemOf("Amp", "guitar-amp"));
+    const withKeys = addItem(plot, itemOf("Keys", "stage-keyboard"));
+    expect(namesOf(withKeys)).toEqual(["Amp", "Keys L", "Keys R", "Voice"]);
+  });
+
+  it("keeps the user's own order when an item is added", () => {
+    const plot = plotOf(itemOf("Amp", "guitar-amp"), itemOf("Voice", "vocal-mic"));
+    const reordered = moveChannel(plot, "Voice:0", 0);
+    const added = addItem(reordered, itemOf("Voice 2", "straight-mic"));
+    expect(namesOf(added)).toEqual(["Voice", "Amp", "Voice 2"]);
+  });
+
+  it("adds nothing for equipment that needs no channel", () => {
+    const plot = plotOf(itemOf("Monitor", "floor-monitor"), itemOf("Guitar", "electric-guitar"));
+    expect(plot.channels).toEqual([]);
+  });
+
+  it("removes the channels of a removed item, but not the user's own", () => {
+    const plot = addChannel(plotOf(itemOf("Amp", "guitar-amp"), itemOf("Kit", "drum-kit")), "click");
+    const named = editChannel(plot, "click", "name", "Click track");
+    expect(namesOf(removeItem(named, "Kit"))).toEqual(["Amp", "Click track"]);
+  });
+
+  it("copies the edited channels of a duplicated item", () => {
+    const plot = editChannel(plotOf(itemOf("Voice", "vocal-mic")), "Voice:0", "notes", "Own mic");
+    const { channels } = duplicateItem(plot, "Voice", "copy");
+    expect(channels.map(({ id, itemId, notes }) => [id, itemId, notes])).toEqual([
+      ["Voice:0", "Voice", "Own mic"],
+      ["copy:0", "copy", "Own mic"],
+    ]);
+  });
+
+  it("follows the item's label until the channel gets its own name", () => {
+    const plot = plotOf(itemOf("Maria", "vocal-mic"));
+    expect(namesOf(plot)).toEqual(["Maria"]);
+    const named = editChannel(plot, "Maria:0", "name", "Lead");
+    expect(namesOf(named)).toEqual(["Lead"]);
+    expect(namesOf(editChannel(named, "Maria:0", "name", " "))).toEqual(["Maria"]);
+  });
+
+  it("uses the equipment's name for an item with an empty label", () => {
+    expect(namesOf(plotOf(itemOf("amp", "guitar-amp", " ")))).toEqual(["Guitar amp"]);
+  });
+
+  it("moves and removes channels, staying inside the list", () => {
+    const plot = plotOf(itemOf("a", "vocal-mic"), itemOf("b", "vocal-mic"), itemOf("c", "vocal-mic"));
+    expect(namesOf(moveChannel(plot, "a:0", 1))).toEqual(["b", "a", "c"]);
+    expect(namesOf(moveChannel(plot, "a:0", 9))).toEqual(["b", "c", "a"]);
+    expect(namesOf(moveChannel(plot, "c:0", -1))).toEqual(["c", "a", "b"]);
+    expect(namesOf(removeChannel(plot, "b:0"))).toEqual(["a", "c"]);
+  });
+});

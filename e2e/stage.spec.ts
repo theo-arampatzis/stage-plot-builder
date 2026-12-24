@@ -45,6 +45,15 @@ async function dragFromPanel(page: Page, name: string, x: number, y: number) {
   await drag(page, { x: button!.x + 20, y: button!.y + 20 }, await stagePoint(page, x, y));
 }
 
+function showChannels(page: Page) {
+  return page.getByRole("button", { name: /^Channels/ }).click();
+}
+
+const channelNames = (page: Page) =>
+  page
+    .locator(".channel-name")
+    .evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value));
+
 async function exportPng(page: Page, fileName = "stage-plot.png") {
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download PNG" }).click();
@@ -145,6 +154,8 @@ test("restores the stage after a refresh, and resets it", async ({ page }) => {
 });
 
 test("exports a PNG without the grid and the selection", async ({ page }) => {
+  await showChannels(page);
+  await page.getByLabel("Include in the PNG").uncheck();
   const unselected = await exportPng(page);
   expect(unselected.readUInt32BE(16)).toBe(2400);
   expect(unselected.readUInt32BE(20)).toBe(1600);
@@ -163,7 +174,7 @@ test("exports a PNG without the grid and the selection", async ({ page }) => {
 test("fits the window, and hiding the panel gives the stage more room", async ({ page }) => {
   const stage = page.locator(".stage-canvas");
   const panel = page.getByRole("complementary", { name: "Equipment" });
-  const toggle = page.getByRole("button", { name: "Equipment panel" });
+  const toggle = page.getByRole("button", { name: "Side panel" });
   const size = await stage.boundingBox();
   const viewport = page.viewportSize()!;
   expect(size!.y + size!.height).toBeLessThanOrEqual(viewport.height);
@@ -469,6 +480,8 @@ test("changes the stage size, and exports it", async ({ page }) => {
     /translate\(600 140\)/,
   );
 
+  await showChannels(page);
+  await page.getByLabel("Include in the PNG").uncheck();
   const image = await exportPng(page);
   expect(image.readUInt32BE(16)).toBe(2400);
   expect(image.readUInt32BE(20)).toBe(1333);
@@ -520,6 +533,69 @@ test("edits an item using only the keyboard", async ({ page, browserName }) => {
   await expect(page.getByRole("button", { name: "Lead vocal, Vocal mic" })).toHaveCount(1);
 });
 
+test("lists the channels of the equipment on the stage", async ({ page }) => {
+  await showChannels(page);
+  const sample = await channelNames(page);
+  expect(sample).toHaveLength(12);
+  expect(sample[0]).toBe("Kick");
+  expect(sample.at(-1)).toBe("Lead vocal");
+
+  // Using a channel selects its item, and the name follows the item's label.
+  await page.getByLabel("Channel 10 notes").fill("Own mic");
+  await expect(labelField(page)).toHaveValue("Guitar amp");
+  await labelField(page).fill("Anna's amp");
+  await expect(page.getByLabel("Channel 10 name")).toHaveValue("Anna's amp");
+
+  await clickStage(page, 400, 90);
+  await page.keyboard.press("Delete");
+  await expect.poll(() => channelNames(page)).toHaveLength(4);
+  await expect(page.getByLabel("Channel 2 notes")).toHaveValue("Own mic");
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect.poll(() => channelNames(page)).toHaveLength(12);
+});
+
+test("edits the channel list, and remembers it", async ({ page }) => {
+  await showChannels(page);
+  await page.getByRole("button", { name: "Add channel" }).click();
+  await expect(page.getByLabel("Channel 13 name")).toBeFocused();
+  await page.keyboard.type("Click track");
+  await page.getByLabel("Channel 13 mic or DI").fill("Line");
+
+  // Moving with the keyboard keeps the focus on the same channel.
+  const handle = page.getByRole("button", { name: /^Move channel \d+, Click track/ });
+  await handle.focus();
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowUp");
+  await expect(handle).toBeFocused();
+  await expect(page.getByLabel("Channel 11 name")).toHaveValue("Click track");
+
+  // Keys pressed here don't change the item that is selected on the stage.
+  await page.getByRole("button", { name: "Remove channel 1, Kick" }).click();
+  await page.keyboard.press("Delete");
+  await expect(items(page)).toHaveCount(sampleSize);
+
+  const from = (await page.getByRole("button", { name: /^Move channel 1,/ }).boundingBox())!;
+  const to = (await page.getByRole("button", { name: /^Move channel 3,/ }).boundingBox())!;
+  await drag(page, { x: from.x + 9, y: from.y + 20 }, { x: to.x + 9, y: to.y + to.height - 4 });
+  const expected = ["Hi-hat", "Tom 1", "Snare", "Tom 2"];
+  await expect.poll(async () => (await channelNames(page)).slice(0, 4)).toEqual(expected);
+
+  await page.reload();
+  await showChannels(page);
+  await expect.poll(async () => (await channelNames(page)).slice(0, 4)).toEqual(expected);
+  await expect(page.getByLabel("Channel 10 mic or DI")).toHaveValue("Line");
+});
+
+test("adds the channel list to the image", async ({ page }) => {
+  const listed = await exportPng(page);
+  expect(listed.readUInt32BE(16)).toBe(2400);
+  expect(listed.readUInt32BE(20)).toBeGreaterThan(1900);
+
+  await showChannels(page);
+  await page.getByLabel("Channel 1 notes").fill("Hole in the front skin");
+  expect((await exportPng(page)).readUInt32BE(20)).toBeGreaterThan(listed.readUInt32BE(20));
+});
+
 test("uses a drawer for the equipment on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.reload();
@@ -543,6 +619,13 @@ test("uses a drawer for the equipment on a phone", async ({ page }) => {
   await expect(labelField(page)).toHaveValue("Drum kit");
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   expect(height).toBeLessThanOrEqual(667);
+
+  // The channel list covers the stage until it is closed.
+  await showChannels(page);
+  await expect(stage).toBeHidden();
+  await expect(page.locator(".channel-list li")).toHaveCount(21);
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(stage).toBeVisible();
 });
 
 test("zooms and moves around, and still exports the whole stage", async ({ page }) => {
@@ -653,6 +736,16 @@ test.describe("on a phone", () => {
     ]);
     await expect(page.getByRole("button", { name: /now 300%/ })).toBeVisible();
     await expect(art).toHaveAttribute("transform", "translate(400 90) rotate(0) scale(1)");
+  });
+
+  test("changes the order of the channels", async ({ page }) => {
+    await showChannels(page);
+    const from = await getMiddle(page, ".channel-list li:nth-child(1) .channel-handle");
+    const to = await getMiddle(page, ".channel-list li:nth-child(4) .channel-handle");
+    await touchDrag(page, [{ from, to: { x: to.x, y: to.y + 10 } }]);
+    await expect
+      .poll(async () => (await channelNames(page)).slice(0, 4))
+      .toEqual(["Snare", "Hi-hat", "Tom 1", "Kick"]);
   });
 
   test("drags equipment up from the drawer", async ({ page }) => {

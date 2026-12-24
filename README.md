@@ -10,13 +10,16 @@ A stage plot shows a venue's sound crew where each musician, microphone, amp and
 
 ![Stage Plot Builder with a five-piece band on an 8 by 5 metre stage and the singer selected](docs/screenshot.png)
 
+![The channel list beside the stage, with a picture, name, mic and notes for every channel](docs/channel-list.png)
+
 ## Features
 
 - **30 pieces of equipment, drawn for this project:** drums, guitars, amps, keys, mics, audio gear and musicians, with categories and search.
 - **To scale:** set the stage's width and depth in metres. Equipment starts at about its real size; the smallest items are drawn larger so they stay readable.
 - **Full editing:** move, turn, resize, duplicate, rename and layer items, or hide their labels.
 - **Snapping grid:** items line up with a half-metre grid and the stage's centre lines.
-- **PNG export:** download a high-resolution image with the plot's name to print or send to a venue.
+- **Channel list:** the mics and instruments that the sound engineer connects are listed as you place them. Rename, reorder and add channels, choose the mic or DI box, and add notes.
+- **PNG export:** download a high-resolution image with the plot's name and channel list to print or send to a venue.
 - **Undo and redo:** step back through up to 100 changes.
 - **Autosave:** your plot is saved in your browser and restored when you return. There is no account or server.
 - **Keyboard and screen reader support:** items on the stage can be reached, edited and heard without a mouse.
@@ -79,9 +82,11 @@ The app is built with React, TypeScript and Vite. React is its only runtime depe
 | [`StageCanvas.tsx`](src/StageCanvas.tsx) | The SVG stage and its items |
 | [`EquipmentPalette.tsx`](src/EquipmentPalette.tsx) | Equipment list with categories and search |
 | [`SelectionBar.tsx`](src/SelectionBar.tsx) | Controls for the selected item |
+| [`ChannelList.tsx`](src/ChannelList.tsx) | The editable channel list |
 | [`equipment.ts`](src/equipment.ts) | Equipment catalogue and sample setup |
 | [`equipment-art/`](src/equipment-art) | The drawings |
 | [`stageEditing.ts`](src/stageEditing.ts) | Editing functions |
+| [`channels.ts`](src/channels.ts) | Which channels each item needs, and editing them |
 | [`stageGeometry.ts`](src/stageGeometry.ts) | Sizes, limits, snapping and coordinates |
 | [`stageHistory.ts`](src/stageHistory.ts) | Undo and redo |
 | [`stageStorage.ts`](src/stageStorage.ts) | Saving, loading and converting |
@@ -89,12 +94,12 @@ The app is built with React, TypeScript and Vite. React is its only runtime depe
 | [`useTransformHandles.ts`](src/useTransformHandles.ts) | Turning and resizing by hand |
 | [`useStageView.ts`](src/useStageView.ts) | Zooming and moving around the stage |
 | [`exportStage.ts`](src/exportStage.ts) | PNG export |
+| [`exportChannels.ts`](src/exportChannels.ts) | The channel list in the PNG |
 
 While `npm run dev` is running, `/art-preview.html` shows every drawing up close.
 
 ## Roadmap
 
-- Input and channel list
 - Export to PDF
 - Several saved plots
 - More instruments, such as strings and winds

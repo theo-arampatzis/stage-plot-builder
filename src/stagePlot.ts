@@ -1,9 +1,17 @@
+import { createChannels, type Channel } from "./channels";
 import { initialStageItems, type StageItem } from "./equipment";
 
 /** Width and depth in centimetres. */
 export type StageSize = { width: number; height: number };
 
-export type StagePlot = { name: string; stage: StageSize; items: StageItem[] };
+export type StagePlot = {
+  name: string;
+  stage: StageSize;
+  items: StageItem[];
+  channels: Channel[];
+  /** Leaves the channel list out of the exported image. */
+  channelsHidden?: boolean;
+};
 
 export const plotNameMaxLength = 60;
 
@@ -18,4 +26,5 @@ export const samplePlot: StagePlot = {
   name: "",
   stage: { width: 800, height: 500 },
   items: initialStageItems,
+  channels: createChannels(initialStageItems),
 };

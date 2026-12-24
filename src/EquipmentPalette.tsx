@@ -7,6 +7,7 @@ import {
   type EquipmentCategory,
   type EquipmentKind,
 } from "./equipment";
+import Thumbnail from "./Thumbnail";
 import type { EquipmentDrag } from "./useEquipmentDrag";
 
 type EquipmentPaletteProps = Pick<
@@ -17,28 +18,10 @@ type EquipmentPaletteProps = Pick<
   onAdd: (kind: EquipmentKind) => void;
 };
 
-const thumbnailPadding = 4;
-
 // Categories appear once they have equipment.
 const visibleCategories = equipmentCategories.filter(({ id }) =>
   equipmentKinds.some((kind) => equipment[kind].category === id),
 );
-
-function Thumbnail({ kind }: { kind: EquipmentKind }) {
-  const { Art, box } = equipment[kind];
-  const viewBox = [
-    box.left - thumbnailPadding,
-    box.top - thumbnailPadding,
-    box.right - box.left + thumbnailPadding * 2,
-    box.bottom - box.top + thumbnailPadding * 2,
-  ].join(" ");
-
-  return (
-    <svg viewBox={viewBox} aria-hidden="true">
-      <Art />
-    </svg>
-  );
-}
 
 export default function EquipmentPalette({
   startEquipmentPointer,

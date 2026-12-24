@@ -20,13 +20,18 @@ export function createStageHistory(plot: StagePlot): StageHistory {
   return { past: [], present: plot, future: [], group: null };
 }
 
+function hasSameEntries<Entry>(a: Entry[], b: Entry[]) {
+  return a.length === b.length && a.every((entry, index) => entry === b[index]);
+}
+
 function isSamePlot(a: StagePlot, b: StagePlot) {
   return (
     a.name === b.name &&
     a.stage.width === b.stage.width &&
     a.stage.height === b.stage.height &&
-    a.items.length === b.items.length &&
-    a.items.every((item, index) => item === b.items[index])
+    !a.channelsHidden === !b.channelsHidden &&
+    hasSameEntries(a.items, b.items) &&
+    hasSameEntries(a.channels, b.channels)
   );
 }
 

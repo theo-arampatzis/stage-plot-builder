@@ -37,10 +37,10 @@ export default function TopBar({
       <button
         type="button"
         className="icon-button panel-toggle"
-        aria-label="Equipment panel"
-        title={isPanelOpen ? "Hide equipment" : "Show equipment"}
+        aria-label="Side panel"
+        title={isPanelOpen ? "Hide the panel" : "Show the panel"}
         aria-expanded={isPanelOpen}
-        aria-controls="equipment-panel"
+        aria-controls="side-panel"
         onClick={onTogglePanel}
       >
         <Icon name="panel" />

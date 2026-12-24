@@ -1,3 +1,4 @@
+import { addItemChannels, copyItemChannels } from "./channels";
 import type { StageItem } from "./equipment";
 import {
   clampToStage,
@@ -94,8 +95,17 @@ export function getDraggedScale(item: StageItem, from: StagePosition, to: StageP
   return limitScale(((item.scale ?? 1) * distance(to)) / distance(from));
 }
 
+export function addItem(plot: StagePlot, item: StageItem): StagePlot {
+  const items = [...plot.items, item];
+  return { ...plot, items, channels: addItemChannels(plot.channels, item, items) };
+}
+
 export function removeItem(plot: StagePlot, id: string): StagePlot {
-  return { ...plot, items: plot.items.filter((item) => item.id !== id) };
+  return {
+    ...plot,
+    items: plot.items.filter((item) => item.id !== id),
+    channels: plot.channels.filter(({ itemId }) => itemId !== id),
+  };
 }
 
 /** Adds a copy on top, in the free spot closest to the original. */
@@ -117,7 +127,13 @@ export function duplicateItem(plot: StagePlot, id: string, newId: string): Stage
     );
   }
 
-  return { ...plot, items: [...items, { ...original, ...position, id: newId }] };
+  const copy = { ...original, ...position, id: newId };
+  const newItems = [...items, copy];
+  return {
+    ...plot,
+    items: newItems,
+    channels: copyItemChannels(plot.channels, id, copy, newItems),
+  };
 }
 
 /** Later items are drawn on top of earlier ones. */

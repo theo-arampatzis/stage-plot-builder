@@ -1,3 +1,9 @@
+import {
+  channelTextLimits,
+  createChannels,
+  type Channel,
+  type ChannelText,
+} from "./channels";
 import { equipmentKinds, type EquipmentKind, type StageItem } from "./equipment";
 import { scaleLimits } from "./stageEditing";
 import { clampToStage } from "./stageGeometry";
@@ -52,6 +58,35 @@ function isStageItem(value: unknown): value is StageItem {
   );
 }
 
+function isChannel(value: unknown): value is Channel {
+  if (!isRecord(value)) return false;
+
+  const isText = (field: ChannelText) => {
+    const text = value[field];
+    return typeof text === "string" && text.length <= channelTextLimits[field];
+  };
+  return (
+    typeof value.id === "string" &&
+    (value.itemId === undefined || typeof value.itemId === "string") &&
+    (value.suffix === undefined || typeof value.suffix === "string") &&
+    (value.name === undefined || isText("name")) &&
+    isText("connection") &&
+    isText("notes")
+  );
+}
+
+/** Plots saved before there was a channel list get the usual channels for their items. */
+function readChannels(value: unknown, items: StageItem[]) {
+  const isValid =
+    Array.isArray(value) &&
+    value.every(isChannel) &&
+    new Set(value.map(({ id }) => id)).size === value.length;
+  if (!isValid) return createChannels(items);
+
+  const itemIds = new Set(items.map(({ id }) => id));
+  return value.filter(({ itemId }) => itemId === undefined || itemIds.has(itemId));
+}
+
 function convertFromV1(value: unknown): unknown {
   if (!isRecord(value)) return null;
 
@@ -81,12 +116,14 @@ export function loadPlot(): StagePlot {
   try {
     const saved = readSavedPlot();
     if (isRecord(saved)) {
-      const { name, stage, items } = saved;
+      const { name, stage, items, channels, channelsHidden } = saved;
       if (isStageSize(stage) && Array.isArray(items) && items.every(isStageItem)) {
         return {
           name: typeof name === "string" ? name : "",
           stage,
           items: items.map((item) => ({ ...item, ...clampToStage(item, item, stage) })),
+          channels: readChannels(channels, items),
+          ...(channelsHidden === true && { channelsHidden }),
         };
       }
     }
