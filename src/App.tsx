@@ -6,6 +6,7 @@ import SelectionBar from "./SelectionBar";
 import StageCanvas from "./StageCanvas";
 import StageSizeControls from "./StageSizeControls";
 import TopBar from "./TopBar";
+import ZoomControls from "./ZoomControls";
 import { equipment, type EquipmentKind, type StageItem } from "./equipment";
 import { downloadStagePng } from "./exportStage";
 import {
@@ -30,8 +31,12 @@ import { createStageHistory, stageHistoryReducer } from "./stageHistory";
 import { samplePlot, type StageSize } from "./stagePlot";
 import { loadGridSetting, loadPlot, saveGridSetting, savePlot } from "./stageStorage";
 import { useEquipmentDrag } from "./useEquipmentDrag";
+import { useStageView } from "./useStageView";
 import { useTransformHandles } from "./useTransformHandles";
 import "./App.css";
+
+// Screens where the open equipment panel would cover most of the stage.
+const smallScreen = "(max-width: 720px), (max-height: 540px) and (min-aspect-ratio: 4/3)";
 
 // Centimetres per arrow key press, and with Shift.
 const nudge = 5;
@@ -67,12 +72,12 @@ export default function App() {
   );
   const plot = history.present;
   const [isPanelOpen, setIsPanelOpen] = useState(
-    () => !window.matchMedia("(max-width: 720px)").matches,
+    () => !window.matchMedia(smallScreen).matches,
   );
   const [isGridOn, setIsGridOn] = useState(loadGridSetting);
   const [exportFailed, setExportFailed] = useState(false);
   const stage = useRef<SVGSVGElement>(null);
-  const { dragPreview, ...dragHandlers } = useEquipmentDrag({
+  const { dragPreview, cancelEquipmentDrag, ...dragHandlers } = useEquipmentDrag({
     stage,
     stageSize: plot.stage,
     isSnapping: isGridOn,
@@ -80,11 +85,20 @@ export default function App() {
     onMove: moveEquipment,
     onRemove: removeEquipment,
   });
-  const getHandleProps = useTransformHandles({
+  const { getHandleProps, cancelHandleDrag } = useTransformHandles({
     stage,
     isSnapping: isGridOn,
     onTransform: transformEquipment,
     onTransformEnd: () => dispatch({ type: "endGroup" }),
+  });
+  const view = useStageView({
+    svg: stage,
+    stage: plot.stage,
+    onPinchStart() {
+      cancelEquipmentDrag();
+      cancelHandleDrag();
+    },
+    onTapEmpty: () => setSelectedId(null),
   });
   const selectedItem = plot.items.find((item) => item.id === selectedId);
   const activeId = selectedItem?.id ?? null;
@@ -116,7 +130,7 @@ export default function App() {
   }, [isDragging]);
 
   function addEquipment(kind: EquipmentKind, position?: StagePosition) {
-    const { x, y } = position ?? findOpenPosition({ kind }, plot);
+    const { x, y } = position ?? findOpenPosition({ kind }, plot, view.visibleCenter);
     const item: StageItem = {
       id: crypto.randomUUID(),
       kind,
@@ -159,6 +173,10 @@ export default function App() {
       group: `transform:${id}`,
       update: (plot) => transformItem(plot, id, transform),
     });
+  }
+
+  function resizeEquipment(id: string, change: number) {
+    dispatch({ type: "change", update: (plot) => resizeItem(plot, id, change) });
   }
 
   function resetEquipmentSize(id: string) {
@@ -295,6 +313,7 @@ export default function App() {
               overlaps={getOverlaps(plot, selectedItem)}
               onRename={renameEquipment}
               onRenameEnd={() => dispatch({ type: "endGroup" })}
+              onResize={resizeEquipment}
               onResetSize={resetEquipmentSize}
               onRotate={rotateEquipment}
               onDuplicate={duplicateEquipment}
@@ -323,7 +342,9 @@ export default function App() {
               draggedId={draggedId}
               onSelect={setSelectedId}
               getHandleProps={getHandleProps}
+              view={view}
             />
+            <ZoomControls {...view} />
           </div>
           <p className="visually-hidden" role="status">
             {selectedItem && describeItem(selectedItem)}

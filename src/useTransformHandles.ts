@@ -79,7 +79,17 @@ export function useTransformHandles({
     };
   }
 
-  return getHandleProps;
+  /** Puts the item back as it was. */
+  function cancelHandleDrag() {
+    if (!handleDrag.current) return;
+
+    const { id, x, y, rotation = 0, scale = 1 } = handleDrag.current.item;
+    handleDrag.current = null;
+    onTransform(id, { x, y, rotation, scale });
+    onTransformEnd();
+  }
+
+  return { getHandleProps, cancelHandleDrag };
 }
 
-export type GetHandleProps = ReturnType<typeof useTransformHandles>;
+export type GetHandleProps = ReturnType<typeof useTransformHandles>["getHandleProps"];

@@ -31,7 +31,7 @@ export function getLabelScale(stage: StageSize) {
 // Width of the caption below an 8 × 5 m stage, with some space around it.
 const captionWidth = 330;
 
-/** The stage with space around it for its border and caption. */
+/** The exported image: the stage with space around it for its border and caption. */
 export function getStageViewBox(stage: StageSize) {
   const scale = getTextScale(stage);
   const width = Math.max(stage.width + 100 * scale, captionWidth * scale);
@@ -40,6 +40,23 @@ export function getStageViewBox(stage: StageSize) {
     y: -25 * scale,
     width,
     height: stage.height + 100 * scale,
+  };
+}
+
+/** Whether the caption fills the width, so the stage's size goes on a second line. */
+export function isNarrowStage(stage: StageSize) {
+  return stage.width < 600 * getTextScale(stage);
+}
+
+/** The whole stage on the screen, with smaller margins than the image to show it larger. */
+export function getScreenView(stage: StageSize) {
+  const scale = getTextScale(stage);
+  const width = Math.max(stage.width + 20 * scale, captionWidth * scale);
+  return {
+    x: (stage.width - width) / 2,
+    y: -10 * scale,
+    width,
+    height: stage.height + (isNarrowStage(stage) ? 88 : 70) * scale,
   };
 }
 
@@ -103,7 +120,7 @@ export function doItemsOverlap(a: StageItem, b: StageItem, stage: StageSize) {
   return !areEdgesApart(getItemEdges(a, a, stage), getItemEdges(b, b, stage));
 }
 
-function clampAxis(value: number, min: number, max: number) {
+export function clampAxis(value: number, min: number, max: number) {
   // Something larger than the stage goes in the middle.
   return min > max ? (min + max) / 2 : Math.min(max, Math.max(min, value));
 }

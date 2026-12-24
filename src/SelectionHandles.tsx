@@ -1,26 +1,62 @@
 import { equipment, type StageItem } from "./equipment";
+import type { StagePosition } from "./stageGeometry";
+import type { StageViewControls } from "./useStageView";
 import type { GetHandleProps } from "./useTransformHandles";
 
 type SelectionHandlesProps = {
   item: StageItem;
-  /** Stage centimetres per screen pixel, so the handles keep their size on every screen. */
-  pixel: number;
+  /** The visible part of the stage, and its centimetres per screen pixel. */
+  area: StageViewControls["area"];
   getHandleProps: GetHandleProps;
 };
 
 /** Handles for turning and resizing the selected item. The bar above the stage offers the same. */
-export default function SelectionHandles({ item, pixel, getHandleProps }: SelectionHandlesProps) {
+export default function SelectionHandles({ item, area, getHandleProps }: SelectionHandlesProps) {
   const { kind, x, y, rotation = 0, scale = 1 } = item;
   const { box } = equipment[kind];
-  const gap = 5 * pixel;
+  const { pixel } = area;
+  // Fingers need more room than a mouse pointer.
+  const isTouch = window.matchMedia("(pointer: coarse)").matches;
+  const size = (isTouch ? 1.6 : 1) * pixel;
+  const reach = (isTouch ? 24 : 13) * pixel;
+  const stem = (isTouch ? 30 : 20) * pixel;
+  const cornerGap = (isTouch ? 7 : 0) * pixel;
+  // On small screens the frame stays closer, so it does not cross the label.
+  const gap = Math.min(5 * pixel, 6);
   const left = box.left * scale - gap;
   const top = box.top * scale - gap;
   const right = box.right * scale + gap;
   const bottom = box.bottom * scale + gap;
   const middle = (left + right) / 2;
+
+  function isVisible(handle: StagePosition) {
+    const angle = (rotation * Math.PI) / 180;
+    const handleX = x + handle.x * Math.cos(angle) - handle.y * Math.sin(angle);
+    const handleY = y + handle.x * Math.sin(angle) + handle.y * Math.cos(angle);
+    const margin = 6 * size;
+    return (
+      handleX > area.x + margin &&
+      handleX < area.x + area.width - margin &&
+      handleY > area.y + margin &&
+      handleY < area.y + area.height - margin
+    );
+  }
+
+  // At the edge of the screen, a handle moves to another side of the item.
+  const stems = [
+    { x: middle, from: top, y: top - stem },
+    { x: middle, from: bottom, y: bottom + stem },
+  ];
+  const corners = [
+    { x: right + cornerGap, y: bottom + cornerGap },
+    { x: left - cornerGap, y: bottom + cornerGap },
+    { x: right + cornerGap, y: top - cornerGap },
+    { x: left - cornerGap, y: top - cornerGap },
+  ];
+  const turnHandle = stems.find(isVisible) ?? stems[0];
   const handles = [
-    { mode: "rotate", x: middle, y: top - 20 * pixel },
-    { mode: "resize", x: right, y: bottom },
+    { mode: "rotate", ...turnHandle },
+    { mode: "resize", ...(corners.find(isVisible) ?? corners[0]) },
   ] as const;
 
   return (
@@ -40,7 +76,7 @@ export default function SelectionHandles({ item, pixel, getHandleProps }: Select
         fill="none"
         pointerEvents="none"
       />
-      <line x1={middle} x2={middle} y1={top} y2={top - 20 * pixel} />
+      <line x1={middle} x2={middle} y1={turnHandle.from} y2={turnHandle.y} />
       {handles.map(({ mode, x, y }) => (
         <g
           key={mode}
@@ -48,16 +84,16 @@ export default function SelectionHandles({ item, pixel, getHandleProps }: Select
           transform={`translate(${x} ${y})`}
           {...getHandleProps(item, mode)}
         >
-          <circle r={13 * pixel} fill="transparent" stroke="none" />
+          <circle r={reach} fill="transparent" stroke="none" />
           {mode === "rotate" ? (
-            <circle r={6 * pixel} fill="#ffffff" />
+            <circle r={6 * size} fill="#ffffff" />
           ) : (
             <rect
-              x={-5.5 * pixel}
-              y={-5.5 * pixel}
-              width={11 * pixel}
-              height={11 * pixel}
-              rx={2.5 * pixel}
+              x={-5.5 * size}
+              y={-5.5 * size}
+              width={11 * size}
+              height={11 * size}
+              rx={2.5 * size}
               fill="#ffffff"
             />
           )}

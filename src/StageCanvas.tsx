@@ -1,11 +1,11 @@
-import { useEffect, useState, type CSSProperties, type RefObject } from "react";
+import type { RefObject } from "react";
 import { equipment, getItemName } from "./equipment";
 import SelectionHandles from "./SelectionHandles";
 import {
   getItemBox,
   getLabelScale,
-  getStageViewBox,
   getTextScale,
+  isNarrowStage,
   labelOffset,
 } from "./stageGeometry";
 import StageGrid from "./StageGrid";
@@ -17,6 +17,7 @@ import {
 } from "./stageLabel";
 import type { StagePlot } from "./stagePlot";
 import type { EquipmentDrag } from "./useEquipmentDrag";
+import type { StageViewControls } from "./useStageView";
 import type { GetHandleProps } from "./useTransformHandles";
 
 type StageCanvasProps = Pick<
@@ -28,23 +29,10 @@ type StageCanvasProps = Pick<
   isGridOn: boolean;
   selectedId: string | null;
   draggedId: string | null;
-  onSelect: (id: string | null) => void;
+  onSelect: (id: string) => void;
+  view: StageViewControls;
   getHandleProps: GetHandleProps;
 };
-
-function useElementWidth(element: RefObject<Element | null>) {
-  const [width, setWidth] = useState(0);
-
-  useEffect(() => {
-    if (!element.current) return;
-
-    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
-    observer.observe(element.current);
-    return () => observer.disconnect();
-  }, [element]);
-
-  return width;
-}
 
 export default function StageCanvas({
   svg,
@@ -53,13 +41,12 @@ export default function StageCanvas({
   selectedId,
   draggedId,
   onSelect,
+  view: { area, zoom, showPoint, viewHandlers },
   getHandleProps,
   startEquipmentPointer,
   isEquipmentClick,
   equipmentPointerHandlers,
 }: StageCanvasProps) {
-  const width = useElementWidth(svg);
-  const view = getStageViewBox(stage);
   const textScale = getTextScale(stage);
   const labelScale = getLabelScale(stage);
   const captionY = stage.height + 48 * textScale;
@@ -68,14 +55,14 @@ export default function StageCanvas({
   return (
     <svg
       ref={svg}
-      className="stage-canvas"
-      viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`}
+      className={zoom > 1 ? "stage-canvas zoomed" : "stage-canvas"}
+      viewBox={`${area.x} ${area.y} ${area.width} ${area.height}`}
       fontFamily={stageFontFamily}
       letterSpacing={stageLetterSpacing * textScale}
       role="group"
       aria-label="Stage"
       tabIndex={-1}
-      style={{ "--aspect": view.width / view.height } as CSSProperties}
+      {...viewHandlers}
     >
       <rect
         width={stage.width}
@@ -83,7 +70,6 @@ export default function StageCanvas({
         fill="#f8fafc"
         stroke="#334155"
         strokeWidth={1.5 * textScale}
-        onClick={() => onSelect(null)}
       />
       {isGridOn && <StageGrid stage={stage} />}
       <text
@@ -98,7 +84,7 @@ export default function StageCanvas({
       <text
         className="stage-caption"
         x={stage.width}
-        y={captionY + (stage.width < 600 * textScale ? 22 * textScale : 0)}
+        y={captionY + (isNarrowStage(stage) ? 22 * textScale : 0)}
         textAnchor="end"
         fontSize={16 * textScale}
       >
@@ -120,6 +106,9 @@ export default function StageCanvas({
             opacity={draggedId === id ? 0 : undefined}
             onClick={(event) => {
               if (isEquipmentClick(event)) onSelect(id);
+            }}
+            onFocus={(event) => {
+              if (event.currentTarget.matches(":focus-visible")) showPoint(item);
             }}
             onKeyDown={(event) => {
               if (event.key !== "Enter" && event.key !== " ") return;
@@ -155,10 +144,10 @@ export default function StageCanvas({
           </g>
         );
       })}
-      {selectedItem && selectedItem.id !== draggedId && width > 0 && (
+      {selectedItem && selectedItem.id !== draggedId && area.pixel > 0 && (
         <SelectionHandles
           item={selectedItem}
-          pixel={view.width / width}
+          area={area}
           getHandleProps={getHandleProps}
         />
       )}

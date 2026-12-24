@@ -1,4 +1,4 @@
-import { getTextScale } from "./stageGeometry";
+import { getStageViewBox, getTextScale } from "./stageGeometry";
 import { stageFontFamily } from "./stageLabel";
 import type { StagePlot } from "./stagePlot";
 
@@ -52,6 +52,9 @@ function addTitle(svg: SVGSVGElement, { name, stage }: StagePlot) {
 
 function createExportSvg(stage: SVGSVGElement, plot: StagePlot) {
   const svg = stage.cloneNode(true) as SVGSVGElement;
+  // The whole stage, however far the screen is zoomed in.
+  const view = getStageViewBox(plot.stage);
+  svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.width} ${view.height}`);
   addTitle(svg, plot);
   const { width: viewWidth, height: viewHeight } = svg.viewBox.baseVal;
   const scale = exportSize / Math.max(viewWidth, viewHeight);

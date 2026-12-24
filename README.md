@@ -20,7 +20,8 @@ A stage plot shows a venue's sound crew where each musician, microphone, amp and
 - **Undo and redo:** step back through up to 100 changes.
 - **Autosave:** your plot is saved in your browser and restored when you return. There is no account or server.
 - **Keyboard and screen reader support:** items on the stage can be reached, edited and heard without a mouse.
-- **Works on phones,** with the equipment in a drawer below the stage, and follows your light or dark theme.
+- **Zoom:** pinch, or use the buttons, and drag the empty stage to move around.
+- **Works on phones,** upright or on their side, and follows your light or dark theme.
 
 ### Keyboard shortcuts
 
@@ -86,6 +87,7 @@ The app is built with React, TypeScript and Vite. React is its only runtime depe
 | [`stageStorage.ts`](src/stageStorage.ts) | Saving, loading and converting |
 | [`useEquipmentDrag.ts`](src/useEquipmentDrag.ts) | Dragging equipment |
 | [`useTransformHandles.ts`](src/useTransformHandles.ts) | Turning and resizing by hand |
+| [`useStageView.ts`](src/useStageView.ts) | Zooming and moving around the stage |
 | [`exportStage.ts`](src/exportStage.ts) | PNG export |
 
 While `npm run dev` is running, `/art-preview.html` shows every drawing up close.

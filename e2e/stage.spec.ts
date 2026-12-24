@@ -270,12 +270,17 @@ test("ignores shortcuts during a drag", async ({ page }) => {
 test("undoes moving, removing and resetting", async ({ page }) => {
   const undo = page.getByRole("button", { name: "Undo" });
   const amp = item(page, "Guitar amp").locator("> text");
-  const before = await amp.boundingBox();
+  // Whole pixels, because the browser's own numbers can differ after many decimals.
+  const getBox = async () => {
+    const { x, y, width, height } = (await amp.boundingBox())!;
+    return [x, y, width, height].map(Math.round);
+  };
+  const before = await getBox();
 
   await drag(page, await stagePoint(page, 170, 80), await stagePoint(page, 280, 250));
-  await expect.poll(() => amp.boundingBox()).not.toEqual(before);
+  await expect.poll(getBox).not.toEqual(before);
   await undo.click();
-  await expect.poll(() => amp.boundingBox()).toEqual(before);
+  await expect.poll(getBox).toEqual(before);
 
   await drag(page, await stagePoint(page, 170, 80), await stagePoint(page, 300, 550));
   await expect(items(page)).toHaveCount(sampleSize - 1);
@@ -417,18 +422,17 @@ async function dragHandle(page: Page, mode: "rotate" | "resize", x: number, y: n
 
 test("turns and resizes with the handles, one undo step each", async ({ page }) => {
   const art = item(page, "Drum kit").locator("> g");
-  await clickStage(page, 400, 90);
+  await drag(page, await stagePoint(page, 400, 90), await stagePoint(page, 400, 250));
 
-  // The turning handle starts above the stage, where it must still work.
-  await dragHandle(page, "rotate", 550, 90);
+  await dragHandle(page, "rotate", 550, 250);
   await expect(art).toHaveAttribute("transform", /^translate\(400 \S+\) rotate\(90\) scale\(1\)$/);
   await page.keyboard.press("ControlOrMeta+z");
-  await expect(art).toHaveAttribute("transform", "translate(400 90) rotate(0) scale(1)");
+  await expect(art).toHaveAttribute("transform", "translate(400 250) rotate(0) scale(1)");
 
-  await dragHandle(page, "resize", 440, 118);
-  await expect(art).toHaveAttribute("transform", "translate(400 90) rotate(0) scale(0.5)");
+  await dragHandle(page, "resize", 440, 278);
+  await expect(art).toHaveAttribute("transform", "translate(400 250) rotate(0) scale(0.5)");
   await page.getByRole("button", { name: "Real size (now 50%)" }).click();
-  await expect(art).toHaveAttribute("transform", "translate(400 90) rotate(0) scale(1)");
+  await expect(art).toHaveAttribute("transform", "translate(400 250) rotate(0) scale(1)");
 
   await page.keyboard.press("-");
   await page.keyboard.press("-");
@@ -539,4 +543,126 @@ test("uses a drawer for the equipment on a phone", async ({ page }) => {
   await expect(labelField(page)).toHaveValue("Drum kit");
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   expect(height).toBeLessThanOrEqual(667);
+});
+
+test("zooms and moves around, and still exports the whole stage", async ({ page }) => {
+  const zoomIn = page.getByRole("button", { name: "Zoom in" });
+  const wholeStage = await exportPng(page);
+  const amp = item(page, "Guitar amp");
+  const before = (await amp.boundingBox())!;
+
+  await zoomIn.click();
+  await zoomIn.click();
+  await expect.poll(async () => (await amp.boundingBox())!.width).toBeGreaterThan(before.width * 2);
+  expect(await largestColorDifference(page, [wholeStage, await exportPng(page)])).toBeLessThan(6);
+
+  // Dragging the empty stage moves the view, not the items.
+  const drums = item(page, "Drum kit").locator("> g");
+  const start = await stagePoint(page, 500, 250);
+  await drag(page, start, { x: start.x - 60, y: start.y + 40 });
+  const moved = await stagePoint(page, 500, 250);
+  expect(moved.x).toBeCloseTo(start.x - 60, 0);
+  expect(moved.y).toBeCloseTo(start.y + 40, 0);
+  await expect(drums).toHaveAttribute("transform", /translate\(400 90\)/);
+
+  // Equipment dropped back on the panel isn't added to the part of the stage behind it.
+  const button = (await card(page, "Cajón").boundingBox())!;
+  await drag(page, { x: button.x + 20, y: button.y + 20 }, { x: button.x + 90, y: button.y + 60 });
+  await expect(items(page)).toHaveCount(sampleSize);
+
+  await page.getByRole("button", { name: /^Show the whole stage/ }).click();
+  await expect.poll(async () => (await amp.boundingBox())!.width).toBeCloseTo(before.width, 0);
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 407, height: 780 }, hasTouch: true });
+  // Only Chromium can send real touch gestures, which the browser may take over to scroll.
+  test.skip(({ browserName }) => browserName !== "chromium", "needs Chromium's touch input");
+
+  type Point = { x: number; y: number };
+
+  async function touchDrag(page: Page, fingers: { from: Point; to: Point }[]) {
+    const steps = 12;
+    const session = await page.context().newCDPSession(page);
+    const at = (step: number) =>
+      fingers.map(({ from, to }, id) => ({
+        id,
+        x: from.x + ((to.x - from.x) * step) / steps,
+        y: from.y + ((to.y - from.y) * step) / steps,
+      }));
+    await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: at(0) });
+    for (let step = 1; step <= steps; step++) {
+      await session.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: at(step) });
+    }
+    await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  }
+
+  async function getMiddle(page: Page, selector: string) {
+    const box = (await page.locator(selector).boundingBox())!;
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  }
+
+  test("moves, turns and resizes an item in one gesture each", async ({ page }) => {
+    const art = item(page, "Drum kit").locator("> g");
+    const start = await stagePoint(page, 400, 90);
+    await touchDrag(page, [{ from: start, to: await stagePoint(page, 400, 250) }]);
+    await expect(art).toHaveAttribute("transform", "translate(400 250) rotate(0) scale(1)");
+
+    await touchDrag(page, [
+      { from: await getMiddle(page, ".rotate-handle"), to: await stagePoint(page, 600, 254) },
+    ]);
+    await expect(art).toHaveAttribute("transform", "translate(400 250) rotate(90) scale(1)");
+    await page.getByRole("button", { name: "Undo" }).click();
+
+    const corner = await getMiddle(page, ".resize-handle");
+    const middle = await stagePoint(page, 400, 250);
+    await touchDrag(page, [
+      {
+        from: corner,
+        to: { x: middle.x + (corner.x - middle.x) * 1.5, y: middle.y + (corner.y - middle.y) * 1.5 },
+      },
+    ]);
+    await expect(art).toHaveAttribute("transform", /rotate\(0\) scale\(1\.5\)/);
+  });
+
+  test("keeps both handles on the screen when zoomed in", async ({ page }) => {
+    await page.getByRole("button", { name: "Zoom in" }).click();
+    await page.getByRole("button", { name: "Zoom in" }).click();
+    const start = await stagePoint(page, 500, 250);
+    await touchDrag(page, [{ from: start, to: { x: start.x, y: start.y + 300 } }]);
+    const drums = await stagePoint(page, 400, 90);
+    await page.touchscreen.tap(drums.x, drums.y);
+
+    const stage = (await page.locator(".stage-canvas").boundingBox())!;
+    for (const selector of [".rotate-handle", ".resize-handle"]) {
+      const { x, y } = await getMiddle(page, selector);
+      expect(x).toBeGreaterThan(stage.x);
+      expect(x).toBeLessThan(stage.x + stage.width);
+      expect(y).toBeGreaterThan(stage.y);
+      expect(y).toBeLessThan(stage.y + stage.height);
+    }
+  });
+
+  test("zooms with two fingers without moving the item under them", async ({ page }) => {
+    const art = item(page, "Drum kit").locator("> g");
+    const { x, y } = await stagePoint(page, 400, 90);
+    await touchDrag(page, [
+      { from: { x, y }, to: { x: x - 40, y } },
+      { from: { x: x + 40, y }, to: { x: x + 80, y } },
+    ]);
+    await expect(page.getByRole("button", { name: /now 300%/ })).toBeVisible();
+    await expect(art).toHaveAttribute("transform", "translate(400 90) rotate(0) scale(1)");
+  });
+
+  test("drags equipment up from the drawer", async ({ page }) => {
+    await page.getByRole("button", { name: "Add equipment" }).click();
+    const box = (await card(page, "Cajón").boundingBox())!;
+    const from = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    await touchDrag(page, [{ from, to: await stagePoint(page, 550, 300) }]);
+    await expect(items(page)).toHaveCount(sampleSize + 1);
+    await expect(item(page, "Cajón").locator("> g")).toHaveAttribute(
+      "transform",
+      /translate\(550 300\)/,
+    );
+  });
 });

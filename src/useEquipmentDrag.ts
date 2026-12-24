@@ -78,6 +78,29 @@ export function useEquipmentDrag({
     };
   }
 
+  // When zoomed in, the stage continues behind the panel and the bars.
+  function isOverStage({ clientX, clientY }: PointerEvent, point: StagePosition) {
+    const box = stage.current?.getBoundingClientRect();
+    return (
+      box !== undefined &&
+      clientX >= box.left &&
+      clientX <= box.right &&
+      clientY >= box.top &&
+      clientY <= box.bottom &&
+      isInsideStage(point, stageSize)
+    );
+  }
+
+  function getDropPosition(
+    event: PointerEvent,
+    point: StagePosition,
+    { equipment, offset }: EquipmentPointerDrag,
+  ) {
+    return isOverStage(event, point)
+      ? getEquipmentPosition(equipment, point, offset, stageSize, isSnapping)
+      : { x: point.x + offset.x, y: point.y + offset.y };
+  }
+
   function moveEquipmentPointer(event: PointerEvent) {
     const gesture = equipmentPointer.current;
     if (gesture?.pointerId !== event.pointerId) return;
@@ -95,13 +118,7 @@ export function useEquipmentDrag({
     const point = getSvgPosition(screenMatrix, event.clientX, event.clientY);
     if (!point) return;
 
-    const position = getEquipmentPosition(
-      gesture.equipment,
-      point,
-      gesture.offset,
-      stageSize,
-      isSnapping,
-    );
+    const position = getDropPosition(event, point, gesture);
     const { x, y } = new DOMPoint(position.x, position.y).matrixTransform(screenMatrix);
     setDragPreview({
       x,
@@ -128,9 +145,9 @@ export function useEquipmentDrag({
     const point = getSvgPosition(screenMatrix, event.clientX, event.clientY);
     if (!point) return;
 
-    const { equipment, offset } = gesture;
-    const inside = isInsideStage(point, stageSize);
-    const position = getEquipmentPosition(equipment, point, offset, stageSize, isSnapping);
+    const { equipment } = gesture;
+    const inside = isOverStage(event, point);
+    const position = getDropPosition(event, point, gesture);
     if ("id" in equipment) {
       if (inside) onMove(equipment.id, position);
       else onRemove(equipment.id);
@@ -143,6 +160,12 @@ export function useEquipmentDrag({
     if (equipmentPointer.current?.pointerId !== event.pointerId) return;
 
     suppressPointerClick.current = equipmentPointer.current.moved;
+    equipmentPointer.current = null;
+    setDragPreview(null);
+  }
+
+  function cancelEquipmentDrag() {
+    suppressPointerClick.current = true;
     equipmentPointer.current = null;
     setDragPreview(null);
   }
@@ -160,7 +183,13 @@ export function useEquipmentDrag({
     onLostPointerCapture: cancelEquipmentPointer,
   };
 
-  return { dragPreview, startEquipmentPointer, isEquipmentClick, equipmentPointerHandlers };
+  return {
+    dragPreview,
+    cancelEquipmentDrag,
+    startEquipmentPointer,
+    isEquipmentClick,
+    equipmentPointerHandlers,
+  };
 }
 
 export type EquipmentDrag = ReturnType<typeof useEquipmentDrag>;

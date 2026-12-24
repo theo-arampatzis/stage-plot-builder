@@ -1,6 +1,6 @@
 import type { StageItem } from "./equipment";
 import Icon from "./Icon";
-import { rotationStep } from "./stageEditing";
+import { rotationStep, scaleLimits, scaleStep } from "./stageEditing";
 import { labelMaxLength } from "./stageLabel";
 
 type SelectionBarProps = {
@@ -8,6 +8,7 @@ type SelectionBarProps = {
   overlaps: { above: boolean; below: boolean };
   onRename: (id: string, label: string) => void;
   onRenameEnd: () => void;
+  onResize: (id: string, change: number) => void;
   onResetSize: (id: string) => void;
   onRotate: (id: string, degrees: number) => void;
   onDuplicate: (id: string) => void;
@@ -21,6 +22,7 @@ export default function SelectionBar({
   overlaps,
   onRename,
   onRenameEnd,
+  onResize,
   onResetSize,
   onRotate,
   onDuplicate,
@@ -88,16 +90,38 @@ export default function SelectionBar({
         />
       </label>
       {/* aria-disabled keeps the keyboard focus here after the button has done its work. */}
-      <button
-        type="button"
-        className="size-button"
-        aria-label={`Real size (now ${Math.round(scale * 100)}%)`}
-        title={scale === 1 ? "Real size. Resize with + and −" : "Back to real size"}
-        aria-disabled={scale === 1}
-        onClick={() => onResetSize(id)}
-      >
-        {Math.round(scale * 100)}%
-      </button>
+      <div className="size-controls">
+        <button
+          type="button"
+          className="icon-button"
+          aria-label="Make smaller"
+          title="Make smaller (−)"
+          aria-disabled={scale === scaleLimits.min}
+          onClick={() => onResize(id, -scaleStep)}
+        >
+          <Icon name="minus" />
+        </button>
+        <button
+          type="button"
+          className="size-button"
+          aria-label={`Real size (now ${Math.round(scale * 100)}%)`}
+          title={scale === 1 ? "Real size" : "Back to real size"}
+          aria-disabled={scale === 1}
+          onClick={() => onResetSize(id)}
+        >
+          {Math.round(scale * 100)}%
+        </button>
+        <button
+          type="button"
+          className="icon-button"
+          aria-label="Make larger"
+          title="Make larger (+)"
+          aria-disabled={scale === scaleLimits.max}
+          onClick={() => onResize(id, scaleStep)}
+        >
+          <Icon name="add" />
+        </button>
+      </div>
       <div className="selection-actions">
         {actions.map(({ key, name, title, icon, run, ...action }) => {
           const isOff = "isOff" in action && action.isOff;
