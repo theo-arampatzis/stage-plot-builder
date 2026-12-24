@@ -4,11 +4,12 @@ import {
   getEquipmentPosition,
   getSvgPosition,
   isInsideStage,
+  type ItemShape,
   type StagePosition,
 } from "./stageGeometry";
 
 // Palette equipment only has a kind; equipment already on the stage is a full item.
-type DraggedEquipment = Pick<StageItem, "kind"> | StageItem;
+type DraggedEquipment = ItemShape | StageItem;
 
 type EquipmentPointerDrag = {
   pointerId: number;
@@ -84,7 +85,7 @@ export function useEquipmentDrag({ stage, onAdd, onMove, onRemove }: EquipmentDr
     const point = getSvgPosition(screenMatrix, event.clientX, event.clientY);
     if (!point) return;
 
-    const position = getEquipmentPosition(gesture.equipment.kind, point, gesture.offset);
+    const position = getEquipmentPosition(gesture.equipment, point, gesture.offset);
     const { x, y } = new DOMPoint(position.x, position.y).matrixTransform(screenMatrix);
     setDragPreview({
       x,
@@ -113,7 +114,7 @@ export function useEquipmentDrag({ stage, onAdd, onMove, onRemove }: EquipmentDr
 
     const { equipment, offset } = gesture;
     const inside = isInsideStage(point);
-    const position = getEquipmentPosition(equipment.kind, point, offset);
+    const position = getEquipmentPosition(equipment, point, offset);
     if ("id" in equipment) {
       if (inside) onMove(equipment.id, position);
       else onRemove(equipment.id);

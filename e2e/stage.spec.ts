@@ -312,3 +312,89 @@ test("converts a stage saved by the previous version", async ({ page }) => {
   await page.reload();
   await expect(item(page, "Old amp")).toHaveCount(1);
 });
+
+test("rotates with buttons and keys, and remembers it", async ({ page }) => {
+  const art = item(page, "Guitar amp").locator("> g");
+  await clickStage(page, 170, 80);
+
+  await page.getByRole("button", { name: "Rotate right" }).click();
+  await page.keyboard.press("r");
+  await expect(art).toHaveAttribute("transform", /rotate\(30\)/);
+  await page.keyboard.press("Shift+R");
+  await page.getByRole("button", { name: "Rotate left" }).click();
+  await page.getByRole("button", { name: "Rotate left" }).click();
+  await expect(art).toHaveAttribute("transform", /rotate\(345\)/);
+
+  await page.reload();
+  await expect(art).toHaveAttribute("transform", /rotate\(345\)/);
+
+  // A turned item keeps its angle while it is dragged.
+  const start = await stagePoint(page, 170, 80);
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(start.x + 80, start.y + 80, { steps: 3 });
+  await expect(page.locator(".drag-preview > g")).toHaveAttribute("transform", "rotate(345)");
+  await page.mouse.up();
+  await expect(art).toHaveAttribute("transform", /rotate\(345\)/);
+});
+
+test("moves with the arrow keys, and undoes a held key as one step", async ({ page }) => {
+  const art = item(page, "Guitar amp").locator("> g");
+  await clickStage(page, 170, 80);
+
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Shift+ArrowDown");
+  await expect(art).toHaveAttribute("transform", /translate\(175 130\)/);
+
+  for (let i = 0; i < 4; i++) await page.keyboard.down("ArrowLeft");
+  await page.keyboard.up("ArrowLeft");
+  await expect(art).toHaveAttribute("transform", /translate\(155 130\)/);
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(art).toHaveAttribute("transform", /translate\(175 130\)/);
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(art).toHaveAttribute("transform", /translate\(175 80\)/);
+
+  // In the label field these keys edit the text.
+  await placeCursorAtEnd(page);
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("r");
+  await expect(labelField(page)).toHaveValue("Guitar amrp");
+  await expect(item(page, "Guitar amrp").locator("> g")).toHaveAttribute(
+    "transform",
+    "translate(175 80) rotate(0)",
+  );
+});
+
+test("duplicates the selected item, and selects the copy", async ({ page }) => {
+  await clickStage(page, 170, 80);
+  await page.getByRole("button", { name: "Duplicate" }).click();
+  await expect(item(page, "Guitar amp")).toHaveCount(2);
+  await labelField(page).fill("Second amp");
+  await expect(item(page, "Guitar amp")).toHaveCount(1);
+
+  await clickStage(page, 170, 80);
+  await page.keyboard.press("ControlOrMeta+d");
+  await expect(items(page)).toHaveCount(sampleSize + 2);
+});
+
+test("hides and shows a label", async ({ page }) => {
+  await clickStage(page, 170, 80);
+  await page.getByRole("button", { name: "Hide label" }).click();
+  await expect(item(page, "Guitar amp")).toHaveCount(0);
+  await expect(items(page)).toHaveCount(sampleSize);
+  await page.getByRole("button", { name: "Show label" }).click();
+  await expect(item(page, "Guitar amp")).toHaveCount(1);
+});
+
+test("changes which overlapping item is on top", async ({ page }) => {
+  await dragFromPanel(page, "Drummer", 400, 60);
+  await expect(labelField(page)).toHaveValue("Drummer");
+  await page.getByRole("button", { name: "Send to back" }).click();
+  await expect(items(page).first()).toContainText("Drummer");
+  await clickStage(page, 400, 60);
+  await expect(labelField(page)).toHaveValue("Drum kit");
+
+  await page.getByRole("button", { name: "Send to back" }).click();
+  await clickStage(page, 400, 60);
+  await expect(labelField(page)).toHaveValue("Drummer");
+});

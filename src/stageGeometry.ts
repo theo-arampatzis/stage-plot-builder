@@ -1,6 +1,9 @@
-import { equipment, type EquipmentKind, type StageItem } from "./equipment";
+import { equipment, type StageItem } from "./equipment";
 
 export type StagePosition = { x: number; y: number };
+
+/** The parts of an item that decide how much space it takes. */
+export type ItemShape = Pick<StageItem, "kind" | "rotation" | "labelHidden">;
 
 /** The stage is 8 × 5 m. One SVG unit is one centimetre. */
 export const stageBounds = { x: 0, y: 0, width: 800, height: 500 };
@@ -34,20 +37,43 @@ export function isInsideStage({ x, y }: StagePosition) {
   );
 }
 
-/** Edges of an item on the stage, including the space for its label. */
-function getItemEdges(kind: EquipmentKind, { x, y }: StagePosition) {
-  const { left, top, right, bottom } = equipment[kind].box;
+/** Edges of the artwork after rotation, measured from the item's position. */
+export function getItemBox({ kind, rotation = 0 }: ItemShape) {
+  const { box } = equipment[kind];
+  if (rotation === 0) return box;
+
+  const angle = (rotation * Math.PI) / 180;
+  const corners = [box.left, box.right].flatMap((x) =>
+    [box.top, box.bottom].map((y) => ({
+      x: x * Math.cos(angle) - y * Math.sin(angle),
+      y: x * Math.sin(angle) + y * Math.cos(angle),
+    })),
+  );
+  const xs = corners.map(({ x }) => x);
+  const ys = corners.map(({ y }) => y);
+
+  return {
+    left: Math.min(...xs),
+    top: Math.min(...ys),
+    right: Math.max(...xs),
+    bottom: Math.max(...ys),
+  };
+}
+
+/** Edges of an item on the stage, including the space for a visible label. */
+function getItemEdges(item: ItemShape, { x, y }: StagePosition) {
+  const { left, top, right, bottom } = getItemBox(item);
   return {
     left: x + left,
     top: y + top,
     right: x + right,
-    bottom: y + bottom + labelOffset + labelDescent,
+    bottom: y + bottom + (item.labelHidden ? 0 : labelOffset + labelDescent),
   };
 }
 
 // Keeps the whole artwork on the stage, with room for the label below it.
-export function clampToStage(kind: EquipmentKind, { x, y }: StagePosition): StagePosition {
-  const edges = getItemEdges(kind, { x: 0, y: 0 });
+export function clampToStage(item: ItemShape, { x, y }: StagePosition): StagePosition {
+  const edges = getItemEdges(item, { x: 0, y: 0 });
   const maxX = stageBounds.x + stageBounds.width - edges.right;
   const maxY = stageBounds.y + stageBounds.height - edges.bottom;
 
@@ -58,39 +84,44 @@ export function clampToStage(kind: EquipmentKind, { x, y }: StagePosition): Stag
 }
 
 export function getEquipmentPosition(
-  kind: EquipmentKind,
+  item: ItemShape,
   pointer: StagePosition,
   offset: StagePosition,
 ) {
   const position = { x: pointer.x + offset.x, y: pointer.y + offset.y };
-  return isInsideStage(pointer) ? clampToStage(kind, position) : position;
+  return isInsideStage(pointer) ? clampToStage(item, position) : position;
 }
 
 const placementStep = 20;
 
-/** Finds the free spot closest to the middle of the stage, or the middle if it is full. */
-export function findOpenPosition(kind: EquipmentKind, items: StageItem[]): StagePosition {
-  const center = {
-    x: stageBounds.x + stageBounds.width / 2,
-    y: stageBounds.y + stageBounds.height / 2,
-  };
-  const taken = items.map((item) => getItemEdges(item.kind, item));
+const stageCenter = {
+  x: stageBounds.x + stageBounds.width / 2,
+  y: stageBounds.y + stageBounds.height / 2,
+};
+
+/** Finds the free spot closest to a point, or uses the point itself if the stage is full. */
+export function findOpenPosition(
+  item: ItemShape,
+  items: StageItem[],
+  near: StagePosition = stageCenter,
+): StagePosition {
+  const taken = items.map((other) => getItemEdges(other, other));
   let best: StagePosition | null = null;
   let bestDistance = Infinity;
 
-  const columns = Math.ceil(center.x / placementStep);
-  const rows = Math.ceil(center.y / placementStep);
+  const columns = Math.ceil(stageBounds.width / placementStep);
+  const rows = Math.ceil(stageBounds.height / placementStep);
 
   for (let column = -columns; column <= columns; column++) {
     for (let row = -rows; row <= rows; row++) {
-      const position = clampToStage(kind, {
-        x: center.x + column * placementStep,
-        y: center.y + row * placementStep,
+      const position = clampToStage(item, {
+        x: near.x + column * placementStep,
+        y: near.y + row * placementStep,
       });
-      const distance = Math.hypot(position.x - center.x, position.y - center.y);
+      const distance = Math.hypot(position.x - near.x, position.y - near.y);
       if (distance >= bestDistance) continue;
 
-      const edges = getItemEdges(kind, position);
+      const edges = getItemEdges(item, position);
       const isFree = taken.every(
         (other) =>
           edges.right <= other.left ||
@@ -105,5 +136,5 @@ export function findOpenPosition(kind: EquipmentKind, items: StageItem[]): Stage
     }
   }
 
-  return best ?? clampToStage(kind, center);
+  return best ?? clampToStage(item, near);
 }

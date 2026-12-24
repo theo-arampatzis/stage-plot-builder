@@ -21,14 +21,16 @@ const kindsV1: Record<string, EquipmentKind> = {
 function isStageItem(value: unknown): value is StageItem {
   if (typeof value !== "object" || value === null) return false;
 
-  const { id, kind, x, y, label } = value as Record<string, unknown>;
+  const { id, kind, x, y, label, rotation, labelHidden } = value as Record<string, unknown>;
   return (
     typeof id === "string" &&
     equipmentKinds.some((equipmentKind) => equipmentKind === kind) &&
     typeof x === "number" &&
     typeof y === "number" &&
     isInsideStage({ x, y }) &&
-    typeof label === "string"
+    typeof label === "string" &&
+    (rotation === undefined || typeof rotation === "number") &&
+    (labelHidden === undefined || typeof labelHidden === "boolean")
   );
 }
 
@@ -58,7 +60,7 @@ export function loadStageItems(): StageItem[] {
   try {
     const saved = readSavedItems();
     if (Array.isArray(saved) && saved.every(isStageItem)) {
-      return saved.map((item) => ({ ...item, ...clampToStage(item.kind, item) }));
+      return saved.map((item) => ({ ...item, ...clampToStage(item, item) }));
     }
   } catch {
     // Storage can be blocked or hold invalid JSON; fall back to the sample setup.

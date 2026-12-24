@@ -20,8 +20,9 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("stage storage", () => {
   it("restores saved items", () => {
-    saveStageItems([mic]);
-    expect(loadStageItems()).toEqual([mic]);
+    const edited = { ...mic, id: "edited", rotation: 45, labelHidden: true };
+    saveStageItems([mic, edited]);
+    expect(loadStageItems()).toEqual([mic, edited]);
   });
 
   it("restores an empty stage", () => {
@@ -41,6 +42,8 @@ describe("stage storage", () => {
     ["data that isn't a list", '{"a":1}'],
     ["unknown equipment", JSON.stringify([{ ...mic, kind: "tuba" }])],
     ["a position off the stage", JSON.stringify([{ ...mic, x: 9999 }])],
+    ["an invalid rotation", JSON.stringify([{ ...mic, rotation: "45" }])],
+    ["an invalid label setting", JSON.stringify([{ ...mic, labelHidden: 1 }])],
     ["a missing label", JSON.stringify([{ ...mic, label: undefined }])],
   ])("falls back to the sample for %s", (_, value) => {
     stored.set(storageKey, value);

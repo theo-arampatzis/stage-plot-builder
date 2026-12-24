@@ -1,8 +1,10 @@
 import { equipment } from "./equipment";
+import { getItemBox } from "./stageGeometry";
 import type { DragPreviewState } from "./useEquipmentDrag";
 
 export default function DragPreview({ x, y, scale, equipment: dragged }: DragPreviewState) {
-  const { Art, box } = equipment[dragged.kind];
+  const { Art } = equipment[dragged.kind];
+  const box = getItemBox(dragged);
   const width = box.right - box.left;
   const height = box.bottom - box.top;
 
@@ -15,7 +17,9 @@ export default function DragPreview({ x, y, scale, equipment: dragged }: DragPre
       aria-hidden="true"
       style={{ left: x + box.left * scale, top: y + box.top * scale }}
     >
-      <Art />
+      <g transform={`rotate(${dragged.rotation ?? 0})`}>
+        <Art />
+      </g>
     </svg>
   );
 }

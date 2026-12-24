@@ -277,6 +277,9 @@ export type StageItem = {
   x: number;
   y: number;
   label: string;
+  /** Degrees clockwise. */
+  rotation?: number;
+  labelHidden?: boolean;
 };
 
 export function findEquipment(search: string, category: EquipmentCategory | null) {

@@ -11,11 +11,31 @@ import {
   type StageItem,
 } from "./equipment";
 import { downloadStagePng } from "./exportStage";
+import {
+  duplicateItem,
+  moveItem,
+  nudgeItem,
+  removeItem,
+  reorderItem,
+  rotateItem,
+  rotationStep,
+  toggleItemLabel,
+} from "./stageEditing";
 import { findOpenPosition, type StagePosition } from "./stageGeometry";
 import { createStageHistory, stageHistoryReducer } from "./stageHistory";
 import { loadStageItems, saveStageItems } from "./stageStorage";
 import { useEquipmentDrag } from "./useEquipmentDrag";
 import "./App.css";
+
+// Centimetres per arrow key press, and with Shift.
+const nudge = 5;
+const largeNudge = 50;
+const arrowDirections: Record<string, StagePosition> = {
+  ArrowLeft: { x: -1, y: 0 },
+  ArrowRight: { x: 1, y: 0 },
+  ArrowUp: { x: 0, y: -1 },
+  ArrowDown: { x: 0, y: 1 },
+};
 
 function getShortcutKey(event: KeyboardEvent) {
   // Non-Latin layouts report their own letters, so fall back to the physical key.
@@ -39,6 +59,7 @@ export default function App() {
     onRemove: removeEquipment,
   });
   const selectedItem = stageItems.find((item) => item.id === selectedId);
+  const activeId = selectedItem?.id ?? null;
   const draggedEquipment = dragPreview?.equipment;
   const draggedId = draggedEquipment && "id" in draggedEquipment ? draggedEquipment.id : null;
   const isDragging = dragPreview !== null;
@@ -46,24 +67,56 @@ export default function App() {
   useEffect(() => saveStageItems(stageItems), [stageItems]);
 
   useEffect(() => {
-    if (selectedId === null || isDragging) return;
+    if (activeId === null || isDragging) return;
+    const id = activeId;
 
-    function deleteSelected(event: KeyboardEvent) {
-      if (event.key !== "Delete" && event.key !== "Backspace") return;
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
-      if (event.target instanceof HTMLInputElement) return;
+    function handleEditingShortcut(event: KeyboardEvent) {
+      if (event.target instanceof HTMLInputElement || event.altKey) return;
 
+      if (event.ctrlKey || event.metaKey) {
+        if (getShortcutKey(event) !== "d" || event.shiftKey) return;
+        // The browser would bookmark the page.
+        event.preventDefault();
+        if (!event.repeat) duplicateEquipment(id);
+        return;
+      }
+
+      const direction = Object.hasOwn(arrowDirections, event.key)
+        ? arrowDirections[event.key]
+        : null;
+      if (event.key === "Delete" || event.key === "Backspace") {
+        removeEquipment(id);
+      } else if (direction) {
+        const step = event.shiftKey ? largeNudge : nudge;
+        dispatch({
+          type: "change",
+          group: `nudge:${id}`,
+          update: (items) => nudgeItem(items, id, direction.x * step, direction.y * step),
+        });
+      } else if (getShortcutKey(event) === "r") {
+        dispatch({
+          type: "change",
+          group: `rotate:${id}`,
+          update: (items) => rotateItem(items, id, event.shiftKey ? -rotationStep : rotationStep),
+        });
+      } else {
+        return;
+      }
       event.preventDefault();
-      dispatch({
-        type: "change",
-        update: (items) => items.filter((item) => item.id !== selectedId),
-      });
-      setSelectedId(null);
     }
 
-    window.addEventListener("keydown", deleteSelected);
-    return () => window.removeEventListener("keydown", deleteSelected);
-  }, [selectedId, isDragging]);
+    // Holding a key down is one undo step.
+    function endHeldKey(event: KeyboardEvent) {
+      if (!(event.target instanceof HTMLInputElement)) dispatch({ type: "endGroup" });
+    }
+
+    window.addEventListener("keydown", handleEditingShortcut);
+    window.addEventListener("keyup", endHeldKey);
+    return () => {
+      window.removeEventListener("keydown", handleEditingShortcut);
+      window.removeEventListener("keyup", endHeldKey);
+    };
+  }, [activeId, isDragging]);
 
   useEffect(() => {
     function handleHistoryShortcut(event: KeyboardEvent) {
@@ -86,7 +139,7 @@ export default function App() {
   }, [isDragging]);
 
   function addEquipment(kind: EquipmentKind, position?: StagePosition) {
-    const { x, y } = position ?? findOpenPosition(kind, stageItems);
+    const { x, y } = position ?? findOpenPosition({ kind }, stageItems);
     const item: StageItem = {
       id: crypto.randomUUID(),
       kind,
@@ -107,19 +160,31 @@ export default function App() {
     });
   }
 
-  function moveEquipment(id: string, { x, y }: StagePosition) {
-    dispatch({
-      type: "change",
-      update: (items) =>
-        items.map((item) =>
-          item.id === id && (item.x !== x || item.y !== y) ? { ...item, x, y } : item,
-        ),
-    });
+  function moveEquipment(id: string, position: StagePosition) {
+    dispatch({ type: "change", update: (items) => moveItem(items, id, position) });
     setSelectedId(id);
   }
 
+  function rotateEquipment(id: string, degrees: number) {
+    dispatch({ type: "change", update: (items) => rotateItem(items, id, degrees) });
+  }
+
+  function duplicateEquipment(id: string) {
+    const newId = crypto.randomUUID();
+    dispatch({ type: "change", update: (items) => duplicateItem(items, id, newId) });
+    setSelectedId(newId);
+  }
+
+  function reorderEquipment(id: string, place: "front" | "back") {
+    dispatch({ type: "change", update: (items) => reorderItem(items, id, place) });
+  }
+
+  function toggleEquipmentLabel(id: string) {
+    dispatch({ type: "change", update: (items) => toggleItemLabel(items, id) });
+  }
+
   function removeEquipment(id: string) {
-    dispatch({ type: "change", update: (items) => items.filter((item) => item.id !== id) });
+    dispatch({ type: "change", update: (items) => removeItem(items, id) });
     setSelectedId((selected) => (selected === id ? null : selected));
   }
 
@@ -160,6 +225,10 @@ export default function App() {
             item={selectedItem}
             onRename={renameEquipment}
             onRenameEnd={() => dispatch({ type: "endGroup" })}
+            onRotate={rotateEquipment}
+            onDuplicate={duplicateEquipment}
+            onReorder={reorderEquipment}
+            onToggleLabel={toggleEquipmentLabel}
             onDelete={removeEquipment}
           />
           {exportFailed && (

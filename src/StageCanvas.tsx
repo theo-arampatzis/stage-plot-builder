@@ -1,6 +1,6 @@
 import type { RefObject } from "react";
 import { equipment, type StageItem } from "./equipment";
-import { labelOffset, stageBounds, stageViewBox } from "./stageGeometry";
+import { getItemBox, labelOffset, stageBounds, stageViewBox } from "./stageGeometry";
 import {
   getLabelX,
   labelFontSize,
@@ -69,8 +69,9 @@ export default function StageCanvas({
         {stageBounds.width / 100} × {stageBounds.height / 100} m
       </text>
       {items.map((item) => {
-        const { id, kind, x, y, label } = item;
+        const { id, kind, x, y, label, rotation = 0, labelHidden } = item;
         const { Art, box } = equipment[kind];
+        const rotatedBox = getItemBox(item);
         const area = {
           x: box.left,
           y: box.top,
@@ -89,7 +90,7 @@ export default function StageCanvas({
             onPointerDown={(event) => startEquipmentPointer(event, item)}
             {...equipmentPointerHandlers}
           >
-            <g transform={`translate(${x} ${y})`}>
+            <g transform={`translate(${x} ${y}) rotate(${rotation})`}>
               {/* Makes the gaps in the artwork easy to grab. */}
               <rect {...area} fill="transparent" />
               {selectedId === id && (
@@ -107,15 +108,17 @@ export default function StageCanvas({
               )}
               <Art />
             </g>
-            <text
-              x={getLabelX(label, x + (box.left + box.right) / 2)}
-              y={y + box.bottom + labelOffset}
-              textAnchor="middle"
-              fontSize={labelFontSize}
-              fill="#1e293b"
-            >
-              {label}
-            </text>
+            {!labelHidden && (
+              <text
+                x={getLabelX(label, x + (rotatedBox.left + rotatedBox.right) / 2)}
+                y={y + rotatedBox.bottom + labelOffset}
+                textAnchor="middle"
+                fontSize={labelFontSize}
+                fill="#1e293b"
+              >
+                {label}
+              </text>
+            )}
           </g>
         );
       })}
