@@ -49,7 +49,8 @@ async function exportPng(page: Page, fileName = "stage-plot.png") {
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download PNG" }).click();
   const file = await download;
-  expect(file.suggestedFilename()).toBe(fileName);
+  // WebKit on Linux replaces spaces in file names.
+  expect(file.suggestedFilename().replaceAll("_", " ")).toBe(fileName);
   return readFile(await file.path());
 }
 
