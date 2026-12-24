@@ -1,83 +1,110 @@
-import type { RefObject } from "react";
-import { equipment, type StageItem } from "./equipment";
-import { getItemBox, labelOffset, stageBounds, stageViewBox } from "./stageGeometry";
+import { useEffect, useState, type CSSProperties, type RefObject } from "react";
+import { equipment } from "./equipment";
+import SelectionHandles from "./SelectionHandles";
+import {
+  getItemBox,
+  getLabelScale,
+  getStageViewBox,
+  getTextScale,
+  labelOffset,
+} from "./stageGeometry";
+import StageGrid from "./StageGrid";
 import {
   getLabelX,
   labelFontSize,
   stageFontFamily,
   stageLetterSpacing,
 } from "./stageLabel";
+import type { StagePlot } from "./stagePlot";
 import type { EquipmentDrag } from "./useEquipmentDrag";
+import type { GetHandleProps } from "./useTransformHandles";
 
 type StageCanvasProps = Pick<
   EquipmentDrag,
   "startEquipmentPointer" | "isEquipmentClick" | "equipmentPointerHandlers"
 > & {
-  stage: RefObject<SVGSVGElement | null>;
-  items: StageItem[];
+  svg: RefObject<SVGSVGElement | null>;
+  plot: StagePlot;
+  isGridOn: boolean;
   selectedId: string | null;
   draggedId: string | null;
   onSelect: (id: string | null) => void;
+  getHandleProps: GetHandleProps;
 };
 
-const selectionPadding = 5;
-const captionY = stageBounds.y + stageBounds.height + 48;
+function useElementWidth(element: RefObject<Element | null>) {
+  const [width, setWidth] = useState(0);
+
+  useEffect(() => {
+    if (!element.current) return;
+
+    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
+    observer.observe(element.current);
+    return () => observer.disconnect();
+  }, [element]);
+
+  return width;
+}
 
 export default function StageCanvas({
-  stage,
-  items,
+  svg,
+  plot: { stage, items },
+  isGridOn,
   selectedId,
   draggedId,
   onSelect,
+  getHandleProps,
   startEquipmentPointer,
   isEquipmentClick,
   equipmentPointerHandlers,
 }: StageCanvasProps) {
-  const { x: viewX, y: viewY, width: viewWidth, height: viewHeight } = stageViewBox;
+  const width = useElementWidth(svg);
+  const view = getStageViewBox(stage);
+  const textScale = getTextScale(stage);
+  const labelScale = getLabelScale(stage);
+  const captionY = stage.height + 48 * textScale;
+  const selectedItem = items.find((item) => item.id === selectedId);
 
   return (
     <svg
-      ref={stage}
+      ref={svg}
       className="stage-canvas"
-      viewBox={`${viewX} ${viewY} ${viewWidth} ${viewHeight}`}
+      viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`}
       fontFamily={stageFontFamily}
-      letterSpacing={stageLetterSpacing}
+      letterSpacing={stageLetterSpacing * textScale}
+      style={{ "--aspect": view.width / view.height } as CSSProperties}
     >
       <rect
-        {...stageBounds}
+        width={stage.width}
+        height={stage.height}
         fill="#f8fafc"
         stroke="#334155"
-        strokeWidth={1.5}
+        strokeWidth={1.5 * textScale}
         onClick={() => onSelect(null)}
       />
+      {isGridOn && <StageGrid stage={stage} />}
       <text
         className="stage-caption"
-        x={stageBounds.x + stageBounds.width / 2}
+        x={stage.width / 2}
         y={captionY}
         textAnchor="middle"
-        fontSize={24}
+        fontSize={24 * textScale}
       >
         Audience / Front of Stage
       </text>
       <text
         className="stage-caption"
-        x={stageBounds.x + stageBounds.width}
-        y={captionY}
+        x={stage.width}
+        y={captionY + (stage.width < 600 * textScale ? 22 * textScale : 0)}
         textAnchor="end"
-        fontSize={16}
+        fontSize={16 * textScale}
       >
-        {stageBounds.width / 100} × {stageBounds.height / 100} m
+        {stage.width / 100} × {stage.height / 100} m
       </text>
       {items.map((item) => {
-        const { id, kind, x, y, label, rotation = 0, labelHidden } = item;
+        const { id, kind, x, y, label, rotation = 0, scale = 1, labelHidden } = item;
         const { Art, box } = equipment[kind];
-        const rotatedBox = getItemBox(item);
-        const area = {
-          x: box.left,
-          y: box.top,
-          width: box.right - box.left,
-          height: box.bottom - box.top,
-        };
+        const itemBox = getItemBox(item);
 
         return (
           <g
@@ -90,30 +117,24 @@ export default function StageCanvas({
             onPointerDown={(event) => startEquipmentPointer(event, item)}
             {...equipmentPointerHandlers}
           >
-            <g transform={`translate(${x} ${y}) rotate(${rotation})`}>
+            <g transform={`translate(${x} ${y}) rotate(${rotation}) scale(${scale})`}>
               {/* Makes the gaps in the artwork easy to grab. */}
-              <rect {...area} fill="transparent" />
-              {selectedId === id && (
-                <rect
-                  className="selection-highlight"
-                  x={area.x - selectionPadding}
-                  y={area.y - selectionPadding}
-                  width={area.width + selectionPadding * 2}
-                  height={area.height + selectionPadding * 2}
-                  rx={6}
-                  fill="#dbeafe"
-                  stroke="#2563eb"
-                  strokeWidth={1.5}
-                />
-              )}
+              <rect
+                x={box.left}
+                y={box.top}
+                width={box.right - box.left}
+                height={box.bottom - box.top}
+                fill="transparent"
+              />
               <Art />
             </g>
             {!labelHidden && (
               <text
-                x={getLabelX(label, x + (rotatedBox.left + rotatedBox.right) / 2)}
-                y={y + rotatedBox.bottom + labelOffset}
+                x={getLabelX(label, x + (itemBox.left + itemBox.right) / 2, stage)}
+                y={y + itemBox.bottom + labelOffset * labelScale}
                 textAnchor="middle"
-                fontSize={labelFontSize}
+                fontSize={labelFontSize * labelScale}
+                letterSpacing={stageLetterSpacing * labelScale}
                 fill="#1e293b"
               >
                 {label}
@@ -122,6 +143,13 @@ export default function StageCanvas({
           </g>
         );
       })}
+      {selectedItem && selectedItem.id !== draggedId && width > 0 && (
+        <SelectionHandles
+          item={selectedItem}
+          pixel={view.width / width}
+          getHandleProps={getHandleProps}
+        />
+      )}
     </svg>
   );
 }

@@ -141,13 +141,13 @@ test("restores the stage after a refresh, and resets it", async ({ page }) => {
   await expect(item(page, "Saxophone")).toHaveCount(0);
 });
 
-test("exports a PNG without the selection highlight", async ({ page }) => {
+test("exports a PNG without the grid and the selection", async ({ page }) => {
   const unselected = await exportPng(page);
   expect(unselected.readUInt32BE(16)).toBe(2400);
   expect(unselected.readUInt32BE(20)).toBe(1600);
 
   await clickStage(page, 170, 80);
-  await expect(page.locator(".selection-highlight")).toHaveCount(1);
+  await expect(page.locator(".selection-handles")).toHaveCount(1);
   expect(await largestColorDifference(page, [unselected, await exportPng(page)])).toBeLessThan(6);
 
   await page.emulateMedia({ colorScheme: "dark" });
@@ -178,12 +178,12 @@ test("fits the window, and hiding the panel gives the stage more room", async ({
 
 test("has no sideways scrolling on a small phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
+  const getOverflow = () =>
+    page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(await getOverflow()).toBe(0);
   await clickStage(page, 170, 80);
   await expect(labelField(page)).toBeVisible();
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(overflow).toBe(0);
+  expect(await getOverflow()).toBe(0);
 });
 
 test("shows a message when the export fails", async ({ page }) => {
@@ -333,7 +333,7 @@ test("rotates with buttons and keys, and remembers it", async ({ page }) => {
   await page.mouse.move(start.x, start.y);
   await page.mouse.down();
   await page.mouse.move(start.x + 80, start.y + 80, { steps: 3 });
-  await expect(page.locator(".drag-preview > g")).toHaveAttribute("transform", "rotate(345)");
+  await expect(page.locator(".drag-preview > g")).toHaveAttribute("transform", "rotate(345) scale(1)");
   await page.mouse.up();
   await expect(art).toHaveAttribute("transform", /rotate\(345\)/);
 });
@@ -361,7 +361,7 @@ test("moves with the arrow keys, and undoes a held key as one step", async ({ pa
   await expect(labelField(page)).toHaveValue("Guitar amrp");
   await expect(item(page, "Guitar amrp").locator("> g")).toHaveAttribute(
     "transform",
-    "translate(175 80) rotate(0)",
+    "translate(175 80) rotate(0) scale(1)",
   );
 });
 
@@ -397,4 +397,77 @@ test("changes which overlapping item is on top", async ({ page }) => {
   await page.getByRole("button", { name: "Send to back" }).click();
   await clickStage(page, 400, 60);
   await expect(labelField(page)).toHaveValue("Drummer");
+
+  // An item on its own has nothing to move in front of.
+  await clickStage(page, 640, 80);
+  for (const name of ["Bring to front", "Send to back"]) {
+    await expect(page.getByRole("button", { name })).toHaveAttribute("aria-disabled", "true");
+  }
+});
+
+async function dragHandle(page: Page, mode: "rotate" | "resize", x: number, y: number) {
+  const box = (await page.locator(`.${mode}-handle`).boundingBox())!;
+  const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await drag(page, start, await stagePoint(page, x, y));
+}
+
+test("turns and resizes with the handles, one undo step each", async ({ page }) => {
+  const art = item(page, "Drum kit").locator("> g");
+  await clickStage(page, 400, 90);
+
+  // The turning handle starts above the stage, where it must still work.
+  await dragHandle(page, "rotate", 550, 90);
+  await expect(art).toHaveAttribute("transform", /^translate\(400 \S+\) rotate\(90\) scale\(1\)$/);
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(art).toHaveAttribute("transform", "translate(400 90) rotate(0) scale(1)");
+
+  await dragHandle(page, "resize", 440, 118);
+  await expect(art).toHaveAttribute("transform", "translate(400 90) rotate(0) scale(0.5)");
+  await page.getByRole("button", { name: "Real size (now 50%)" }).click();
+  await expect(art).toHaveAttribute("transform", "translate(400 90) rotate(0) scale(1)");
+
+  await page.keyboard.press("-");
+  await page.keyboard.press("-");
+  await page.keyboard.press("+");
+  await expect(art).toHaveAttribute("transform", /scale\(0\.9\)/);
+  await page.reload();
+  await expect(art).toHaveAttribute("transform", /scale\(0\.9\)/);
+});
+
+test("snaps to the grid until it is turned off", async ({ page }) => {
+  const mic = item(page, "Vocal mic").locator("> g");
+  const grid = page.getByRole("button", { name: "Grid" });
+  await dragFromPanel(page, "Vocal mic", 507, 261);
+  await expect(mic).toHaveAttribute("transform", /translate\(500 250\)/);
+
+  await grid.click();
+  await expect(grid).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator(".stage-grid")).toHaveCount(0);
+  await drag(page, await stagePoint(page, 500, 250), await stagePoint(page, 509, 292));
+  await expect(mic).not.toHaveAttribute("transform", /translate\(500 /);
+  await expect(mic).toHaveAttribute("transform", /translate\(50[89]/);
+
+  await page.reload();
+  await expect(grid).toHaveAttribute("aria-pressed", "false");
+});
+
+test("changes the stage size, and exports it", async ({ page }) => {
+  await page.getByLabel("Stage width").selectOption("12 m");
+  await page.getByLabel("Stage depth").selectOption("6 m");
+  await expect(page.locator(".stage-caption").last()).toHaveText("12 × 6 m");
+  // The layout stays in the middle.
+  await expect(item(page, "Drum kit").locator("> g")).toHaveAttribute(
+    "transform",
+    /translate\(600 140\)/,
+  );
+
+  const image = await exportPng(page);
+  expect(image.readUInt32BE(16)).toBe(2400);
+  expect(image.readUInt32BE(20)).toBe(1333);
+
+  await page.reload();
+  await expect(page.getByLabel("Stage width")).toHaveValue("1200");
+  await page.getByLabel("Stage width").selectOption("3 m");
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByLabel("Stage width")).toHaveValue("1200");
 });

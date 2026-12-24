@@ -2,9 +2,11 @@ import Icon from "./Icon";
 
 type TopBarProps = {
   isPanelOpen: boolean;
+  isGridOn: boolean;
   canUndo: boolean;
   canRedo: boolean;
   onTogglePanel: () => void;
+  onToggleGrid: () => void;
   onUndo: () => void;
   onRedo: () => void;
   onReset: () => void;
@@ -13,9 +15,11 @@ type TopBarProps = {
 
 export default function TopBar({
   isPanelOpen,
+  isGridOn,
   canUndo,
   canRedo,
   onTogglePanel,
+  onToggleGrid,
   onUndo,
   onRedo,
   onReset,
@@ -36,6 +40,16 @@ export default function TopBar({
       </button>
       <h1>Stage Plot Builder</h1>
       <div className="top-bar-actions">
+        <button
+          type="button"
+          className="icon-button"
+          aria-label="Grid"
+          title={isGridOn ? "Turn off the grid and snapping" : "Turn on the grid and snapping"}
+          aria-pressed={isGridOn}
+          onClick={onToggleGrid}
+        >
+          <Icon name="grid" />
+        </button>
         <button
           type="button"
           className="icon-button"

@@ -279,6 +279,8 @@ export type StageItem = {
   label: string;
   /** Degrees clockwise. */
   rotation?: number;
+  /** 1 is the real size. */
+  scale?: number;
   labelHidden?: boolean;
 };
 

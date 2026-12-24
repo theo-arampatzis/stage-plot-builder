@@ -1,4 +1,5 @@
-import { stageBounds } from "./stageGeometry";
+import { getLabelScale } from "./stageGeometry";
+import type { StageSize } from "./stagePlot";
 
 export const stageFontFamily = "system-ui, 'Segoe UI', Roboto, sans-serif";
 export const stageLetterSpacing = 0.18;
@@ -17,10 +18,9 @@ function measureLabel(label: string) {
 }
 
 // Centers the label under its equipment, shifting it sideways to stay on the stage.
-export function getLabelX(label: string, x: number) {
-  const margin = labelMargin + measureLabel(label) / 2;
-  const min = stageBounds.x + margin;
-  const max = stageBounds.x + stageBounds.width - margin;
+export function getLabelX(label: string, x: number, stage: StageSize) {
+  const min = (labelMargin + measureLabel(label) / 2) * getLabelScale(stage);
+  const max = stage.width - min;
 
   return min > max ? (min + max) / 2 : Math.min(max, Math.max(min, x));
 }

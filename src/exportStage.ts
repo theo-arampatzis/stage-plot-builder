@@ -1,10 +1,11 @@
-const exportWidth = 2400;
+/** Length of the image's longest side in pixels. */
+const exportSize = 2400;
 
 function createExportSvg(stage: SVGSVGElement, width: number, height: number) {
   const svg = stage.cloneNode(true) as SVGSVGElement;
   svg.setAttribute("width", String(width));
   svg.setAttribute("height", String(height));
-  svg.querySelector(".selection-highlight")?.remove();
+  for (const part of svg.querySelectorAll(".stage-grid, .selection-handles")) part.remove();
   // Page styles don't reach the exported image, so set the caption colors here.
   for (const caption of svg.querySelectorAll(".stage-caption")) {
     caption.setAttribute("fill", "#111827");
@@ -15,8 +16,9 @@ function createExportSvg(stage: SVGSVGElement, width: number, height: number) {
 
 export async function downloadStagePng(stage: SVGSVGElement) {
   const viewBox = stage.viewBox.baseVal;
-  const width = exportWidth;
-  const height = Math.round((exportWidth * viewBox.height) / viewBox.width);
+  const scale = exportSize / Math.max(viewBox.width, viewBox.height);
+  const width = Math.round(viewBox.width * scale);
+  const height = Math.round(viewBox.height * scale);
   const svgUrl = URL.createObjectURL(
     new Blob([createExportSvg(stage, width, height)], { type: "image/svg+xml" }),
   );

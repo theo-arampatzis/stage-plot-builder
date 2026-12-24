@@ -1,0 +1,18 @@
+import { initialStageItems, type StageItem } from "./equipment";
+
+/** Width and depth in centimetres. */
+export type StageSize = { width: number; height: number };
+
+export type StagePlot = { stage: StageSize; items: StageItem[] };
+
+/** Limits and steps in centimetres. */
+export const stageSizeLimits = {
+  width: { min: 300, max: 2000 },
+  height: { min: 200, max: 1200 },
+  step: 50,
+};
+
+export const samplePlot: StagePlot = {
+  stage: { width: 800, height: 500 },
+  items: initialStageItems,
+};

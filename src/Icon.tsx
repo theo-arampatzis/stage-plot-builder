@@ -6,15 +6,23 @@ const iconPaths = {
   rotateLeft: "M5 4.5v5h5M5.5 9.5A7.5 7.5 0 1 1 4.6 14",
   rotateRight: "M19 4.5v5h-5M18.5 9.5A7.5 7.5 0 1 0 19.4 14",
   duplicate: "M9 9h11v11H9zM5.5 15H4V4h11v1.5",
-  toFront: "M12 15V4M7.5 8.5L12 4l4.5 4.5M4 15v5h16v-5",
-  toBack: "M12 9v11M7.5 15.5L12 20l4.5-4.5M4 9V4h16v5",
+  toFront: "M4 4h11v11H4z M18 9h2v11H9v-2",
+  toBack: "M9 9h11v11H9z M9 15H4V4h11v5",
+  grid: "M4 4h16v16H4zM9.33 4v16M14.67 4v16M4 9.33h16M4 14.67h16",
   label: "M4 12V5h7l9 9-7 7zM8.2 9.2h.01",
   labelOff: "M4 12V5h7l9 9-7 7zM8.2 9.2h.01M20 4L4 20",
+};
+
+// Layering icons: the filled square is the selected item.
+const filledPaths: Partial<Record<keyof typeof iconPaths, string>> = {
+  toFront: "M4 4h11v11H4z",
+  toBack: "M4 4h11v5H9v6H4z",
 };
 
 export default function Icon({ name }: { name: keyof typeof iconPaths }) {
   return (
     <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+      {filledPaths[name] && <path d={filledPaths[name]} fill="currentColor" />}
       <path d={iconPaths[name]} />
     </svg>
   );

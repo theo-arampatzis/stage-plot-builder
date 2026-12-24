@@ -7,6 +7,7 @@ import {
   type ItemShape,
   type StagePosition,
 } from "./stageGeometry";
+import type { StageSize } from "./stagePlot";
 
 // Palette equipment only has a kind; equipment already on the stage is a full item.
 type DraggedEquipment = ItemShape | StageItem;
@@ -27,6 +28,8 @@ export type DragPreviewState = StagePosition & {
 
 type EquipmentDragOptions = {
   stage: RefObject<SVGSVGElement | null>;
+  stageSize: StageSize;
+  isSnapping: boolean;
   onAdd: (kind: EquipmentKind, position: StagePosition) => void;
   onMove: (id: string, position: StagePosition) => void;
   onRemove: (id: string) => void;
@@ -34,7 +37,14 @@ type EquipmentDragOptions = {
 
 const dragThreshold = 5;
 
-export function useEquipmentDrag({ stage, onAdd, onMove, onRemove }: EquipmentDragOptions) {
+export function useEquipmentDrag({
+  stage,
+  stageSize,
+  isSnapping,
+  onAdd,
+  onMove,
+  onRemove,
+}: EquipmentDragOptions) {
   const [dragPreview, setDragPreview] = useState<DragPreviewState | null>(null);
   const equipmentPointer = useRef<EquipmentPointerDrag | null>(null);
   const suppressPointerClick = useRef(false);
@@ -85,7 +95,13 @@ export function useEquipmentDrag({ stage, onAdd, onMove, onRemove }: EquipmentDr
     const point = getSvgPosition(screenMatrix, event.clientX, event.clientY);
     if (!point) return;
 
-    const position = getEquipmentPosition(gesture.equipment, point, gesture.offset);
+    const position = getEquipmentPosition(
+      gesture.equipment,
+      point,
+      gesture.offset,
+      stageSize,
+      isSnapping,
+    );
     const { x, y } = new DOMPoint(position.x, position.y).matrixTransform(screenMatrix);
     setDragPreview({
       x,
@@ -113,8 +129,8 @@ export function useEquipmentDrag({ stage, onAdd, onMove, onRemove }: EquipmentDr
     if (!point) return;
 
     const { equipment, offset } = gesture;
-    const inside = isInsideStage(point);
-    const position = getEquipmentPosition(equipment, point, offset);
+    const inside = isInsideStage(point, stageSize);
+    const position = getEquipmentPosition(equipment, point, offset, stageSize, isSnapping);
     if ("id" in equipment) {
       if (inside) onMove(equipment.id, position);
       else onRemove(equipment.id);

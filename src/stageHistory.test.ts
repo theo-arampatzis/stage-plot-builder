@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StageItem } from "./equipment";
+import { samplePlot, type StagePlot } from "./stagePlot";
 import {
   createStageHistory,
   stageHistoryReducer,
@@ -10,8 +11,12 @@ import {
 const mic: StageItem = { id: "mic", kind: "vocal-mic", x: 100, y: 100, label: "Mic" };
 const amp: StageItem = { id: "amp", kind: "guitar-amp", x: 200, y: 100, label: "Amp" };
 
+function plotOf(...items: StageItem[]): StagePlot {
+  return { stage: samplePlot.stage, items };
+}
+
 function change(items: StageItem[], group?: string): StageHistoryAction {
-  return { type: "change", update: () => items, group };
+  return { type: "change", update: () => plotOf(...items), group };
 }
 
 function rename(label: string) {
@@ -23,14 +28,14 @@ function run(history: StageHistory, ...actions: StageHistoryAction[]) {
 }
 
 describe("stageHistoryReducer", () => {
-  const start = createStageHistory([mic]);
+  const start = createStageHistory(plotOf(mic));
 
   it("undoes and redoes a change", () => {
     const added = run(start, change([mic, amp]));
     const undone = run(added, { type: "undo" });
 
-    expect(undone.present).toEqual([mic]);
-    expect(run(undone, { type: "redo" }).present).toEqual([mic, amp]);
+    expect(undone.present).toEqual(plotOf(mic));
+    expect(run(undone, { type: "redo" }).present).toEqual(plotOf(mic, amp));
   });
 
   it("does nothing when there is nothing to undo or redo", () => {
@@ -42,6 +47,14 @@ describe("stageHistoryReducer", () => {
     expect(run(start, change([mic]))).toBe(start);
   });
 
+  it("undoes a new stage size", () => {
+    const stage = { width: 1000, height: 500 };
+    const resized = run(start, { type: "change", update: (plot) => ({ ...plot, stage }) });
+
+    expect(resized.present.stage).toEqual(stage);
+    expect(run(resized, { type: "undo" }).present).toEqual(plotOf(mic));
+  });
+
   it("clears redo after a new change", () => {
     const history = run(start, change([mic, amp]), { type: "undo" }, change([]));
 
@@ -51,7 +64,7 @@ describe("stageHistoryReducer", () => {
   it("undoes consecutive changes in a group as one step", () => {
     const history = run(start, rename("M"), rename("My"), rename("My mic"), { type: "undo" });
 
-    expect(history.present).toEqual([mic]);
+    expect(history.present).toEqual(plotOf(mic));
   });
 
   it("starts a new step after a group ends", () => {
@@ -59,7 +72,7 @@ describe("stageHistoryReducer", () => {
       type: "undo",
     });
 
-    expect(history.present[0].label).toBe("First");
+    expect(history.present.items[0].label).toBe("First");
   });
 
   it("keeps the last 100 steps", () => {
@@ -67,6 +80,6 @@ describe("stageHistoryReducer", () => {
     for (let x = 1; x <= 101; x++) history = run(history, change([{ ...mic, x }]));
 
     expect(history.past).toHaveLength(100);
-    expect(history.past[0][0].x).toBe(1);
+    expect(history.past[0].items[0].x).toBe(1);
   });
 });

@@ -1,27 +1,32 @@
-import type { StageItem } from "./equipment";
+import type { StagePlot } from "./stagePlot";
 
 const historyLimit = 100;
 
 export type StageHistory = {
-  past: StageItem[][];
-  present: StageItem[];
-  future: StageItem[][];
+  past: StagePlot[];
+  present: StagePlot;
+  future: StagePlot[];
   // Consecutive changes with the same group, such as typing a label, undo together.
   group: string | null;
 };
 
 export type StageHistoryAction =
-  | { type: "change"; update: (items: StageItem[]) => StageItem[]; group?: string }
+  | { type: "change"; update: (plot: StagePlot) => StagePlot; group?: string }
   | { type: "endGroup" }
   | { type: "undo" }
   | { type: "redo" };
 
-export function createStageHistory(items: StageItem[]): StageHistory {
-  return { past: [], present: items, future: [], group: null };
+export function createStageHistory(plot: StagePlot): StageHistory {
+  return { past: [], present: plot, future: [], group: null };
 }
 
-function hasSameItems(a: StageItem[], b: StageItem[]) {
-  return a.length === b.length && a.every((item, index) => item === b[index]);
+function isSamePlot(a: StagePlot, b: StagePlot) {
+  return (
+    a.stage.width === b.stage.width &&
+    a.stage.height === b.stage.height &&
+    a.items.length === b.items.length &&
+    a.items.every((item, index) => item === b.items[index])
+  );
 }
 
 export function stageHistoryReducer(
@@ -32,13 +37,13 @@ export function stageHistoryReducer(
 
   switch (action.type) {
     case "change": {
-      const items = action.update(present);
-      if (hasSameItems(items, present)) return history;
+      const plot = action.update(present);
+      if (isSamePlot(plot, present)) return history;
 
       const continuesGroup = action.group !== undefined && action.group === group;
       return {
         past: continuesGroup ? past : [...past, present].slice(-historyLimit),
-        present: items,
+        present: plot,
         future: [],
         group: action.group ?? null,
       };

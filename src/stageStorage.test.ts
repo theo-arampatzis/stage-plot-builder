@@ -1,11 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { initialStageItems, type StageItem } from "./equipment";
-import { loadStageItems, saveStageItems } from "./stageStorage";
+import type { StageItem } from "./equipment";
+import { samplePlot, type StagePlot } from "./stagePlot";
+import { loadGridSetting, loadPlot, saveGridSetting, savePlot } from "./stageStorage";
 
-const storageKey = "stage-plot-builder:items:v2";
+const storageKey = "stage-plot-builder:plot:v3";
+const storageKeyV2 = "stage-plot-builder:items:v2";
+const { stage } = samplePlot;
 const mic: StageItem = { id: "mic", kind: "vocal-mic", x: 100, y: 100, label: "Mic" };
 const storageKeyV1 = "stage-plot-builder:items:v1";
 let stored: Map<string, string>;
+
+function plotOf(...items: StageItem[]): StagePlot {
+  return { stage, items };
+}
 
 beforeEach(() => {
   stored = new Map();
@@ -20,39 +27,55 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("stage storage", () => {
   it("restores saved items", () => {
-    const edited = { ...mic, id: "edited", rotation: 45, labelHidden: true };
-    saveStageItems([mic, edited]);
-    expect(loadStageItems()).toEqual([mic, edited]);
+    const edited = { ...mic, id: "edited", rotation: 45, scale: 1.5, labelHidden: true };
+    const plot = { stage: { width: 1000, height: 650 }, items: [mic, edited] };
+    savePlot(plot);
+    expect(loadPlot()).toEqual(plot);
   });
 
   it("restores an empty stage", () => {
-    saveStageItems([]);
-    expect(loadStageItems()).toEqual([]);
+    savePlot(plotOf());
+    expect(loadPlot()).toEqual(plotOf());
   });
 
   it("uses the sample when nothing is saved, and never stores the sample", () => {
-    expect(loadStageItems()).toBe(initialStageItems);
-    saveStageItems([mic]);
-    saveStageItems(initialStageItems);
+    expect(loadPlot()).toBe(samplePlot);
+    savePlot(plotOf(mic));
+    savePlot(samplePlot);
     expect(stored.size).toBe(0);
   });
 
   it.each([
     ["invalid JSON", "{bad"],
-    ["data that isn't a list", '{"a":1}'],
-    ["unknown equipment", JSON.stringify([{ ...mic, kind: "tuba" }])],
-    ["a position off the stage", JSON.stringify([{ ...mic, x: 9999 }])],
-    ["an invalid rotation", JSON.stringify([{ ...mic, rotation: "45" }])],
-    ["an invalid label setting", JSON.stringify([{ ...mic, labelHidden: 1 }])],
-    ["a missing label", JSON.stringify([{ ...mic, label: undefined }])],
+    ["data that isn't a plot", '{"a":1}'],
+    ["an impossible stage size", JSON.stringify({ stage: { width: 5, height: 500 }, items: [mic] })],
+    ["an invalid size", JSON.stringify({ stage, items: [{ ...mic, scale: 0 }] })],
+    ["unknown equipment", JSON.stringify({ stage, items: [{ ...mic, kind: "tuba" }] })],
+    ["a missing position", JSON.stringify({ stage, items: [{ ...mic, x: null }] })],
+    ["an invalid rotation", JSON.stringify({ stage, items: [{ ...mic, rotation: "45" }] })],
+    ["an invalid label setting", JSON.stringify({ stage, items: [{ ...mic, labelHidden: 1 }] })],
+    ["a missing label", JSON.stringify({ stage, items: [{ ...mic, label: undefined }] })],
   ])("falls back to the sample for %s", (_, value) => {
     stored.set(storageKey, value);
-    expect(loadStageItems()).toBe(initialStageItems);
+    expect(loadPlot()).toBe(samplePlot);
   });
 
   it("moves saved items inside the current limits", () => {
-    stored.set(storageKey, JSON.stringify([{ ...mic, y: 499 }]));
-    expect(loadStageItems()[0].y).toBeLessThan(499);
+    stored.set(storageKey, JSON.stringify({ stage, items: [{ ...mic, y: 499 }] }));
+    expect(loadPlot().items[0].y).toBeLessThan(499);
+  });
+
+  it("keeps a stage saved by version 2, then removes the old copy", () => {
+    stored.set(storageKeyV2, JSON.stringify([mic]));
+    expect(loadPlot()).toEqual(plotOf(mic));
+    savePlot(loadPlot());
+    expect([...stored.keys()]).toEqual([storageKey]);
+  });
+
+  it("remembers whether the grid is on, starting with on", () => {
+    expect(loadGridSetting()).toBe(true);
+    saveGridSetting(false);
+    expect(loadGridSetting()).toBe(false);
   });
 
   it("converts a stage saved by version 1, then removes the old copy", () => {
@@ -62,22 +85,22 @@ describe("stage storage", () => {
     ];
     stored.set(storageKeyV1, JSON.stringify(saved));
 
-    const items = loadStageItems();
-    expect(items).toEqual([
+    const plot = loadPlot();
+    expect(plot).toEqual(plotOf(
       { id: "a", kind: "guitar-amp", x: 400, y: 250, label: "My amp" },
       { id: "b", kind: "vocal-mic", x: 200, y: 250, label: "My mic" },
-    ]);
+    ));
 
-    saveStageItems(items);
+    savePlot(plot);
     expect([...stored.keys()]).toEqual([storageKey]);
-    expect(loadStageItems()).toEqual(items);
+    expect(loadPlot()).toEqual(plot);
   });
 
   it.each(["{bad", "[null]", '[{"id":"a","kind":"toString","x":100,"y":100,"label":"x"}]'])(
     "falls back to the sample for damaged version 1 data: %s",
     (value) => {
       stored.set(storageKeyV1, value);
-      expect(loadStageItems()).toBe(initialStageItems);
+      expect(loadPlot()).toBe(samplePlot);
     },
   );
 
@@ -87,7 +110,9 @@ describe("stage storage", () => {
     };
     vi.stubGlobal("localStorage", { getItem: blocked, setItem: blocked, removeItem: blocked });
 
-    expect(() => saveStageItems([mic])).not.toThrow();
-    expect(loadStageItems()).toBe(initialStageItems);
+    expect(() => savePlot(plotOf(mic))).not.toThrow();
+    expect(loadPlot()).toBe(samplePlot);
+    expect(() => saveGridSetting(false)).not.toThrow();
+    expect(loadGridSetting()).toBe(true);
   });
 });

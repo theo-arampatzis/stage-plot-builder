@@ -5,27 +5,31 @@ import {
   findOpenPosition,
   getEquipmentPosition,
   getItemBox,
+  getStageViewBox,
+  getTextScale,
   isInsideStage,
   labelOffset,
-  stageBounds,
+  snapToGrid,
 } from "./stageGeometry";
+import { samplePlot } from "./stagePlot";
 
-const { width, height } = stageBounds;
+const { stage } = samplePlot;
+const { width, height } = stage;
 
 describe("isInsideStage", () => {
   it("includes the edges and excludes points beyond them", () => {
-    expect(isInsideStage({ x: 0, y: 0 })).toBe(true);
-    expect(isInsideStage({ x: width, y: height })).toBe(true);
-    expect(isInsideStage({ x: width + 1, y: height })).toBe(false);
-    expect(isInsideStage({ x: width, y: height + 1 })).toBe(false);
+    expect(isInsideStage({ x: 0, y: 0 }, stage)).toBe(true);
+    expect(isInsideStage({ x: width, y: height }, stage)).toBe(true);
+    expect(isInsideStage({ x: width + 1, y: height }, stage)).toBe(false);
+    expect(isInsideStage({ x: width, y: height + 1 }, stage)).toBe(false);
   });
 });
 
 describe("clampToStage", () => {
   it.each(equipmentKinds)("keeps the whole %s and its label on the stage", (kind) => {
     const { box } = equipment[kind];
-    const topLeft = clampToStage({ kind }, { x: -5000, y: -5000 });
-    const bottomRight = clampToStage({ kind }, { x: 5000, y: 5000 });
+    const topLeft = clampToStage({ kind }, { x: -5000, y: -5000 }, stage);
+    const bottomRight = clampToStage({ kind }, { x: 5000, y: 5000 }, stage);
 
     expect(topLeft).toEqual({ x: -box.left, y: -box.top });
     expect(bottomRight.x + box.right).toBe(width);
@@ -34,7 +38,7 @@ describe("clampToStage", () => {
 
   it("leaves the sample setup where it is", () => {
     for (const { kind, x, y } of initialStageItems) {
-      expect(clampToStage({ kind }, { x, y })).toEqual({ x, y });
+      expect(clampToStage({ kind }, { x, y }, stage)).toEqual({ x, y });
     }
   });
 });
@@ -50,14 +54,14 @@ describe("rotated and unlabelled items", () => {
   });
 
   it("uses the label's space when the label is hidden", () => {
-    const { y } = clampToStage({ kind: "vocal-mic", labelHidden: true }, { x: 400, y: 5000 });
+    const { y } = clampToStage({ kind: "vocal-mic", labelHidden: true }, { x: 400, y: 5000 }, stage);
     expect(y + equipment["vocal-mic"].box.bottom).toBe(height);
   });
 });
 
 describe("getEquipmentPosition", () => {
   it("applies the grab offset", () => {
-    expect(getEquipmentPosition({ kind: "vocal-mic" }, { x: 200, y: 200 }, { x: 5, y: -5 })).toEqual({
+    expect(getEquipmentPosition({ kind: "vocal-mic" }, { x: 200, y: 200 }, { x: 5, y: -5 }, stage, false)).toEqual({
       x: 205,
       y: 195,
     });
@@ -65,19 +69,52 @@ describe("getEquipmentPosition", () => {
 
   it("follows the pointer off the stage, so items can be dragged away", () => {
     const pointer = { x: 200, y: height + 30 };
-    expect(getEquipmentPosition({ kind: "vocal-mic" }, pointer, { x: 0, y: 0 })).toEqual(pointer);
+    expect(getEquipmentPosition({ kind: "vocal-mic" }, pointer, { x: 0, y: 0 }, stage, true)).toEqual(pointer);
+  });
+});
+
+describe("getStageViewBox", () => {
+  it("leaves room for the caption around a narrow stage", () => {
+    const narrow = { width: 300, height: 1200 };
+    const view = getStageViewBox(narrow);
+    expect(view.width).toBeGreaterThan(300 * getTextScale(narrow));
+    expect(view.x + view.width / 2).toBe(150);
+  });
+});
+
+describe("snapToGrid", () => {
+  it("counts from the middle of the stage", () => {
+    expect(snapToGrid({ x: 408, y: 262 }, stage)).toEqual({ x: 400, y: 250 });
+    expect(snapToGrid({ x: 408, y: 263 }, stage)).toEqual({ x: 400, y: 275 });
+    expect(snapToGrid({ x: 380, y: 180 }, { width: 750, height: 350 })).toEqual({ x: 375, y: 175 });
+  });
+});
+
+describe("other sizes", () => {
+  it("grows the box with the item", () => {
+    const { box } = equipment["vocal-mic"];
+    expect(getItemBox({ kind: "vocal-mic", scale: 2 }).right).toBe(box.right * 2);
+  });
+
+  it("puts an item that is larger than the stage in the middle", () => {
+    const small = { width: 300, height: 200 };
+    const item = { kind: "grand-piano", scale: 2, labelHidden: true } as const;
+    const { x, y } = clampToStage(item, { x: 0, y: 0 }, small);
+    const { left, right, top, bottom } = getItemBox(item);
+    expect(x + (left + right) / 2).toBeCloseTo(150);
+    expect(y + (top + bottom) / 2).toBeCloseTo(100);
   });
 });
 
 describe("findOpenPosition", () => {
   it("uses the middle of an empty stage", () => {
-    expect(findOpenPosition({ kind: "vocal-mic" }, [])).toEqual({ x: width / 2, y: height / 2 });
+    expect(findOpenPosition({ kind: "vocal-mic" }, { stage, items: [] })).toEqual({ x: width / 2, y: height / 2 });
   });
 
   it("gives each new item its own spot", () => {
     const items: StageItem[] = [];
     for (let id = 0; id < 10; id++) {
-      const position = findOpenPosition({ kind: "guitar-amp" }, items);
+      const position = findOpenPosition({ kind: "guitar-amp" }, { stage, items });
       for (const item of items) {
         const isApart = Math.abs(item.x - position.x) >= 71 || Math.abs(item.y - position.y) >= 76;
         expect(isApart).toBe(true);
@@ -93,6 +130,6 @@ describe("findOpenPosition", () => {
         items.push({ id: `${x}-${y}`, kind: "drum-kit", x, y, label: "" });
       }
     }
-    expect(findOpenPosition({ kind: "vocal-mic" }, items)).toEqual({ x: width / 2, y: height / 2 });
+    expect(findOpenPosition({ kind: "vocal-mic" }, { stage, items })).toEqual({ x: width / 2, y: height / 2 });
   });
 });
