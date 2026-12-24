@@ -1,46 +1,42 @@
-import type { ComponentType } from "react";
 import { createRoot } from "react-dom/client";
-import DrumKitArt from "./DrumKitArt";
-import GuitarAmpArt from "./GuitarAmpArt";
-import GuitaristArt from "./GuitaristArt";
-import MicrophoneArt from "./MicrophoneArt";
+import { equipment, equipmentKinds } from "../equipment";
 
 // Development only: open /art-preview.html while `npm run dev` is running.
-const samples: [name: string, Art: ComponentType, viewBox: string][] = [
-  ["Drum kit", DrumKitArt, "-95 -82 190 146"],
-  ["Guitar amp", GuitarAmpArt, "-42 -32 84 65"],
-  ["Microphone", MicrophoneArt, "-65 -52 130 100"],
-  ["Guitarist", GuitaristArt, "-46 -30 108 83"],
-];
-
+// The dashed frame is the item's box in the catalogue. The artwork should just fit inside it.
 createRoot(document.getElementById("root")!).render(
   <main>
-    <h1>Equipment art samples</h1>
+    <h1>Equipment artwork</h1>
     <div className="cards">
-      {samples.map(([name, Art, viewBox]) => (
-        <figure key={name}>
-          <svg viewBox={viewBox} role="img" aria-label={name}>
-            <Art />
-          </svg>
-          <figcaption>{name}</figcaption>
-        </figure>
-      ))}
+      {equipmentKinds.map((kind) => {
+        const { Art, box, name } = equipment[kind];
+        const width = box.right - box.left;
+        const height = box.bottom - box.top;
+
+        return (
+          <figure key={kind}>
+            <svg
+              viewBox={`${box.left - 4} ${box.top - 4} ${width + 8} ${height + 8}`}
+              role="img"
+              aria-label={name}
+            >
+              <rect
+                x={box.left}
+                y={box.top}
+                width={width}
+                height={height}
+                fill="none"
+                stroke="#f472b6"
+                strokeWidth={0.4}
+                strokeDasharray="2 1.5"
+              />
+              <Art />
+            </svg>
+            <figcaption>
+              {name} ({width} × {height} cm)
+            </figcaption>
+          </figure>
+        );
+      })}
     </div>
-    <h2>Together at the same scale</h2>
-    <svg className="stage" viewBox="0 0 600 330" role="img" aria-label="Samples on a stage">
-      <defs>
-        <pattern id="grid" width={50} height={50} patternUnits="userSpaceOnUse">
-          <path d="M50 0H0V50" fill="none" stroke="#dbe1ea" />
-        </pattern>
-      </defs>
-      <rect width={600} height={330} fill="#fbfcfe" />
-      <rect width={600} height={330} fill="url(#grid)" />
-      <g transform="translate(300 95)"><DrumKitArt /></g>
-      <g transform="translate(130 85)"><GuitarAmpArt /></g>
-      <g transform="translate(470 85)"><GuitarAmpArt /></g>
-      <g transform="translate(130 190)"><GuitaristArt /></g>
-      <g transform="translate(300 262)"><MicrophoneArt /></g>
-      <g transform="translate(130 272)"><MicrophoneArt /></g>
-    </svg>
   </main>,
 );

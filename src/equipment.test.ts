@@ -7,7 +7,7 @@ describe("findEquipment", () => {
   });
 
   it("filters by category", () => {
-    expect(findEquipment("", "amps")).toEqual(["guitar-amp"]);
+    expect(findEquipment("", "amps")).toEqual(["guitar-amp", "bass-amp"]);
   });
 
   it("searches names and keywords, ignoring case and word order", () => {

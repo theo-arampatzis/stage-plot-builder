@@ -1,9 +1,16 @@
 import type { ComponentType } from "react";
+import AcousticGuitarArt from "./equipment-art/AcousticGuitarArt";
+import BassAmpArt from "./equipment-art/BassAmpArt";
+import BassGuitarArt from "./equipment-art/BassGuitarArt";
+import DiBoxArt from "./equipment-art/DiBoxArt";
 import DrumKitArt from "./equipment-art/DrumKitArt";
+import ElectricGuitarArt from "./equipment-art/ElectricGuitarArt";
 import GuitarAmpArt from "./equipment-art/GuitarAmpArt";
 import GuitaristArt from "./equipment-art/GuitaristArt";
+import KeyboardArt from "./equipment-art/KeyboardArt";
 import MicrophoneArt from "./equipment-art/MicrophoneArt";
 import MonitorArt from "./equipment-art/MonitorArt";
+import PowerStripArt from "./equipment-art/PowerStripArt";
 
 export const equipmentCategories = [
   { id: "drums", name: "Drums" },
@@ -35,12 +42,47 @@ const catalogue = {
     Art: DrumKitArt,
     box: { left: -88, top: -70, right: 80, bottom: 56 },
   },
+  "electric-guitar": {
+    name: "Electric guitar",
+    category: "guitars",
+    keywords: "stand",
+    Art: ElectricGuitarArt,
+    box: { left: -22, top: -50, right: 22, bottom: 51 },
+  },
+  "bass-guitar": {
+    name: "Bass guitar",
+    category: "guitars",
+    keywords: "electric stand",
+    Art: BassGuitarArt,
+    box: { left: -22, top: -63, right: 22, bottom: 54 },
+  },
+  "acoustic-guitar": {
+    name: "Acoustic guitar",
+    category: "guitars",
+    keywords: "stand",
+    Art: AcousticGuitarArt,
+    box: { left: -22, top: -51, right: 22, bottom: 54 },
+  },
   "guitar-amp": {
     name: "Guitar amp",
     category: "amps",
-    keywords: "amplifier combo bass speaker",
+    keywords: "amplifier combo speaker",
     Art: GuitarAmpArt,
     box: { left: -34, top: -25, right: 37, bottom: 29 },
+  },
+  "bass-amp": {
+    name: "Bass amp",
+    category: "amps",
+    keywords: "amplifier head cabinet speaker",
+    Art: BassAmpArt,
+    box: { left: -32, top: -33, right: 35, bottom: 37 },
+  },
+  "stage-keyboard": {
+    name: "Stage keyboard",
+    category: "keys",
+    keywords: "piano synth synthesizer keys",
+    Art: KeyboardArt,
+    box: { left: -66, top: -23, right: 69, bottom: 26 },
   },
   "vocal-mic": {
     name: "Vocal mic",
@@ -54,7 +96,21 @@ const catalogue = {
     category: "audio",
     keywords: "wedge speaker foldback",
     Art: MonitorArt,
-    box: { left: -30, top: -11, right: 30, bottom: 11 },
+    box: { left: -32, top: -21, right: 34, bottom: 25 },
+  },
+  "di-box": {
+    name: "DI box",
+    category: "audio",
+    keywords: "direct input injection line",
+    Art: DiBoxArt,
+    box: { left: -15, top: -23, right: 17, bottom: 15 },
+  },
+  "power-strip": {
+    name: "Power strip",
+    category: "audio",
+    keywords: "electricity socket outlet extension mains",
+    Art: PowerStripArt,
+    box: { left: -40, top: -13, right: 28, bottom: 9 },
   },
   guitarist: {
     name: "Guitarist",
@@ -95,11 +151,11 @@ export function findEquipment(search: string, category: EquipmentCategory | null
 export const initialStageItems: StageItem[] = [
   { id: "drum-kit", kind: "drum-kit", x: 400, y: 90, label: "Drum kit" },
   { id: "guitar-amp", kind: "guitar-amp", x: 170, y: 80, label: "Guitar amp" },
-  { id: "bass-amp", kind: "guitar-amp", x: 640, y: 80, label: "Bass amp" },
+  { id: "bass-amp", kind: "bass-amp", x: 640, y: 80, label: "Bass amp" },
   { id: "guitarist", kind: "guitarist", x: 170, y: 220, label: "Guitarist" },
   { id: "backing-vocal", kind: "vocal-mic", x: 170, y: 345, label: "Backing vocal" },
   { id: "lead-vocal", kind: "vocal-mic", x: 400, y: 325, label: "Lead vocal" },
-  { id: "backing-monitor", kind: "floor-monitor", x: 170, y: 450, label: "Backing monitor" },
-  { id: "vocal-monitor", kind: "floor-monitor", x: 400, y: 450, label: "Vocal monitor" },
-  { id: "bass-monitor", kind: "floor-monitor", x: 640, y: 450, label: "Bass monitor" },
+  { id: "backing-monitor", kind: "floor-monitor", x: 170, y: 447, label: "Backing monitor" },
+  { id: "vocal-monitor", kind: "floor-monitor", x: 400, y: 447, label: "Vocal monitor" },
+  { id: "bass-monitor", kind: "floor-monitor", x: 640, y: 447, label: "Bass monitor" },
 ];
