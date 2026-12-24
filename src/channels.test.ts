@@ -54,6 +54,24 @@ describe("channel list", () => {
     expect(namesOf(added)).toEqual(["Voice", "Amp", "Voice 2"]);
   });
 
+  it("lists strings and winds after the keys, and before the vocals", () => {
+    const plot = plotOf(
+      itemOf("Voice", "vocal-mic"),
+      itemOf("Sax", "saxophone"),
+      itemOf("Accordion", "accordion"),
+      itemOf("Violin", "violin"),
+      itemOf("Bouzouki", "bouzouki"),
+    );
+    expect(namesOf(plot)).toEqual([
+      "Bouzouki",
+      "Accordion keys",
+      "Accordion bass",
+      "Violin",
+      "Sax",
+      "Voice",
+    ]);
+  });
+
   it("adds nothing for equipment that needs no channel", () => {
     const plot = plotOf(itemOf("Monitor", "floor-monitor"), itemOf("Guitar", "electric-guitar"));
     expect(plot.channels).toEqual([]);

@@ -1,9 +1,11 @@
 import type { ComponentType } from "react";
+import AccordionArt from "./equipment-art/AccordionArt";
 import AcousticGuitarArt from "./equipment-art/AcousticGuitarArt";
 import AcousticGuitaristArt from "./equipment-art/AcousticGuitaristArt";
 import BassAmpArt from "./equipment-art/BassAmpArt";
 import BassGuitarArt from "./equipment-art/BassGuitarArt";
 import BassistArt from "./equipment-art/BassistArt";
+import BouzoukiArt from "./equipment-art/BouzoukiArt";
 import CajonArt from "./equipment-art/CajonArt";
 import CongasArt from "./equipment-art/CongasArt";
 import DiBoxArt from "./equipment-art/DiBoxArt";
@@ -24,17 +26,22 @@ import MicrophoneArt from "./equipment-art/MicrophoneArt";
 import MixingDeskArt from "./equipment-art/MixingDeskArt";
 import MonitorArt from "./equipment-art/MonitorArt";
 import PowerStripArt from "./equipment-art/PowerStripArt";
+import SaxophoneArt from "./equipment-art/SaxophoneArt";
 import SingerArt from "./equipment-art/SingerArt";
 import StageBoxArt from "./equipment-art/StageBoxArt";
 import StraightMicArt from "./equipment-art/StraightMicArt";
 import SubwooferArt from "./equipment-art/SubwooferArt";
 import SynthesizerArt from "./equipment-art/SynthesizerArt";
+import ViolinArt from "./equipment-art/ViolinArt";
 
 export const equipmentCategories = [
   { id: "drums", name: "Drums" },
   { id: "guitars", name: "Guitars" },
   { id: "amps", name: "Amps" },
   { id: "keys", name: "Keys" },
+  { id: "strings", name: "Strings" },
+  { id: "winds", name: "Winds" },
+  { id: "folk", name: "Folk" },
   { id: "mics", name: "Mics" },
   { id: "audio", name: "Audio" },
   { id: "people", name: "People" },
@@ -143,6 +150,34 @@ const catalogue = {
     keywords: "synth keyboard analog",
     Art: SynthesizerArt,
     box: { left: -43, top: -25, right: 46, bottom: 28 },
+  },
+  violin: {
+    name: "Violin",
+    category: "strings",
+    keywords: "fiddle bow viola",
+    Art: ViolinArt,
+    box: { left: -14, top: -45, right: 26, bottom: 38 },
+  },
+  saxophone: {
+    name: "Saxophone",
+    category: "winds",
+    keywords: "sax alto tenor brass horn",
+    Art: SaxophoneArt,
+    box: { left: -28, top: -37, right: 28, bottom: 43 },
+  },
+  bouzouki: {
+    name: "Bouzouki",
+    category: "folk",
+    keywords: "greek strings stand",
+    Art: BouzoukiArt,
+    box: { left: -22, top: -58, right: 22, bottom: 54 },
+  },
+  accordion: {
+    name: "Accordion",
+    category: "folk",
+    keywords: "bellows squeezebox keys",
+    Art: AccordionArt,
+    box: { left: -29, top: -22, right: 30, bottom: 26 },
   },
   "vocal-mic": {
     name: "Vocal mic",

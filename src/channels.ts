@@ -35,7 +35,7 @@ export const connectionSuggestions = [
 ];
 
 type ItemChannels = {
-  /** Place in the usual order: drums, bass, guitars, keys, playback, other mics, vocals. */
+  /** Place in the usual order: drums, bass, guitars, keys, strings, winds, playback, other mics, vocals. */
   order: number;
   channels: Pick<Channel, "name" | "suffix" | "connection">[];
 };
@@ -71,6 +71,7 @@ const itemChannels: Partial<Record<EquipmentKind, ItemChannels>> = {
   "guitar-stack": { order: 3, channels: [{ connection: "Instrument mic" }] },
   "acoustic-guitar": { order: 4, channels: [{ connection: "DI box" }] },
   "acoustic-guitarist": { order: 4, channels: [{ connection: "DI box" }] },
+  bouzouki: { order: 4, channels: [{ connection: "DI box" }] },
   "stage-keyboard": { order: 5, channels: stereoDi },
   synthesizer: { order: 5, channels: stereoDi },
   "grand-piano": {
@@ -80,11 +81,20 @@ const itemChannels: Partial<Record<EquipmentKind, ItemChannels>> = {
       { suffix: "R", connection: condenser },
     ],
   },
-  laptop: { order: 6, channels: stereoDi },
-  "instrument-mic": { order: 7, channels: [{ connection: "Instrument mic" }] },
-  "vocal-mic": { order: 8, channels: [{ connection: "Vocal mic" }] },
-  "straight-mic": { order: 8, channels: [{ connection: "Vocal mic" }] },
-  singer: { order: 8, channels: [{ connection: "Vocal mic" }] },
+  accordion: {
+    order: 6,
+    channels: [
+      { suffix: "keys", connection: "Instrument mic" },
+      { suffix: "bass", connection: "Instrument mic" },
+    ],
+  },
+  violin: { order: 7, channels: [{ connection: "DI box" }] },
+  saxophone: { order: 8, channels: [{ connection: "Instrument mic" }] },
+  laptop: { order: 9, channels: stereoDi },
+  "instrument-mic": { order: 10, channels: [{ connection: "Instrument mic" }] },
+  "vocal-mic": { order: 11, channels: [{ connection: "Vocal mic" }] },
+  "straight-mic": { order: 11, channels: [{ connection: "Vocal mic" }] },
+  singer: { order: 11, channels: [{ connection: "Vocal mic" }] },
 };
 
 function getOrder(channel: Channel, items: StageItem[]) {
