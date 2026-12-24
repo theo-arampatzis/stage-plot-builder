@@ -14,7 +14,7 @@ A stage plot shows a venue's sound crew where each musician, microphone, amp and
 
 ## Features
 
-- **30 pieces of equipment, drawn for this project:** drums, guitars, amps, keys, mics, audio gear and musicians, with categories and search.
+- **42 pieces of equipment, drawn for this project:** drums, guitars, amps, keys, strings, winds, folk instruments, mics, audio gear and musicians, with categories and search.
 - **To scale:** set the stage's width and depth in metres. Equipment starts at about its real size; the smallest items are drawn larger so they stay readable.
 - **Full editing:** move, turn, resize, duplicate, rename and layer items, or hide their labels.
 - **Snapping grid:** items line up with a half-metre grid and the stage's centre lines.
@@ -101,7 +101,3 @@ The app is built with React, TypeScript and Vite. React is its only runtime depe
 | [`pdf.ts`](src/pdf.ts) | Writing the PDF file |
 
 While `npm run dev` is running, `/art-preview.html` shows every drawing up close.
-
-## Roadmap
-
-- More instruments, such as strings and winds

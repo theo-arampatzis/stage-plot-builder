@@ -2,21 +2,27 @@ import type { ComponentType } from "react";
 import AccordionArt from "./equipment-art/AccordionArt";
 import AcousticGuitarArt from "./equipment-art/AcousticGuitarArt";
 import AcousticGuitaristArt from "./equipment-art/AcousticGuitaristArt";
+import BanjoArt from "./equipment-art/BanjoArt";
 import BassAmpArt from "./equipment-art/BassAmpArt";
 import BassGuitarArt from "./equipment-art/BassGuitarArt";
 import BassistArt from "./equipment-art/BassistArt";
 import BouzoukiArt from "./equipment-art/BouzoukiArt";
 import CajonArt from "./equipment-art/CajonArt";
+import CelloArt from "./equipment-art/CelloArt";
+import ClarinetArt from "./equipment-art/ClarinetArt";
 import CongasArt from "./equipment-art/CongasArt";
 import DiBoxArt from "./equipment-art/DiBoxArt";
+import DoubleBassArt from "./equipment-art/DoubleBassArt";
 import DrumKitArt from "./equipment-art/DrumKitArt";
 import DrummerArt from "./equipment-art/DrummerArt";
 import ElectricGuitarArt from "./equipment-art/ElectricGuitarArt";
 import ElectronicDrumKitArt from "./equipment-art/ElectronicDrumKitArt";
+import FluteArt from "./equipment-art/FluteArt";
 import GrandPianoArt from "./equipment-art/GrandPianoArt";
 import GuitarAmpArt from "./equipment-art/GuitarAmpArt";
 import GuitaristArt from "./equipment-art/GuitaristArt";
 import GuitarStackArt from "./equipment-art/GuitarStackArt";
+import HarpArt from "./equipment-art/HarpArt";
 import InstrumentMicArt from "./equipment-art/InstrumentMicArt";
 import KeyboardArt from "./equipment-art/KeyboardArt";
 import KeyboardistArt from "./equipment-art/KeyboardistArt";
@@ -32,6 +38,8 @@ import StageBoxArt from "./equipment-art/StageBoxArt";
 import StraightMicArt from "./equipment-art/StraightMicArt";
 import SubwooferArt from "./equipment-art/SubwooferArt";
 import SynthesizerArt from "./equipment-art/SynthesizerArt";
+import TromboneArt from "./equipment-art/TromboneArt";
+import TrumpetArt from "./equipment-art/TrumpetArt";
 import ViolinArt from "./equipment-art/ViolinArt";
 
 export const equipmentCategories = [
@@ -158,12 +166,61 @@ const catalogue = {
     Art: ViolinArt,
     box: { left: -14, top: -45, right: 26, bottom: 38 },
   },
+  cello: {
+    name: "Cello",
+    category: "strings",
+    keywords: "violoncello bow",
+    Art: CelloArt,
+    box: { left: -22, top: -68, right: 37, bottom: 66 },
+  },
+  "double-bass": {
+    name: "Double bass",
+    category: "strings",
+    keywords: "contrabass upright jazz",
+    Art: DoubleBassArt,
+    box: { left: -29, top: -85, right: 31, bottom: 81 },
+  },
+  harp: {
+    name: "Harp",
+    category: "strings",
+    keywords: "concert classical",
+    Art: HarpArt,
+    box: { left: -47, top: -73, right: 47, bottom: 76 },
+  },
   saxophone: {
     name: "Saxophone",
     category: "winds",
     keywords: "sax alto tenor brass horn",
     Art: SaxophoneArt,
     box: { left: -28, top: -37, right: 28, bottom: 43 },
+  },
+  trumpet: {
+    name: "Trumpet",
+    category: "winds",
+    keywords: "brass horn valves",
+    Art: TrumpetArt,
+    box: { left: -36, top: -19, right: 34, bottom: 15 },
+  },
+  trombone: {
+    name: "Trombone",
+    category: "winds",
+    keywords: "brass horn slide",
+    Art: TromboneArt,
+    box: { left: -56, top: -21, right: 60, bottom: 13 },
+  },
+  flute: {
+    name: "Flute",
+    category: "winds",
+    keywords: "woodwind silver case",
+    Art: FluteArt,
+    box: { left: -42, top: -11, right: 43, bottom: 14 },
+  },
+  clarinet: {
+    name: "Clarinet",
+    category: "winds",
+    keywords: "woodwind reed",
+    Art: ClarinetArt,
+    box: { left: -15, top: -45, right: 15, bottom: 44 },
   },
   bouzouki: {
     name: "Bouzouki",
@@ -178,6 +235,13 @@ const catalogue = {
     keywords: "bellows squeezebox keys",
     Art: AccordionArt,
     box: { left: -29, top: -22, right: 30, bottom: 26 },
+  },
+  banjo: {
+    name: "Banjo",
+    category: "folk",
+    keywords: "bluegrass country strings stand",
+    Art: BanjoArt,
+    box: { left: -22, top: -53, right: 22, bottom: 54 },
   },
   "vocal-mic": {
     name: "Vocal mic",
