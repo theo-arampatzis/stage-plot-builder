@@ -9,6 +9,7 @@ type TopBarProps = {
   canRedo: boolean;
   onRenamePlot: (name: string) => void;
   onRenamePlotEnd: () => void;
+  onOpenPlots: () => void;
   onTogglePanel: () => void;
   onToggleGrid: () => void;
   onUndo: () => void;
@@ -25,6 +26,7 @@ export default function TopBar({
   canRedo,
   onRenamePlot,
   onRenamePlotEnd,
+  onOpenPlots,
   onTogglePanel,
   onToggleGrid,
   onUndo,
@@ -46,15 +48,20 @@ export default function TopBar({
         <Icon name="panel" />
       </button>
       <h1>Stage Plot Builder</h1>
-      <input
-        className="plot-name"
-        aria-label="Plot name"
-        placeholder="Name this plot"
-        value={plotName}
-        maxLength={plotNameMaxLength}
-        onChange={(event) => onRenamePlot(event.currentTarget.value)}
-        onBlur={onRenamePlotEnd}
-      />
+      <div className="plot-title">
+        <button type="button" aria-label="My plots" title="My plots" onClick={onOpenPlots}>
+          <Icon name="plots" />
+          <span className="plots-text">My plots</span>
+        </button>
+        <input
+          aria-label="Plot name"
+          placeholder="Name this plot"
+          value={plotName}
+          maxLength={plotNameMaxLength}
+          onChange={(event) => onRenamePlot(event.currentTarget.value)}
+          onBlur={onRenamePlotEnd}
+        />
+      </div>
       <div className="top-bar-actions">
         <button
           type="button"

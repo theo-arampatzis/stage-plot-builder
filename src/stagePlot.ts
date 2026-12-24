@@ -28,3 +28,12 @@ export const samplePlot: StagePlot = {
   items: initialStageItems,
   channels: createChannels(initialStageItems),
 };
+
+export const emptyPlot: StagePlot = { name: "", stage: samplePlot.stage, items: [], channels: [] };
+
+/** Names the copy of a plot, shortening a long name to fit. */
+export function getCopyName(name: string) {
+  const ending = " (copy)";
+  const original = name.trim() || "Untitled plot";
+  return original.slice(0, plotNameMaxLength - ending.length).trimEnd() + ending;
+}

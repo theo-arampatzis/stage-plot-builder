@@ -596,6 +596,68 @@ test("adds the channel list to the image", async ({ page }) => {
   expect((await exportPng(page)).readUInt32BE(20)).toBeGreaterThan(listed.readUInt32BE(20));
 });
 
+test("keeps several plots", async ({ page }) => {
+  const name = page.getByLabel("Plot name");
+  const plots = page.getByRole("dialog", { name: "My plots" });
+  const showPlots = () => page.getByRole("button", { name: "My plots" }).click();
+  await name.fill("Club night");
+
+  await showPlots();
+  await plots.getByRole("button", { name: "Empty stage" }).click();
+  await expect(plots).toBeHidden();
+  await expect(items(page)).toHaveCount(0);
+  await expect(name).toHaveValue("");
+  await expect(page.getByRole("button", { name: "Undo" })).toBeDisabled();
+  await name.fill("Festival");
+  await card(page, "Cajón").click();
+
+  // Keys pressed in the window don't change the stage behind it.
+  await showPlots();
+  await page.keyboard.press("Delete");
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(items(page)).toHaveCount(1);
+  await plots.getByRole("button", { name: "Copy Club night" }).click();
+  await plots.getByLabel("Name of Club night (copy)").fill("Theatre");
+  await plots.getByLabel("Name of Festival").fill("Big festival");
+  await plots.getByRole("button", { name: "Open Theatre" }).click();
+  await expect(items(page)).toHaveCount(sampleSize);
+  await expect(name).toHaveValue("Theatre");
+
+  await page.reload();
+  await expect(name).toHaveValue("Theatre");
+  await showPlots();
+  await expect(plots.locator(".plot-open")).toHaveCount(3);
+  await expect(plots.locator(".current")).toContainText("8 × 5 m · 9 items · 12 channels");
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await plots.getByRole("button", { name: "Delete Theatre" }).click();
+  await expect(plots.locator(".plot-open")).toHaveCount(3);
+
+  // Deleting the open plot opens another one.
+  for (const plot of ["Theatre", "Club night"]) {
+    page.once("dialog", (dialog) => dialog.accept());
+    await plots.getByRole("button", { name: `Delete ${plot}`, exact: true }).click();
+  }
+  await expect(plots.locator(".plot-open")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(plots).toBeHidden();
+  await expect(name).toHaveValue("Big festival");
+  await expect(items(page)).toHaveCount(1);
+});
+
+test("asks before leaving a plot that can't be saved", async ({ page }) => {
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => {
+      throw new Error("full");
+    };
+  });
+  await card(page, "Cajón").click();
+  await page.getByRole("button", { name: "My plots" }).click();
+  await expect(page.getByText("This browser isn't saving your plots.")).toBeVisible();
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await page.getByRole("button", { name: "Empty stage" }).click();
+  await expect(items(page)).toHaveCount(sampleSize + 1);
+});
+
 test("uses a drawer for the equipment on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.reload();

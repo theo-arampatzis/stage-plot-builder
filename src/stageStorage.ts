@@ -9,8 +9,13 @@ import { scaleLimits } from "./stageEditing";
 import { clampToStage } from "./stageGeometry";
 import { samplePlot, stageSizeLimits, type StagePlot, type StageSize } from "./stagePlot";
 
-const storageKey = "stage-plot-builder:plot:v3";
+// Every plot has its own key, so two open tabs don't overwrite each other's plots.
+const plotKeyPrefix = "stage-plot-builder:plots:v4:";
+const currentKey = "stage-plot-builder:current";
 const gridStorageKey = "stage-plot-builder:grid";
+
+// Version 3 saved a single plot.
+const storageKeyV3 = "stage-plot-builder:plot:v3";
 
 // Version 2 saved a list of items on an 8 × 5 m stage.
 const storageKeyV2 = "stage-plot-builder:items:v2";
@@ -25,6 +30,9 @@ const kindsV1: Record<string, EquipmentKind> = {
   amp: "guitar-amp",
   drums: "drum-kit",
 };
+
+/** `updatedAt` is in milliseconds, or 0 for a plot that isn't saved yet. */
+export type SavedPlot = { id: string; plot: StagePlot; updatedAt: number };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -101,9 +109,9 @@ function convertFromV1(value: unknown): unknown {
   };
 }
 
-function readSavedPlot(): unknown {
-  const saved = localStorage.getItem(storageKey);
-  if (saved !== null) return JSON.parse(saved);
+function readOldPlot(): unknown {
+  const savedV3 = localStorage.getItem(storageKeyV3);
+  if (savedV3 !== null) return JSON.parse(savedV3);
 
   const savedV2 = localStorage.getItem(storageKeyV2);
   if (savedV2 !== null) return { stage: stageV2, items: JSON.parse(savedV2) };
@@ -112,38 +120,98 @@ function readSavedPlot(): unknown {
   return Array.isArray(savedV1) ? { stage: stageV2, items: savedV1.map(convertFromV1) } : null;
 }
 
-export function loadPlot(): StagePlot {
-  try {
-    const saved = readSavedPlot();
-    if (isRecord(saved)) {
-      const { name, stage, items, channels, channelsHidden } = saved;
-      if (isStageSize(stage) && Array.isArray(items) && items.every(isStageItem)) {
-        return {
-          name: typeof name === "string" ? name : "",
-          stage,
-          items: items.map((item) => ({ ...item, ...clampToStage(item, item, stage) })),
-          channels: readChannels(channels, items),
-          ...(channelsHidden === true && { channelsHidden }),
-        };
-      }
-    }
-  } catch {
-    // Storage can be blocked or hold invalid JSON; fall back to the sample setup.
-  }
+/** Checks saved data, and returns null when it is damaged. */
+function parsePlot(saved: unknown): StagePlot | null {
+  if (!isRecord(saved)) return null;
 
-  return samplePlot;
+  const { name, stage, items, channels, channelsHidden } = saved;
+  if (!isStageSize(stage) || !Array.isArray(items) || !items.every(isStageItem)) return null;
+
+  return {
+    name: typeof name === "string" ? name : "",
+    stage,
+    items: items.map((item) => ({ ...item, ...clampToStage(item, item, stage) })),
+    channels: readChannels(channels, items),
+    ...(channelsHidden === true && { channelsHidden }),
+  };
 }
 
-export function savePlot(plot: StagePlot) {
+function readPlot(id: string): SavedPlot | null {
   try {
-    // An untouched sample isn't saved, so visitors always get the latest one.
-    if (plot === samplePlot) localStorage.removeItem(storageKey);
-    else localStorage.setItem(storageKey, JSON.stringify(plot));
+    const saved: unknown = JSON.parse(localStorage.getItem(plotKeyPrefix + id) ?? "null");
+    const plot = parsePlot(saved);
+    if (!plot || !isRecord(saved)) return null;
 
-    localStorage.removeItem(storageKeyV2);
-    localStorage.removeItem(storageKeyV1);
+    return { id, plot, updatedAt: typeof saved.updatedAt === "number" ? saved.updatedAt : 0 };
+  } catch {
+    return null;
+  }
+}
+
+/** Every saved plot, with the last edited one first. Damaged ones are left out. */
+export function loadPlots(): SavedPlot[] {
+  try {
+    const keys = Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index));
+    return keys
+      .filter((key) => key?.startsWith(plotKeyPrefix))
+      .map((key) => readPlot(key!.slice(plotKeyPrefix.length)))
+      .filter((saved) => saved !== null)
+      .sort((a, b) => b.updatedAt - a.updatedAt);
+  } catch {
+    return [];
+  }
+}
+
+/** The plot to start with: the one that was open last, or the sample setup. */
+export function loadCurrentPlot(): SavedPlot {
+  const sample = { id: crypto.randomUUID(), plot: samplePlot, updatedAt: 0 };
+  try {
+    const plots = loadPlots();
+    const currentId = localStorage.getItem(currentKey);
+    const last = plots.find(({ id }) => id === currentId) ?? plots[0];
+    return last ?? { ...sample, plot: parsePlot(readOldPlot()) ?? samplePlot };
+  } catch {
+    // Storage can be blocked or hold invalid JSON.
+    return sample;
+  }
+}
+
+/** Saves a plot if it has changed. Returns whether it is stored. */
+export function savePlot(id: string, plot: StagePlot) {
+  try {
+    const saved = readPlot(id);
+    if (JSON.stringify(saved?.plot) !== JSON.stringify(plot)) {
+      const data = { ...plot, updatedAt: Date.now() };
+      localStorage.setItem(plotKeyPrefix + id, JSON.stringify(data));
+    }
+    return true;
   } catch {
     // The editor still works when storage is blocked or full.
+    return false;
+  }
+}
+
+/** Saves the open plot, and remembers to open it next time. */
+export function saveCurrentPlot(id: string, plot: StagePlot) {
+  try {
+    // An untouched sample isn't saved, so visitors always get the latest one.
+    const isUntouched = plot === samplePlot && localStorage.getItem(plotKeyPrefix + id) === null;
+    if (isUntouched) return true;
+    if (!savePlot(id, plot)) return false;
+
+    localStorage.setItem(currentKey, id);
+    for (const key of [storageKeyV3, storageKeyV2, storageKeyV1]) localStorage.removeItem(key);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function deletePlot(id: string) {
+  try {
+    localStorage.removeItem(plotKeyPrefix + id);
+  } catch {
+    // Nothing can be saved then either.
   }
 }
 

@@ -2,9 +2,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createChannels, editChannel } from "./channels";
 import type { StageItem } from "./equipment";
 import { samplePlot, type StagePlot } from "./stagePlot";
-import { loadGridSetting, loadPlot, saveGridSetting, savePlot } from "./stageStorage";
+import {
+  deletePlot,
+  loadCurrentPlot,
+  loadGridSetting,
+  loadPlots,
+  saveCurrentPlot,
+  saveGridSetting,
+  savePlot,
+} from "./stageStorage";
 
 const storageKey = "stage-plot-builder:plot:v3";
+const newKeys = ["stage-plot-builder:plots:v4:a", "stage-plot-builder:current"];
 const storageKeyV2 = "stage-plot-builder:items:v2";
 const { stage } = samplePlot;
 const mic: StageItem = { id: "mic", kind: "vocal-mic", x: 100, y: 100, label: "Mic" };
@@ -15,9 +24,15 @@ function plotOf(...items: StageItem[]): StagePlot {
   return { name: "", stage, items, channels: createChannels(items) };
 }
 
+const loadPlot = () => loadCurrentPlot().plot;
+
 beforeEach(() => {
   stored = new Map();
   vi.stubGlobal("localStorage", {
+    get length() {
+      return stored.size;
+    },
+    key: (index: number) => [...stored.keys()][index] ?? null,
     getItem: (key: string) => stored.get(key) ?? null,
     setItem: (key: string, value: string) => stored.set(key, value),
     removeItem: (key: string) => stored.delete(key),
@@ -35,19 +50,18 @@ describe("stage storage", () => {
       stage: { width: 1000, height: 650 },
       channelsHidden: true,
     };
-    savePlot(plot);
+    saveCurrentPlot("a", plot);
     expect(loadPlot()).toEqual(plot);
   });
 
   it("restores an empty stage", () => {
-    savePlot(plotOf());
+    saveCurrentPlot("a", plotOf());
     expect(loadPlot()).toEqual(plotOf());
   });
 
-  it("uses the sample when nothing is saved, and never stores the sample", () => {
+  it("uses the sample when nothing is saved, and never stores an untouched sample", () => {
     expect(loadPlot()).toBe(samplePlot);
-    savePlot(plotOf(mic));
-    savePlot(samplePlot);
+    saveCurrentPlot("a", samplePlot);
     expect(stored.size).toBe(0);
   });
 
@@ -74,8 +88,8 @@ describe("stage storage", () => {
   it("keeps a stage saved by version 2, then removes the old copy", () => {
     stored.set(storageKeyV2, JSON.stringify([mic]));
     expect(loadPlot()).toEqual(plotOf(mic));
-    savePlot(loadPlot());
-    expect([...stored.keys()]).toEqual([storageKey]);
+    saveCurrentPlot("a", loadPlot());
+    expect([...stored.keys()]).toEqual(newKeys);
   });
 
   it("opens a plot saved before plots had names", () => {
@@ -91,6 +105,42 @@ describe("stage storage", () => {
     const lost = { ...plot.channels[0], id: "lost", itemId: "lost" };
     stored.set(storageKey, JSON.stringify({ ...plot, channels: [...plot.channels, lost] }));
     expect(loadPlot()).toEqual(plot);
+  });
+
+  it("keeps several plots, with the last edited one first", () => {
+    vi.useFakeTimers({ now: 1000 });
+    savePlot("a", plotOf(mic));
+    vi.setSystemTime(2000);
+    savePlot("b", plotOf());
+    expect(loadPlots().map(({ id }) => id)).toEqual(["b", "a"]);
+
+    // Saving without a change doesn't count as an edit.
+    vi.setSystemTime(3000);
+    savePlot("a", plotOf(mic));
+    expect(loadPlots().map(({ id }) => id)).toEqual(["b", "a"]);
+    savePlot("a", { ...plotOf(mic), name: "Tour" });
+    expect(loadPlots().map(({ id, updatedAt }) => [id, updatedAt])).toEqual([["a", 3000], ["b", 2000]]);
+
+    deletePlot("a");
+    expect(loadPlots().map(({ id }) => id)).toEqual(["b"]);
+    vi.useRealTimers();
+  });
+
+  it("opens the plot that was open last", () => {
+    savePlot("a", plotOf());
+    saveCurrentPlot("b", plotOf(mic));
+    savePlot("c", plotOf());
+    expect(loadCurrentPlot()).toMatchObject({ id: "b", plot: plotOf(mic) });
+
+    deletePlot("b");
+    expect(["a", "c"]).toContain(loadCurrentPlot().id);
+  });
+
+  it("leaves out a damaged plot without deleting it", () => {
+    savePlot("a", plotOf(mic));
+    stored.set("stage-plot-builder:plots:v4:bad", "{bad");
+    expect(loadPlots().map(({ id }) => id)).toEqual(["a"]);
+    expect(stored.has("stage-plot-builder:plots:v4:bad")).toBe(true);
   });
 
   it("remembers whether the grid is on, starting with on", () => {
@@ -112,8 +162,8 @@ describe("stage storage", () => {
       { id: "b", kind: "vocal-mic", x: 200, y: 250, label: "My mic" },
     ));
 
-    savePlot(plot);
-    expect([...stored.keys()]).toEqual([storageKey]);
+    saveCurrentPlot("a", plot);
+    expect([...stored.keys()]).toEqual(newKeys);
     expect(loadPlot()).toEqual(plot);
   });
 
@@ -131,7 +181,10 @@ describe("stage storage", () => {
     };
     vi.stubGlobal("localStorage", { getItem: blocked, setItem: blocked, removeItem: blocked });
 
-    expect(() => savePlot(plotOf(mic))).not.toThrow();
+    expect(savePlot("a", plotOf(mic))).toBe(false);
+    expect(saveCurrentPlot("a", plotOf(mic))).toBe(false);
+    expect(loadPlots()).toEqual([]);
+    expect(() => deletePlot("a")).not.toThrow();
     expect(loadPlot()).toBe(samplePlot);
     expect(() => saveGridSetting(false)).not.toThrow();
     expect(loadGridSetting()).toBe(true);

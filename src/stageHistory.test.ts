@@ -75,6 +75,11 @@ describe("stageHistoryReducer", () => {
     expect(history.present.items[0].label).toBe("First");
   });
 
+  it("starts again when another plot is opened", () => {
+    const history = run(start, rename("First"), { type: "open", plot: plotOf(amp) });
+    expect(history).toEqual(createStageHistory(plotOf(amp)));
+  });
+
   it("keeps the last 100 steps", () => {
     let history = start;
     for (let x = 1; x <= 101; x++) history = run(history, change([{ ...mic, x }]));

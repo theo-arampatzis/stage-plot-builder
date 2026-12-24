@@ -20,8 +20,9 @@ A stage plot shows a venue's sound crew where each musician, microphone, amp and
 - **Snapping grid:** items line up with a half-metre grid and the stage's centre lines.
 - **Channel list:** the mics and instruments that the sound engineer connects are listed as you place them. Rename, reorder and add channels, choose the mic or DI box, and add notes.
 - **PNG export:** download a high-resolution image with the plot's name and channel list to print or send to a venue.
+- **Several saved plots:** keep one for each band or venue, with a picture of every stage. Open, copy, rename or delete them.
 - **Undo and redo:** step back through up to 100 changes.
-- **Autosave:** your plot is saved in your browser and restored when you return. There is no account or server.
+- **Autosave:** your plots are saved in your browser and restored when you return. There is no account or server.
 - **Keyboard and screen reader support:** items on the stage can be reached, edited and heard without a mouse.
 - **Zoom:** pinch, or use the buttons, and drag the empty stage to move around.
 - **Works on phones,** upright or on their side, and follows your light or dark theme.
@@ -83,6 +84,7 @@ The app is built with React, TypeScript and Vite. React is its only runtime depe
 | [`EquipmentPalette.tsx`](src/EquipmentPalette.tsx) | Equipment list with categories and search |
 | [`SelectionBar.tsx`](src/SelectionBar.tsx) | Controls for the selected item |
 | [`ChannelList.tsx`](src/ChannelList.tsx) | The editable channel list |
+| [`PlotsDialog.tsx`](src/PlotsDialog.tsx) | The window with all saved plots |
 | [`equipment.ts`](src/equipment.ts) | Equipment catalogue and sample setup |
 | [`equipment-art/`](src/equipment-art) | The drawings |
 | [`stageEditing.ts`](src/stageEditing.ts) | Editing functions |
@@ -101,5 +103,4 @@ While `npm run dev` is running, `/art-preview.html` shows every drawing up close
 ## Roadmap
 
 - Export to PDF
-- Several saved plots
 - More instruments, such as strings and winds

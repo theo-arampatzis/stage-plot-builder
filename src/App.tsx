@@ -3,6 +3,7 @@ import ChannelList from "./ChannelList";
 import DragPreview from "./DragPreview";
 import EquipmentPalette from "./EquipmentPalette";
 import Icon from "./Icon";
+import PlotsDialog from "./PlotsDialog";
 import SelectionBar from "./SelectionBar";
 import StageCanvas from "./StageCanvas";
 import StageSizeControls from "./StageSizeControls";
@@ -38,8 +39,17 @@ import {
 } from "./stageEditing";
 import { findOpenPosition, type StagePosition } from "./stageGeometry";
 import { createStageHistory, stageHistoryReducer } from "./stageHistory";
-import { samplePlot, type StagePlot, type StageSize } from "./stagePlot";
-import { loadGridSetting, loadPlot, saveGridSetting, savePlot } from "./stageStorage";
+import { emptyPlot, getCopyName, samplePlot, type StagePlot, type StageSize } from "./stagePlot";
+import {
+  deletePlot,
+  loadCurrentPlot,
+  loadGridSetting,
+  loadPlots,
+  saveCurrentPlot,
+  saveGridSetting,
+  savePlot,
+  type SavedPlot,
+} from "./stageStorage";
 import { useEquipmentDrag } from "./useEquipmentDrag";
 import { useStageView } from "./useStageView";
 import { useTransformHandles } from "./useTransformHandles";
@@ -77,9 +87,16 @@ function getShortcutKey(event: KeyboardEvent) {
 
 export default function App() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [history, dispatch] = useReducer(stageHistoryReducer, null, () =>
-    createStageHistory(loadPlot()),
+  const [firstPlot] = useState(loadCurrentPlot);
+  const [plotId, setPlotId] = useState(firstPlot.id);
+  const [history, dispatch] = useReducer(
+    stageHistoryReducer,
+    firstPlot.plot,
+    createStageHistory,
   );
+  // The window with all plots is open while this is a list.
+  const [plots, setPlots] = useState<SavedPlot[] | null>(null);
+  const [canSave, setCanSave] = useState(true);
   const plot = history.present;
   const [isPanelOpen, setIsPanelOpen] = useState(
     () => !window.matchMedia(smallScreen).matches,
@@ -118,7 +135,11 @@ export default function App() {
   const draggedId = draggedEquipment && "id" in draggedEquipment ? draggedEquipment.id : null;
   const isDragging = dragPreview !== null;
 
-  useEffect(() => savePlot(plot), [plot]);
+  const isChoosingPlot = plots !== null;
+
+  useEffect(() => {
+    saveCurrentPlot(plotId, plot);
+  }, [plotId, plot]);
   useEffect(() => saveGridSetting(isGridOn), [isGridOn]);
 
   useEffect(() => {
@@ -134,12 +155,12 @@ export default function App() {
 
       // Also replaces the label field's own undo, so a rename is one step.
       event.preventDefault();
-      if (!isDragging) dispatch({ type: isRedo ? "redo" : "undo" });
+      if (!isDragging && !isChoosingPlot) dispatch({ type: isRedo ? "redo" : "undo" });
     }
 
     window.addEventListener("keydown", handleHistoryShortcut);
     return () => window.removeEventListener("keydown", handleHistoryShortcut);
-  }, [isDragging]);
+  }, [isDragging, isChoosingPlot]);
 
   function addEquipment(kind: EquipmentKind, position?: StagePosition) {
     const { x, y } = position ?? findOpenPosition({ kind }, plot, view.visibleCenter);
@@ -242,15 +263,97 @@ export default function App() {
     setIsPanelOpen(true);
   }
 
-  function resetStage() {
-    if (!window.confirm("Replace your stage with the sample setup?")) return;
+  function showPlots() {
+    setCanSave(saveCurrentPlot(plotId, plot));
+    const saved = loadPlots();
+    const isSaved = saved.some(({ id }) => id === plotId);
+    // An untouched sample is open, but not saved.
+    setPlots(isSaved ? saved : [{ id: plotId, plot, updatedAt: 0 }, ...saved]);
+  }
 
-    dispatch({ type: "change", update: () => samplePlot });
+  function openPlot(id: string, plot: StagePlot) {
+    setPlotId(id);
+    dispatch({ type: "open", plot });
+    setSelectedId(null);
+    setExportFailed(false);
+    view.showAll();
+  }
+
+  /** Asks first when the open plot would be lost, because the browser can't save it. */
+  function canLeavePlot() {
+    return (
+      saveCurrentPlot(plotId, plot) ||
+      window.confirm("The open plot can't be saved and will be lost. Continue?")
+    );
+  }
+
+  function openSavedPlot(id: string) {
+    if (id === plotId) return true;
+
+    const saved = plots?.find((saved) => saved.id === id);
+    if (!saved || !canLeavePlot()) return false;
+
+    openPlot(id, saved.plot);
+    return true;
+  }
+
+  function createPlot(plot: StagePlot) {
+    if (!canLeavePlot()) return false;
+
+    const id = crypto.randomUUID();
+    savePlot(id, plot);
+    openPlot(id, plot);
+    return true;
+  }
+
+  function renameSavedPlot(id: string, name: string) {
+    const saved = plots?.find((saved) => saved.id === id);
+    if (!saved) return;
+
+    const plot = { ...saved.plot, name };
+    if (id === plotId) renamePlot(name);
+    else setCanSave(savePlot(id, plot));
+    setPlots((plots) => plots && plots.map((other) => (other.id === id ? { ...other, plot } : other)));
+  }
+
+  function copyPlot(id: string) {
+    const saved = plots?.find((saved) => saved.id === id);
+    if (!saved) return;
+
+    const plot = { ...saved.plot, name: getCopyName(saved.plot.name) };
+    const copy = { id: crypto.randomUUID(), plot, updatedAt: Date.now() };
+    const isStored = savePlot(copy.id, plot);
+    setCanSave(isStored);
+    if (!isStored) return;
+
+    setPlots(
+      (plots) => plots && plots.flatMap((other) => (other.id === id ? [other, copy] : [other])),
+    );
+  }
+
+  function deleteSavedPlot(id: string) {
+    deletePlot(id);
+    const others = (plots ?? []).filter((other) => other.id !== id);
+    if (id !== plotId) {
+      setPlots(others);
+      return;
+    }
+
+    // There is always an open plot, so go to the next one, or to an empty stage.
+    const next = others[0] ?? { id: crypto.randomUUID(), plot: emptyPlot, updatedAt: 0 };
+    openPlot(next.id, next.plot);
+    setPlots(others.length > 0 ? others : [next]);
+  }
+
+  function resetStage() {
+    if (!window.confirm("Replace this stage with the sample setup?")) return;
+
+    dispatch({ type: "change", update: ({ name }) => ({ ...samplePlot, name }) });
     setSelectedId(null);
   }
 
   useEffect(() => {
-    if (activeId === null || isDragging) return;
+    if (activeId === null || isDragging || isChoosingPlot) return;
     const id = activeId;
 
     function handleEditingShortcut(event: KeyboardEvent) {
@@ -310,7 +413,7 @@ export default function App() {
       window.removeEventListener("keydown", handleEditingShortcut);
       window.removeEventListener("keyup", endHeldKey);
     };
-  }, [activeId, isDragging]);
+  }, [activeId, isDragging, isChoosingPlot]);
 
   async function exportPng() {
     if (!stage.current) return;
@@ -335,6 +438,7 @@ export default function App() {
         canRedo={history.future.length > 0}
         onRenamePlot={renamePlot}
         onRenamePlotEnd={() => dispatch({ type: "endGroup" })}
+        onOpenPlots={showPlots}
         onTogglePanel={() => setIsPanelOpen((open) => !open)}
         onToggleGrid={() => setIsGridOn((on) => !on)}
         onUndo={() => dispatch({ type: "undo" })}
@@ -453,6 +557,20 @@ export default function App() {
           )}
         </div>
       </div>
+      {plots && (
+        <PlotsDialog
+          plots={plots}
+          currentId={plotId}
+          canSave={canSave}
+          onOpen={openSavedPlot}
+          onCreate={createPlot}
+          onRename={renameSavedPlot}
+          onRenameEnd={() => dispatch({ type: "endGroup" })}
+          onCopy={copyPlot}
+          onDelete={deleteSavedPlot}
+          onClose={() => setPlots(null)}
+        />
+      )}
       {dragPreview && <DragPreview {...dragPreview} />}
     </div>
   );

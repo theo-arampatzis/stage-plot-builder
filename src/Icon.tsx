@@ -10,6 +10,8 @@ const iconPaths = {
   toBack: "M9 9h11v11H9z M9 15H4V4h11v5",
   add: "M12 5v14M5 12h14",
   minus: "M5 12h14",
+  plots: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  trash: "M5 7h14M9.5 7V4.5h5V7M7 7l.8 12.5h8.4L17 7M10.2 10.5v5.5M13.8 10.5v5.5",
   close: "M7 7l10 10M17 7L7 17",
   drag: "M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01",
   channels: "M4.5 6h.01M9 6h11M4.5 12h.01M9 12h11M4.5 18h.01M9 18h11",

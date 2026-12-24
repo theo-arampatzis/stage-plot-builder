@@ -12,6 +12,8 @@ export type StageHistory = {
 
 export type StageHistoryAction =
   | { type: "change"; update: (plot: StagePlot) => StagePlot; group?: string }
+  /** Starts a new history for another plot. */
+  | { type: "open"; plot: StagePlot }
   | { type: "endGroup" }
   | { type: "undo" }
   | { type: "redo" };
@@ -54,6 +56,8 @@ export function stageHistoryReducer(
         group: action.group ?? null,
       };
     }
+    case "open":
+      return createStageHistory(action.plot);
     case "endGroup":
       return group === null ? history : { ...history, group: null };
     case "undo": {
