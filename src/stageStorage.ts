@@ -81,9 +81,10 @@ export function loadPlot(): StagePlot {
   try {
     const saved = readSavedPlot();
     if (isRecord(saved)) {
-      const { stage, items } = saved;
+      const { name, stage, items } = saved;
       if (isStageSize(stage) && Array.isArray(items) && items.every(isStageItem)) {
         return {
+          name: typeof name === "string" ? name : "",
           stage,
           items: items.map((item) => ({ ...item, ...clampToStage(item, item, stage) })),
         };

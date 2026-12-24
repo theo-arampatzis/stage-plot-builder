@@ -139,11 +139,13 @@ export function getOverlaps({ stage, items }: StagePlot, item: StageItem) {
 }
 
 /** Changes the stage size, keeping the layout in the middle and every item on the stage. */
-export function resizeStage({ stage, items }: StagePlot, size: StageSize): StagePlot {
+export function resizeStage(plot: StagePlot, size: StageSize): StagePlot {
+  const { stage, items } = plot;
   const dx = (size.width - stage.width) / 2;
   const dy = (size.height - stage.height) / 2;
 
   return {
+    ...plot,
     stage: size,
     items: items.map((item) => ({
       ...item,

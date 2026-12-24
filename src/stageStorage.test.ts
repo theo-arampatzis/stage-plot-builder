@@ -11,7 +11,7 @@ const storageKeyV1 = "stage-plot-builder:items:v1";
 let stored: Map<string, string>;
 
 function plotOf(...items: StageItem[]): StagePlot {
-  return { stage, items };
+  return { name: "", stage, items };
 }
 
 beforeEach(() => {
@@ -28,7 +28,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe("stage storage", () => {
   it("restores saved items", () => {
     const edited = { ...mic, id: "edited", rotation: 45, scale: 1.5, labelHidden: true };
-    const plot = { stage: { width: 1000, height: 650 }, items: [mic, edited] };
+    const plot = { name: "Summer tour", stage: { width: 1000, height: 650 }, items: [mic, edited] };
     savePlot(plot);
     expect(loadPlot()).toEqual(plot);
   });
@@ -70,6 +70,11 @@ describe("stage storage", () => {
     expect(loadPlot()).toEqual(plotOf(mic));
     savePlot(loadPlot());
     expect([...stored.keys()]).toEqual([storageKey]);
+  });
+
+  it("opens a plot saved before plots had names", () => {
+    stored.set(storageKey, JSON.stringify({ stage, items: [mic] }));
+    expect(loadPlot()).toEqual(plotOf(mic));
   });
 
   it("remembers whether the grid is on, starting with on", () => {

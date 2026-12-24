@@ -108,13 +108,13 @@ describe("other sizes", () => {
 
 describe("findOpenPosition", () => {
   it("uses the middle of an empty stage", () => {
-    expect(findOpenPosition({ kind: "vocal-mic" }, { stage, items: [] })).toEqual({ x: width / 2, y: height / 2 });
+    expect(findOpenPosition({ kind: "vocal-mic" }, { ...samplePlot, items: [] })).toEqual({ x: width / 2, y: height / 2 });
   });
 
   it("gives each new item its own spot", () => {
     const items: StageItem[] = [];
     for (let id = 0; id < 10; id++) {
-      const position = findOpenPosition({ kind: "guitar-amp" }, { stage, items });
+      const position = findOpenPosition({ kind: "guitar-amp" }, { ...samplePlot, items });
       for (const item of items) {
         const isApart = Math.abs(item.x - position.x) >= 71 || Math.abs(item.y - position.y) >= 76;
         expect(isApart).toBe(true);
@@ -130,6 +130,6 @@ describe("findOpenPosition", () => {
         items.push({ id: `${x}-${y}`, kind: "drum-kit", x, y, label: "" });
       }
     }
-    expect(findOpenPosition({ kind: "vocal-mic" }, { stage, items })).toEqual({ x: width / 2, y: height / 2 });
+    expect(findOpenPosition({ kind: "vocal-mic" }, { ...samplePlot, items })).toEqual({ x: width / 2, y: height / 2 });
   });
 });

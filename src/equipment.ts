@@ -297,6 +297,12 @@ export function findEquipment(search: string, category: EquipmentCategory | null
   });
 }
 
+/** What a screen reader calls an item, such as "Lead vocal, Vocal mic". */
+export function getItemName({ kind, label }: StageItem) {
+  const { name } = equipment[kind];
+  return label.trim() === "" || label === name ? name : `${label}, ${name}`;
+}
+
 export const initialStageItems: StageItem[] = [
   { id: "drum-kit", kind: "drum-kit", x: 400, y: 90, label: "Drum kit" },
   { id: "guitar-amp", kind: "guitar-amp", x: 170, y: 80, label: "Guitar amp" },

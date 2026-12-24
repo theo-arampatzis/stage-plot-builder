@@ -4,6 +4,9 @@ import { expect, test, type Page } from "@playwright/test";
 const sampleSize = 9;
 const items = (page: Page) => page.locator(".stage-item");
 const labelField = (page: Page) => page.getByLabel("Equipment label");
+// Stage items are buttons too, so look for equipment cards in the panel only.
+const card = (page: Page, name: string) =>
+  page.locator("#equipment-panel").getByRole("button", { name, exact: true });
 const item = (page: Page, label: string) => items(page).filter({ hasText: label });
 
 function stagePoint(page: Page, x: number, y: number) {
@@ -37,17 +40,16 @@ async function placeCursorAtEnd(page: Page) {
 }
 
 async function dragFromPanel(page: Page, name: string, x: number, y: number) {
-  const card = page.getByRole("button", { name, exact: true });
-  await card.scrollIntoViewIfNeeded();
-  const button = await card.boundingBox();
+  await card(page, name).scrollIntoViewIfNeeded();
+  const button = await card(page, name).boundingBox();
   await drag(page, { x: button!.x + 20, y: button!.y + 20 }, await stagePoint(page, x, y));
 }
 
-async function exportPng(page: Page) {
+async function exportPng(page: Page, fileName = "stage-plot.png") {
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download PNG" }).click();
   const file = await download;
-  expect(file.suggestedFilename()).toBe("stage-plot.png");
+  expect(file.suggestedFilename()).toBe(fileName);
   return readFile(await file.path());
 }
 
@@ -80,7 +82,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("adds equipment by click and by drag", async ({ page }) => {
-  await page.getByRole("button", { name: "Vocal mic" }).click();
+  await card(page, "Vocal mic").click();
   await expect(item(page, "Vocal mic")).toHaveCount(1);
 
   await dragFromPanel(page, "Floor monitor", 600, 300);
@@ -130,7 +132,7 @@ test("undoes and redoes a rename as one step", async ({ page }) => {
 });
 
 test("restores the stage after a refresh, and resets it", async ({ page }) => {
-  await page.getByRole("button", { name: "Vocal mic" }).click();
+  await card(page, "Vocal mic").click();
   await labelField(page).fill("Saxophone");
   await page.reload();
   await expect(item(page, "Saxophone")).toHaveCount(1);
@@ -178,6 +180,7 @@ test("fits the window, and hiding the panel gives the stage more room", async ({
 
 test("has no sideways scrolling on a small phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
+  await page.reload();
   const getOverflow = () =>
     page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(await getOverflow()).toBe(0);
@@ -215,7 +218,7 @@ test("filters equipment by category and search", async ({ page }) => {
 
 test("leaves the stage alone while typing in the search", async ({ page }) => {
   const search = page.getByRole("searchbox", { name: "Search equipment" });
-  await page.getByRole("button", { name: "Vocal mic" }).click();
+  await card(page, "Vocal mic").click();
   await search.fill("am");
   await search.press("Backspace");
   await search.press("ControlOrMeta+z");
@@ -470,4 +473,68 @@ test("changes the stage size, and exports it", async ({ page }) => {
   await page.getByLabel("Stage width").selectOption("3 m");
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(page.getByLabel("Stage width")).toHaveValue("1200");
+});
+
+test("names the plot, and adds the name to the image", async ({ page }) => {
+  const name = page.getByLabel("Plot name");
+  const unnamed = await exportPng(page);
+  await name.fill("Summer tour");
+  const named = await exportPng(page, "Summer tour.png");
+  expect(named.readUInt32BE(16)).toBe(2400);
+  expect(named.readUInt32BE(20)).toBeGreaterThan(unnamed.readUInt32BE(20));
+
+  await page.reload();
+  await expect(name).toHaveValue("Summer tour");
+  await name.pressSequentially("!");
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(name).toHaveValue("Summer tour");
+});
+
+test("edits an item using only the keyboard", async ({ page, browserName }) => {
+  await page.getByLabel("Stage depth").focus();
+  // Safari skips some controls with Tab unless Option is held.
+  await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
+  const drumKit = page.getByRole("button", { name: "Drum kit", exact: true }).last();
+  await expect(drumKit).toBeFocused();
+
+  await page.keyboard.press("Enter");
+  await expect(drumKit).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("r");
+  await expect(page.locator("main").getByRole("status")).toHaveText(
+    "Drum kit: 4.05 m from the left, 0.9 m from the back, turned 15°",
+  );
+
+  await page.keyboard.press("Escape");
+  await expect(drumKit).toHaveAttribute("aria-pressed", "false");
+  await page.keyboard.press("Space");
+  await page.keyboard.press("Delete");
+  await expect(items(page)).toHaveCount(sampleSize - 1);
+  await expect(page.locator(".stage-canvas")).toBeFocused();
+  await expect(page.getByRole("button", { name: "Lead vocal, Vocal mic" })).toHaveCount(1);
+});
+
+test("uses a drawer for the equipment on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.reload();
+  const panel = page.locator("#equipment-panel");
+  const stage = page.locator(".stage-canvas");
+  await expect(panel).toBeHidden();
+
+  await page.getByRole("button", { name: "Add equipment" }).click();
+  await expect(panel).toBeVisible();
+  const picture = (await stage.boundingBox())!;
+  const drawer = (await panel.boundingBox())!;
+  expect(picture.y + picture.height).toBeLessThanOrEqual(drawer.y);
+  expect(picture.width).toBeGreaterThan(300);
+
+  await card(page, "Cajón").click();
+  await dragFromPanel(page, "Drum kit", 600, 300);
+  await expect(items(page)).toHaveCount(sampleSize + 2);
+
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(panel).toBeHidden();
+  await expect(labelField(page)).toHaveValue("Drum kit");
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  expect(height).toBeLessThanOrEqual(667);
 });

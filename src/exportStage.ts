@@ -1,8 +1,62 @@
+import { getTextScale } from "./stageGeometry";
+import { stageFontFamily } from "./stageLabel";
+import type { StagePlot } from "./stagePlot";
+
 /** Length of the image's longest side in pixels. */
 const exportSize = 2400;
 
-function createExportSvg(stage: SVGSVGElement, width: number, height: number) {
+const titleSize = 30;
+const titleSpace = 45;
+
+/** Turns the plot's name into a file name that every system accepts. */
+export function getFileName(name: string) {
+  const safeName = name
+    .replace(/[\p{Cc}\\/:*?"<>|]+/gu, " ")
+    .replace(/\s+/g, " ")
+    .replace(/^[. ]+|[. ]+$/g, "");
+  return `${safeName || "stage-plot"}.png`;
+}
+
+function getTitleWidth(name: string, fontSize: number) {
+  const context = document.createElement("canvas").getContext("2d");
+  if (!context) return 0;
+
+  context.font = `600 ${fontSize}px ${stageFontFamily}`;
+  return context.measureText(name).width;
+}
+
+/** Adds the plot's name above the stage, in extra space at the top. */
+function addTitle(svg: SVGSVGElement, { name, stage }: StagePlot) {
+  const title = name.trim();
+  if (!title) return;
+
+  const scale = getTextScale(stage);
+  const { x, y, width, height } = svg.viewBox.baseVal;
+  const space = titleSpace * scale;
+  svg.setAttribute("viewBox", `${x} ${y - space} ${width} ${height + space}`);
+
+  // A long name gets smaller to fit.
+  const size = titleSize * scale;
+  const fit = Math.min(1, (width - 40 * scale) / getTitleWidth(title, size));
+  const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+  text.textContent = title;
+  text.setAttribute("x", String(x + width / 2));
+  text.setAttribute("y", String(y + 5 * scale));
+  text.setAttribute("text-anchor", "middle");
+  text.setAttribute("font-size", String(size * fit));
+  text.setAttribute("font-weight", "600");
+  text.setAttribute("letter-spacing", "0");
+  text.setAttribute("fill", "#111827");
+  svg.append(text);
+}
+
+function createExportSvg(stage: SVGSVGElement, plot: StagePlot) {
   const svg = stage.cloneNode(true) as SVGSVGElement;
+  addTitle(svg, plot);
+  const { width: viewWidth, height: viewHeight } = svg.viewBox.baseVal;
+  const scale = exportSize / Math.max(viewWidth, viewHeight);
+  const width = Math.round(viewWidth * scale);
+  const height = Math.round(viewHeight * scale);
   svg.setAttribute("width", String(width));
   svg.setAttribute("height", String(height));
   for (const part of svg.querySelectorAll(".stage-grid, .selection-handles")) part.remove();
@@ -11,17 +65,12 @@ function createExportSvg(stage: SVGSVGElement, width: number, height: number) {
     caption.setAttribute("fill", "#111827");
   }
 
-  return new XMLSerializer().serializeToString(svg);
+  return { width, height, source: new XMLSerializer().serializeToString(svg) };
 }
 
-export async function downloadStagePng(stage: SVGSVGElement) {
-  const viewBox = stage.viewBox.baseVal;
-  const scale = exportSize / Math.max(viewBox.width, viewBox.height);
-  const width = Math.round(viewBox.width * scale);
-  const height = Math.round(viewBox.height * scale);
-  const svgUrl = URL.createObjectURL(
-    new Blob([createExportSvg(stage, width, height)], { type: "image/svg+xml" }),
-  );
+export async function downloadStagePng(stage: SVGSVGElement, plot: StagePlot) {
+  const { width, height, source } = createExportSvg(stage, plot);
+  const svgUrl = URL.createObjectURL(new Blob([source], { type: "image/svg+xml" }));
 
   try {
     const image = new Image();
@@ -43,7 +92,7 @@ export async function downloadStagePng(stage: SVGSVGElement) {
 
     const link = document.createElement("a");
     link.href = URL.createObjectURL(png);
-    link.download = "stage-plot.png";
+    link.download = getFileName(plot.name);
     link.click();
     // Give the browser time to start the download before releasing the file.
     setTimeout(() => URL.revokeObjectURL(link.href), 10_000);

@@ -26,6 +26,7 @@ export default function SelectionHandles({ item, pixel, getHandleProps }: Select
   return (
     <g
       className="selection-handles"
+      aria-hidden="true"
       transform={`translate(${x} ${y}) rotate(${rotation})`}
       stroke="#2563eb"
       strokeWidth={1.5 * pixel}

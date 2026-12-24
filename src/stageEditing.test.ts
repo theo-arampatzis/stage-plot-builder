@@ -21,7 +21,7 @@ const amp: StageItem = { id: "amp", kind: "guitar-amp", x: 500, y: 200, label: "
 const keys: StageItem = { id: "keys", kind: "stage-keyboard", x: 400, y: 24, label: "Keys" };
 
 function plotOf(...items: StageItem[]): StagePlot {
-  return { stage: samplePlot.stage, items };
+  return { ...samplePlot, items };
 }
 
 describe("nudgeItem", () => {

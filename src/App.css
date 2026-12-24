@@ -5,6 +5,14 @@
   height: 100dvh;
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 .app button {
   display: inline-flex;
   align-items: center;
@@ -21,12 +29,12 @@
   cursor: pointer;
 }
 
-.app button:is(:disabled, [aria-disabled='true']) {
+.app button[aria-disabled='true'] {
   opacity: 0.4;
   cursor: default;
 }
 
-.app button:hover:not(:disabled, [aria-disabled='true']) {
+.app button:hover:not([aria-disabled='true']) {
   background: var(--accent-bg);
 }
 
@@ -53,7 +61,7 @@
   font-weight: 600;
 }
 
-.app .primary-button:hover {
+.app .primary-button:hover:not([aria-disabled='true']) {
   background: var(--accent-hover);
 }
 
@@ -73,6 +81,26 @@
   gap: 0.75rem;
   padding: 0.5rem 0.75rem;
   border-bottom: 1px solid var(--border);
+}
+
+.top-bar h1,
+.top-bar button {
+  flex: none;
+  white-space: nowrap;
+}
+
+.plot-name {
+  flex: 0 1 20rem;
+  min-width: 0;
+  min-height: 2.25rem;
+  margin-left: 0.5rem;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text-h);
+  font: inherit;
+  text-overflow: ellipsis;
 }
 
 .top-bar-actions {
@@ -175,6 +203,10 @@
   font-size: 0.875rem;
 }
 
+.app .drawer-toggle {
+  display: none;
+}
+
 .drag-preview {
   position: fixed;
   z-index: 1;
@@ -187,7 +219,20 @@
   user-select: none;
 }
 
+/* An outline doesn't follow SVG groups in every browser, so mark the item's frame. */
+.stage-item:focus,
+.stage-canvas:focus {
+  outline: none;
+}
+
+.stage-item:focus-visible > g > rect:first-child {
+  stroke: #0f766e;
+  stroke-width: 3px;
+  vector-effect: non-scaling-stroke;
+}
+
 .stage-area {
+  position: relative;
   container: stage-area / inline-size;
   display: flex;
   flex: 1;
@@ -347,37 +392,70 @@
   fill: var(--text-h);
 }
 
+/* Phones: everything fits on one screen, with the equipment in a drawer at the bottom. */
 @media (max-width: 720px) {
-  .app {
-    height: auto;
-    min-height: 100dvh;
+  .top-bar {
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
 
   .top-bar h1 {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
-  .wide-only {
+  .wide-only,
+  .app .panel-toggle {
     display: none;
   }
 
   .top-bar-actions {
+    flex: 1 0 100%;
     gap: 0.375rem;
+    margin: 0;
   }
 
-  .app .top-bar-actions button:not(.icon-button) {
-    padding: 0.25rem 0.5rem;
+  .top-bar-actions button:nth-last-child(2) {
+    margin-left: auto;
+  }
+
+  .plot-name {
+    flex: 1 0 100%;
+    order: 1;
+    margin: 0;
   }
 
   .workspace {
     flex-direction: column;
+    background: var(--bg-workspace);
+  }
+
+  .stage-area {
+    gap: 0.75rem;
+    padding: 0.75rem;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .stage-frame {
+    min-height: 10rem;
+  }
+
+  /* The drawer needs the space. "Done" brings the bar back for the item just added. */
+  .panel-open .selection-bar {
+    display: none;
   }
 
   .equipment-palette {
     flex: none;
+    order: 1;
     flex-direction: column;
+    border-top: 1px solid var(--border);
     border-right: 0;
-    border-bottom: 1px solid var(--border);
+    background: var(--bg);
   }
 
   .category-list {
@@ -395,7 +473,7 @@
 
   .equipment-browser {
     flex: none;
-    padding: 0.5rem 0.75rem;
+    padding: 0.5rem 0.75rem 0;
   }
 
   .equipment-search {
@@ -405,9 +483,11 @@
   .equipment-buttons {
     display: flex;
     gap: 0.5rem;
+    padding-bottom: 0.25rem;
     overflow-x: auto;
   }
 
+  /* Swiping sideways scrolls; dragging up picks equipment up. */
   .app .equipment-buttons button {
     flex: 0 0 6rem;
     font-size: 0.75rem;
@@ -418,19 +498,23 @@
     height: 3.25rem;
   }
 
-  .stage-area {
-    gap: 0.75rem;
-    padding: 0.75rem;
+  .app .drawer-toggle {
+    display: flex;
+    flex: none;
+    order: 2;
+    min-height: 2.75rem;
+    margin: 0.5rem 0.75rem;
+  }
+}
+
+/* Too low to fit everything, such as a small phone on its side: let the page scroll. */
+@media (max-width: 720px) and (max-height: 540px) {
+  .app {
+    height: auto;
   }
 
   .stage-frame {
-    display: block;
     flex: none;
-    container-type: inline-size;
-  }
-
-  .stage-canvas {
-    width: min(100%, 85svh * var(--aspect));
-    margin: auto;
+    height: 80svh;
   }
 }

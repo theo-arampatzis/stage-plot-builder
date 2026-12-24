@@ -3,7 +3,9 @@ import { initialStageItems, type StageItem } from "./equipment";
 /** Width and depth in centimetres. */
 export type StageSize = { width: number; height: number };
 
-export type StagePlot = { stage: StageSize; items: StageItem[] };
+export type StagePlot = { name: string; stage: StageSize; items: StageItem[] };
+
+export const plotNameMaxLength = 60;
 
 /** Limits and steps in centimetres. */
 export const stageSizeLimits = {
@@ -13,6 +15,7 @@ export const stageSizeLimits = {
 };
 
 export const samplePlot: StagePlot = {
+  name: "",
   stage: { width: 800, height: 500 },
   items: initialStageItems,
 };

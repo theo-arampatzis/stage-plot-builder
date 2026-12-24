@@ -4,27 +4,36 @@
 
 A browser-based stage plot builder for bands and live sound crews.
 
-A stage plot shows a venue's sound crew where each musician, microphone, amp and monitor goes on stage. This app lets you lay one out by dragging equipment onto a stage.
+A stage plot shows a venue's sound crew where each musician, microphone, amp and monitor goes on stage. This app lets you lay one out by dragging equipment onto a stage drawn to scale.
 
-![Stage Plot Builder with a sample band setup and the bass amp selected](docs/screenshot.png)
+![Stage Plot Builder with a five-piece band on an 8 by 5 metre stage and the singer selected](docs/screenshot.png)
 
 ## Features
 
-- **Add equipment:** click or drag microphones, monitors, amplifiers and drum kits onto the stage.
-- **Arrange and label:** drag items to move them, and select one to rename it.
-- **Delete:** use the Delete button or key, or drag an item off the stage.
-- **Undo and redo:** step back through up to 100 changes, including deletes and resets.
-- **PNG export:** download a high-resolution image of your stage to print or send to a venue.
-- **Autosave:** your stage is saved in your browser and restored when you return. There is no account or server.
-- **Light and dark themes:** the app follows your system setting.
+- **30 pieces of equipment, drawn for this project:** drums, guitars, amps, keys, mics, audio gear and musicians, with categories and search.
+- **To scale:** set the stage's width and depth in metres. Equipment starts at about its real size; the smallest items are drawn larger so they stay readable.
+- **Full editing:** move, turn, resize, duplicate, rename and layer items, or hide their labels.
+- **Snapping grid:** items line up with a half-metre grid and the stage's centre lines.
+- **PNG export:** download a high-resolution image with the plot's name to print or send to a venue.
+- **Undo and redo:** step back through up to 100 changes.
+- **Autosave:** your plot is saved in your browser and restored when you return. There is no account or server.
+- **Keyboard and screen reader support:** items on the stage can be reached, edited and heard without a mouse.
+- **Works on phones,** with the equipment in a drawer below the stage, and follows your light or dark theme.
 
 ### Keyboard shortcuts
 
+Use Tab to reach an item on the stage and Enter to select it. Then:
+
 | Action | Shortcut |
 | --- | --- |
+| Move by 5 cm, or 50 cm | Arrow keys, or Shift + arrow keys |
+| Turn right or left | R, or Shift + R |
+| Make larger or smaller | + or − |
+| Duplicate | Cmd/Ctrl + D |
+| Delete | Delete or Backspace |
+| Deselect | Escape |
 | Undo | Cmd/Ctrl + Z |
 | Redo | Shift + Cmd/Ctrl + Z, or Ctrl + Y |
-| Delete selected item | Delete or Backspace |
 
 ## Getting started
 
@@ -52,30 +61,37 @@ The browser tests need a one-time download of their test browsers: `npx playwrig
 
 ## How it works
 
-The app is built with React, TypeScript and Vite. React is its only runtime dependency; dragging, history and saving are written from scratch.
+The app is built with React, TypeScript and Vite. React is its only runtime dependency; dragging, snapping, history and export are written from scratch.
 
-- **The stage is an SVG**, so it stays sharp at any size. Pointer positions are converted into stage coordinates, which keeps dragging accurate when the stage is scaled.
-- **Dragging uses Pointer Events** in a custom hook shared by the equipment list and the stage.
-- **Undo and redo use a pure reducer** that keeps past and future versions of the stage. Typing a label counts as one step.
-- **Tests run on every push and pull request.** Vitest covers history, saving and stage limits; Playwright covers the main actions in Chromium, Firefox and WebKit.
-- **Saved data is checked on load.** If it is damaged, the app opens with the sample setup.
+- **The stage is an SVG where one unit is one centimetre.** Pointer positions are converted into stage coordinates, which keeps dragging accurate at any screen size.
+- **Every item is a React component that draws SVG,** so the artwork stays sharp in print. Adding an item takes one drawing and one entry in the catalogue.
+- **Edits are pure functions** that take a plot and return a new one. A reducer keeps the past and future versions, and groups steps such as typing a label or holding an arrow key.
+- **Dragging uses Pointer Events,** with one hook for moving equipment and another for the turn and resize handles.
+- **Saved data is checked on load,** and plots saved by earlier versions are converted. If the data is damaged, the app opens with the sample setup.
+- **Tests run on every push and pull request.** Vitest covers the editing, geometry, history and storage logic; Playwright covers the main actions in Chromium, Firefox and WebKit.
 
 | File | Responsibility |
 | --- | --- |
-| [`App.tsx`](src/App.tsx) | App state, shortcuts and controls |
-| [`EquipmentPalette.tsx`](src/EquipmentPalette.tsx) | Equipment list |
-| [`StageCanvas.tsx`](src/StageCanvas.tsx) | SVG stage and its items |
-| [`useEquipmentDrag.ts`](src/useEquipmentDrag.ts) | Drag behavior |
+| [`App.tsx`](src/App.tsx) | App state and keyboard shortcuts |
+| [`StageCanvas.tsx`](src/StageCanvas.tsx) | The SVG stage and its items |
+| [`EquipmentPalette.tsx`](src/EquipmentPalette.tsx) | Equipment list with categories and search |
+| [`SelectionBar.tsx`](src/SelectionBar.tsx) | Controls for the selected item |
+| [`equipment.ts`](src/equipment.ts) | Equipment catalogue and sample setup |
+| [`equipment-art/`](src/equipment-art) | The drawings |
+| [`stageEditing.ts`](src/stageEditing.ts) | Editing functions |
+| [`stageGeometry.ts`](src/stageGeometry.ts) | Sizes, limits, snapping and coordinates |
 | [`stageHistory.ts`](src/stageHistory.ts) | Undo and redo |
-| [`stageStorage.ts`](src/stageStorage.ts) | Saving and loading |
+| [`stageStorage.ts`](src/stageStorage.ts) | Saving, loading and converting |
+| [`useEquipmentDrag.ts`](src/useEquipmentDrag.ts) | Dragging equipment |
+| [`useTransformHandles.ts`](src/useTransformHandles.ts) | Turning and resizing by hand |
 | [`exportStage.ts`](src/exportStage.ts) | PNG export |
-| [`stageGeometry.ts`](src/stageGeometry.ts) | Stage bounds and coordinates |
-| [`equipment.ts`](src/equipment.ts) | Equipment types, defaults and sample setup |
+
+While `npm run dev` is running, `/art-preview.html` shows every drawing up close.
 
 ## Roadmap
 
-- Export to PDF
-- Full keyboard control of items on the stage
-- Rotation and more equipment, such as keyboards, DI boxes and power
-- Input and channel list
 - Live demo
+- Input and channel list
+- Export to PDF
+- Several saved plots
+- More instruments, such as strings and winds

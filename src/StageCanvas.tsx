@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties, type RefObject } from "react";
-import { equipment } from "./equipment";
+import { equipment, getItemName } from "./equipment";
 import SelectionHandles from "./SelectionHandles";
 import {
   getItemBox,
@@ -72,6 +72,9 @@ export default function StageCanvas({
       viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`}
       fontFamily={stageFontFamily}
       letterSpacing={stageLetterSpacing * textScale}
+      role="group"
+      aria-label="Stage"
+      tabIndex={-1}
       style={{ "--aspect": view.width / view.height } as CSSProperties}
     >
       <rect
@@ -110,9 +113,18 @@ export default function StageCanvas({
           <g
             key={id}
             className="stage-item"
+            role="button"
+            tabIndex={0}
+            aria-label={getItemName(item)}
+            aria-pressed={selectedId === id}
             opacity={draggedId === id ? 0 : undefined}
             onClick={(event) => {
               if (isEquipmentClick(event)) onSelect(id);
+            }}
+            onKeyDown={(event) => {
+              if (event.key !== "Enter" && event.key !== " ") return;
+              event.preventDefault();
+              onSelect(id);
             }}
             onPointerDown={(event) => startEquipmentPointer(event, item)}
             {...equipmentPointerHandlers}

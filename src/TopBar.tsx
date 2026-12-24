@@ -1,10 +1,14 @@
 import Icon from "./Icon";
+import { plotNameMaxLength } from "./stagePlot";
 
 type TopBarProps = {
+  plotName: string;
   isPanelOpen: boolean;
   isGridOn: boolean;
   canUndo: boolean;
   canRedo: boolean;
+  onRenamePlot: (name: string) => void;
+  onRenamePlotEnd: () => void;
   onTogglePanel: () => void;
   onToggleGrid: () => void;
   onUndo: () => void;
@@ -14,10 +18,13 @@ type TopBarProps = {
 };
 
 export default function TopBar({
+  plotName,
   isPanelOpen,
   isGridOn,
   canUndo,
   canRedo,
+  onRenamePlot,
+  onRenamePlotEnd,
   onTogglePanel,
   onToggleGrid,
   onUndo,
@@ -29,7 +36,7 @@ export default function TopBar({
     <header className="top-bar">
       <button
         type="button"
-        className="icon-button"
+        className="icon-button panel-toggle"
         aria-label="Equipment panel"
         title={isPanelOpen ? "Hide equipment" : "Show equipment"}
         aria-expanded={isPanelOpen}
@@ -39,6 +46,15 @@ export default function TopBar({
         <Icon name="panel" />
       </button>
       <h1>Stage Plot Builder</h1>
+      <input
+        className="plot-name"
+        aria-label="Plot name"
+        placeholder="Name this plot"
+        value={plotName}
+        maxLength={plotNameMaxLength}
+        onChange={(event) => onRenamePlot(event.currentTarget.value)}
+        onBlur={onRenamePlotEnd}
+      />
       <div className="top-bar-actions">
         <button
           type="button"
@@ -55,7 +71,7 @@ export default function TopBar({
           className="icon-button"
           aria-label="Undo"
           title="Undo"
-          disabled={!canUndo}
+          aria-disabled={!canUndo}
           onClick={onUndo}
         >
           <Icon name="undo" />
@@ -65,7 +81,7 @@ export default function TopBar({
           className="icon-button"
           aria-label="Redo"
           title="Redo"
-          disabled={!canRedo}
+          aria-disabled={!canRedo}
           onClick={onRedo}
         >
           <Icon name="redo" />

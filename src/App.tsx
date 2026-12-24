@@ -1,6 +1,7 @@
 import { useEffect, useReducer, useRef, useState } from "react";
 import DragPreview from "./DragPreview";
 import EquipmentPalette from "./EquipmentPalette";
+import Icon from "./Icon";
 import SelectionBar from "./SelectionBar";
 import StageCanvas from "./StageCanvas";
 import StageSizeControls from "./StageSizeControls";
@@ -42,6 +43,17 @@ const arrowDirections: Record<string, StagePosition> = {
   ArrowDown: { x: 0, y: 1 },
 };
 
+/** Tells screen readers what an edit did. Leaves out the label, which is read while typing. */
+function describeItem({ kind, x, y, rotation = 0, scale = 1 }: StageItem) {
+  const metres = (centimetres: number) => `${Number((centimetres / 100).toFixed(2))} m`;
+  return [
+    `${equipment[kind].name}: ${metres(x)} from the left`,
+    `${metres(y)} from the back`,
+    ...(rotation === 0 ? [] : [`turned ${rotation}°`]),
+    ...(scale === 1 ? [] : [`size ${Math.round(scale * 100)}%`]),
+  ].join(", ");
+}
+
 function getShortcutKey(event: KeyboardEvent) {
   // Non-Latin layouts report their own letters, so fall back to the physical key.
   const key = /^[a-z]$/i.test(event.key) ? event.key : event.code.replace("Key", "");
@@ -54,7 +66,9 @@ export default function App() {
     createStageHistory(loadPlot()),
   );
   const plot = history.present;
-  const [isPanelOpen, setIsPanelOpen] = useState(true);
+  const [isPanelOpen, setIsPanelOpen] = useState(
+    () => !window.matchMedia("(max-width: 720px)").matches,
+  );
   const [isGridOn, setIsGridOn] = useState(loadGridSetting);
   const [exportFailed, setExportFailed] = useState(false);
   const stage = useRef<SVGSVGElement>(null);
@@ -115,6 +129,10 @@ export default function App() {
     setSelectedId(item.id);
   }
 
+  function renamePlot(name: string) {
+    dispatch({ type: "change", group: "rename-plot", update: (plot) => ({ ...plot, name }) });
+  }
+
   function renameEquipment(id: string, label: string) {
     dispatch({
       type: "change",
@@ -167,6 +185,8 @@ export default function App() {
 
   function removeEquipment(id: string) {
     dispatch({ type: "change", update: (plot) => removeItem(plot, id) });
+    // The focused item or button disappears, so keep the keyboard at the stage.
+    stage.current?.focus({ preventScroll: true });
     setSelectedId((selected) => (selected === id ? null : selected));
   }
 
@@ -195,7 +215,9 @@ export default function App() {
       const direction = Object.hasOwn(arrowDirections, event.key)
         ? arrowDirections[event.key]
         : null;
-      if (event.key === "Delete" || event.key === "Backspace") {
+      if (event.key === "Escape") {
+        setSelectedId(null);
+      } else if (event.key === "Delete" || event.key === "Backspace") {
         removeEquipment(id);
       } else if (direction) {
         const step = event.shiftKey ? largeNudge : nudge;
@@ -241,19 +263,22 @@ export default function App() {
 
     setExportFailed(false);
     try {
-      await downloadStagePng(stage.current);
+      await downloadStagePng(stage.current, plot);
     } catch {
       setExportFailed(true);
     }
   }
 
   return (
-    <div className="app">
+    <div className={isPanelOpen ? "app panel-open" : "app"}>
       <TopBar
+        plotName={plot.name}
         isPanelOpen={isPanelOpen}
         isGridOn={isGridOn}
         canUndo={history.past.length > 0}
         canRedo={history.future.length > 0}
+        onRenamePlot={renamePlot}
+        onRenamePlotEnd={() => dispatch({ type: "endGroup" })}
         onTogglePanel={() => setIsPanelOpen((open) => !open)}
         onToggleGrid={() => setIsGridOn((on) => !on)}
         onUndo={() => dispatch({ type: "undo" })}
@@ -300,7 +325,21 @@ export default function App() {
               getHandleProps={getHandleProps}
             />
           </div>
+          <p className="visually-hidden" role="status">
+            {selectedItem && describeItem(selectedItem)}
+          </p>
         </main>
+        {/* On phones, where the panel is a drawer at the bottom. */}
+        <button
+          type="button"
+          className="primary-button drawer-toggle"
+          aria-expanded={isPanelOpen}
+          aria-controls="equipment-panel"
+          onClick={() => setIsPanelOpen((open) => !open)}
+        >
+          <Icon name={isPanelOpen ? "done" : "add"} />
+          {isPanelOpen ? "Done" : "Add equipment"}
+        </button>
       </div>
       {dragPreview && <DragPreview {...dragPreview} />}
     </div>
