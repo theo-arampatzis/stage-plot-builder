@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { equipment, equipmentKinds, initialStageItems, type StageItem } from "./equipment";
+import { equipment, equipmentKinds, type StageItem } from "./equipment";
 import {
   clampToStage,
   findOpenPosition,
@@ -11,9 +11,9 @@ import {
   labelOffset,
   snapToGrid,
 } from "./stageGeometry";
-import { samplePlot } from "./stagePlot";
+import { emptyPlot } from "./stagePlot";
 
-const { stage } = samplePlot;
+const { stage } = emptyPlot;
 const { width, height } = stage;
 
 describe("isInsideStage", () => {
@@ -34,12 +34,6 @@ describe("clampToStage", () => {
     expect(topLeft).toEqual({ x: -box.left, y: -box.top });
     expect(bottomRight.x + box.right).toBe(width);
     expect(bottomRight.y + box.bottom + labelOffset).toBeLessThan(height);
-  });
-
-  it("leaves the sample setup where it is", () => {
-    for (const { kind, x, y } of initialStageItems) {
-      expect(clampToStage({ kind }, { x, y }, stage)).toEqual({ x, y });
-    }
   });
 });
 
@@ -108,13 +102,13 @@ describe("other sizes", () => {
 
 describe("findOpenPosition", () => {
   it("uses the middle of an empty stage", () => {
-    expect(findOpenPosition({ kind: "vocal-mic" }, { ...samplePlot, items: [] })).toEqual({ x: width / 2, y: height / 2 });
+    expect(findOpenPosition({ kind: "vocal-mic" }, { ...emptyPlot, items: [] })).toEqual({ x: width / 2, y: height / 2 });
   });
 
   it("gives each new item its own spot", () => {
     const items: StageItem[] = [];
     for (let id = 0; id < 10; id++) {
-      const position = findOpenPosition({ kind: "guitar-amp" }, { ...samplePlot, items });
+      const position = findOpenPosition({ kind: "guitar-amp" }, { ...emptyPlot, items });
       for (const item of items) {
         const isApart = Math.abs(item.x - position.x) >= 71 || Math.abs(item.y - position.y) >= 76;
         expect(isApart).toBe(true);
@@ -130,6 +124,6 @@ describe("findOpenPosition", () => {
         items.push({ id: `${x}-${y}`, kind: "drum-kit", x, y, label: "" });
       }
     }
-    expect(findOpenPosition({ kind: "vocal-mic" }, { ...samplePlot, items })).toEqual({ x: width / 2, y: height / 2 });
+    expect(findOpenPosition({ kind: "vocal-mic" }, { ...emptyPlot, items })).toEqual({ x: width / 2, y: height / 2 });
   });
 });

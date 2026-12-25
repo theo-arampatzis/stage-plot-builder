@@ -8,6 +8,7 @@ import PlotsDialog from "./PlotsDialog";
 import SelectionBar from "./SelectionBar";
 import StageCanvas from "./StageCanvas";
 import StageSizeControls from "./StageSizeControls";
+import TemplatesDialog from "./TemplatesDialog";
 import TopBar from "./TopBar";
 import ZoomControls from "./ZoomControls";
 import {
@@ -38,7 +39,7 @@ import {
 } from "./stageEditing";
 import { findOpenPosition, type StagePosition } from "./stageGeometry";
 import { createStageHistory, stageHistoryReducer } from "./stageHistory";
-import { emptyPlot, getCopyName, samplePlot, type StagePlot, type StageSize } from "./stagePlot";
+import { emptyPlot, getCopyName, type StagePlot, type StageSize } from "./stagePlot";
 import {
   deletePlot,
   loadCurrentPlot,
@@ -73,7 +74,7 @@ function describeItem({ kind, x, y, rotation = 0, scale = 1 }: StageItem) {
 function listPlots(openId: string, openPlot: StagePlot): SavedPlot[] {
   const saved = loadPlots();
   const isSaved = saved.some(({ id }) => id === openId);
-  // An untouched sample is open, but not saved.
+  // An untouched empty stage is open, but not saved.
   return isSaved ? saved : [{ id: openId, plot: openPlot, updatedAt: 0 }, ...saved];
 }
 
@@ -88,6 +89,8 @@ export default function App() {
   );
   // The window with all plots is open while this is a list.
   const [plots, setPlots] = useState<SavedPlot[] | null>(null);
+  // Whether the window with templates is open, and what choosing one does.
+  const [templateUse, setTemplateUse] = useState<"fill" | "create" | null>(null);
   const [canSave, setCanSave] = useState(true);
   const plot = history.present;
   const [isPanelOpen, setIsPanelOpen] = useState(
@@ -128,7 +131,7 @@ export default function App() {
 
   useShortcuts({
     itemId: selectedItem?.id ?? null,
-    isOff: dragPreview !== null || plots !== null,
+    isOff: dragPreview !== null || plots !== null || templateUse !== null,
     dispatch,
     onDeselect: () => setSelectedId(null),
     onDuplicate: duplicateEquipment,
@@ -330,11 +333,21 @@ export default function App() {
     setPlots(others.length > 0 ? others : [next]);
   }
 
-  function resetStage() {
-    if (!window.confirm("Replace this stage with the sample setup?")) return;
+  function clearStage() {
+    if (!window.confirm("Remove everything from the stage and the channel list?")) return;
 
-    dispatch({ type: "change", update: ({ name }) => ({ ...samplePlot, name }) });
+    dispatch({ type: "change", update: (plot) => ({ ...plot, items: [], channels: [] }) });
     setSelectedId(null);
+  }
+
+  /** Fills the open, empty plot with a template. */
+  function applyTemplate(template: StagePlot) {
+    dispatch({
+      type: "change",
+      update: ({ name }) => ({ ...template, name: name.trim() ? name : template.name }),
+    });
+    view.showAll();
+    return true;
   }
 
   async function exportPlot(format: DownloadFormat) {
@@ -368,7 +381,8 @@ export default function App() {
         onToggleGrid={() => setIsGridOn((on) => !on)}
         onUndo={() => dispatch({ type: "undo" })}
         onRedo={() => dispatch({ type: "redo" })}
-        onReset={resetStage}
+        canClear={plot.items.length > 0 || plot.channels.length > 0}
+        onClear={clearStage}
         isExporting={isExporting}
         onExport={exportPlot}
       />
@@ -456,6 +470,22 @@ export default function App() {
               getHandleProps={getHandleProps}
               view={view}
             />
+            {plot.items.length === 0 && !dragPreview && (
+              <div className="empty-stage">
+                <div>
+                  <h2>Start your stage plot</h2>
+                  <p>Add equipment, or start from a template.</p>
+                  <button type="button" onClick={() => {
+                      // This button disappears, so the keyboard returns to the stage afterwards.
+                      stage.current?.focus({ preventScroll: true });
+                      setTemplateUse("fill");
+                    }}>
+                    <Icon name="plots" />
+                    Choose a template
+                  </button>
+                </div>
+              </div>
+            )}
             <ZoomControls {...view} />
           </div>
           <p className="visually-hidden" role="status">
@@ -494,12 +524,19 @@ export default function App() {
           currentId={plotId}
           canSave={canSave}
           onOpen={openSavedPlot}
-          onCreate={createPlot}
+          onCreateEmpty={() => createPlot(emptyPlot)}
+          onShowTemplates={() => setTemplateUse("create")}
           onRename={renameSavedPlot}
           onRenameEnd={() => dispatch({ type: "endGroup" })}
           onCopy={copyPlot}
           onDelete={deleteSavedPlot}
           onClose={() => setPlots(null)}
+        />
+      )}
+      {templateUse && (
+        <TemplatesDialog
+          onChoose={templateUse === "fill" ? applyTemplate : createPlot}
+          onClose={() => setTemplateUse(null)}
         />
       )}
       {dragPreview && <DragPreview {...dragPreview} />}

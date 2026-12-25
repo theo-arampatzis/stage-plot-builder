@@ -401,15 +401,3 @@ export function getItemName({ kind, label }: StageItem) {
   const { name } = equipment[kind];
   return label.trim() === "" || label === name ? name : `${label}, ${name}`;
 }
-
-export const initialStageItems: StageItem[] = [
-  { id: "drum-kit", kind: "drum-kit", x: 400, y: 90, label: "Drum kit" },
-  { id: "guitar-amp", kind: "guitar-amp", x: 170, y: 80, label: "Guitar amp" },
-  { id: "bass-amp", kind: "bass-amp", x: 640, y: 80, label: "Bass amp" },
-  { id: "guitarist", kind: "guitarist", x: 170, y: 220, label: "Guitarist" },
-  { id: "backing-vocal", kind: "vocal-mic", x: 170, y: 345, label: "Backing vocal" },
-  { id: "lead-vocal", kind: "vocal-mic", x: 400, y: 325, label: "Lead vocal" },
-  { id: "backing-monitor", kind: "floor-monitor", x: 170, y: 447, label: "Backing monitor" },
-  { id: "vocal-monitor", kind: "floor-monitor", x: 400, y: 447, label: "Vocal monitor" },
-  { id: "bass-monitor", kind: "floor-monitor", x: 640, y: 447, label: "Bass monitor" },
-];

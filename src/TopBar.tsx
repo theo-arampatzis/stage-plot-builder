@@ -9,6 +9,7 @@ type TopBarProps = {
   isExporting: boolean;
   canUndo: boolean;
   canRedo: boolean;
+  canClear: boolean;
   onRenamePlot: (name: string) => void;
   onRenamePlotEnd: () => void;
   onOpenPlots: () => void;
@@ -16,7 +17,7 @@ type TopBarProps = {
   onToggleGrid: () => void;
   onUndo: () => void;
   onRedo: () => void;
-  onReset: () => void;
+  onClear: () => void;
   onExport: (format: DownloadFormat) => void;
 };
 
@@ -27,6 +28,7 @@ export default function TopBar({
   isExporting,
   canUndo,
   canRedo,
+  canClear,
   onRenamePlot,
   onRenamePlotEnd,
   onOpenPlots,
@@ -34,7 +36,7 @@ export default function TopBar({
   onToggleGrid,
   onUndo,
   onRedo,
-  onReset,
+  onClear,
   onExport,
 }: TopBarProps) {
   return (
@@ -96,8 +98,16 @@ export default function TopBar({
         >
           <Icon name="redo" />
         </button>
-        <button type="button" onClick={onReset}>
-          Reset
+        <button
+          type="button"
+          aria-disabled={!canClear}
+          onClick={() => {
+            if (canClear) onClear();
+          }}
+        >
+          <span>
+            Clear<span className="clear-text"> stage</span>
+          </span>
         </button>
         <DownloadMenu isBusy={isExporting} onDownload={onExport} />
       </div>

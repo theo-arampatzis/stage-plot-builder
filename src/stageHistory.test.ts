@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StageItem } from "./equipment";
-import { samplePlot, type StagePlot } from "./stagePlot";
+import { emptyPlot, type StagePlot } from "./stagePlot";
 import {
   createStageHistory,
   stageHistoryReducer,
@@ -12,7 +12,7 @@ const mic: StageItem = { id: "mic", kind: "vocal-mic", x: 100, y: 100, label: "M
 const amp: StageItem = { id: "amp", kind: "guitar-amp", x: 200, y: 100, label: "Amp" };
 
 function plotOf(...items: StageItem[]): StagePlot {
-  return { ...samplePlot, items };
+  return { ...emptyPlot, items };
 }
 
 function change(items: StageItem[], group?: string): StageHistoryAction {

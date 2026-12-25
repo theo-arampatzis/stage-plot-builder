@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createChannels, editChannel } from "./channels";
 import type { StageItem } from "./equipment";
-import { samplePlot, type StagePlot } from "./stagePlot";
+import { emptyPlot, type StagePlot } from "./stagePlot";
 import {
   deletePlot,
   loadCurrentPlot,
@@ -15,7 +15,7 @@ import {
 const storageKey = "stage-plot-builder:plot:v3";
 const newKeys = ["stage-plot-builder:plots:v4:a", "stage-plot-builder:current"];
 const storageKeyV2 = "stage-plot-builder:items:v2";
-const { stage } = samplePlot;
+const { stage } = emptyPlot;
 const mic: StageItem = { id: "mic", kind: "vocal-mic", x: 100, y: 100, label: "Mic" };
 const storageKeyV1 = "stage-plot-builder:items:v1";
 let stored: Map<string, string>;
@@ -59,9 +59,9 @@ describe("stage storage", () => {
     expect(loadPlot()).toEqual(plotOf());
   });
 
-  it("uses the sample when nothing is saved, and never stores an untouched sample", () => {
-    expect(loadPlot()).toBe(samplePlot);
-    saveCurrentPlot("a", samplePlot);
+  it("starts with an empty stage, which is only stored after a change", () => {
+    expect(loadPlot()).toBe(emptyPlot);
+    saveCurrentPlot("a", emptyPlot);
     expect(stored.size).toBe(0);
   });
 
@@ -75,9 +75,9 @@ describe("stage storage", () => {
     ["an invalid rotation", JSON.stringify({ stage, items: [{ ...mic, rotation: "45" }] })],
     ["an invalid label setting", JSON.stringify({ stage, items: [{ ...mic, labelHidden: 1 }] })],
     ["a missing label", JSON.stringify({ stage, items: [{ ...mic, label: undefined }] })],
-  ])("falls back to the sample for %s", (_, value) => {
+  ])("falls back to an empty stage for %s", (_, value) => {
     stored.set(storageKey, value);
-    expect(loadPlot()).toBe(samplePlot);
+    expect(loadPlot()).toBe(emptyPlot);
   });
 
   it("moves saved items inside the current limits", () => {
@@ -168,10 +168,10 @@ describe("stage storage", () => {
   });
 
   it.each(["{bad", "[null]", '[{"id":"a","kind":"toString","x":100,"y":100,"label":"x"}]'])(
-    "falls back to the sample for damaged version 1 data: %s",
+    "falls back to an empty stage for damaged version 1 data: %s",
     (value) => {
       stored.set(storageKeyV1, value);
-      expect(loadPlot()).toBe(samplePlot);
+      expect(loadPlot()).toBe(emptyPlot);
     },
   );
 
@@ -185,7 +185,7 @@ describe("stage storage", () => {
     expect(saveCurrentPlot("a", plotOf(mic))).toBe(false);
     expect(loadPlots()).toEqual([]);
     expect(() => deletePlot("a")).not.toThrow();
-    expect(loadPlot()).toBe(samplePlot);
+    expect(loadPlot()).toBe(emptyPlot);
     expect(() => saveGridSetting(false)).not.toThrow();
     expect(loadGridSetting()).toBe(true);
   });

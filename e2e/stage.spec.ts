@@ -1,7 +1,23 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 
-const sampleSize = 9;
+// Most tests start with this band, saved in the format of an earlier version.
+const sampleBand = {
+  name: "",
+  stage: { width: 800, height: 500 },
+  items: [
+    { id: "drum-kit", kind: "drum-kit", x: 400, y: 90, label: "Drum kit" },
+    { id: "guitar-amp", kind: "guitar-amp", x: 170, y: 80, label: "Guitar amp" },
+    { id: "bass-amp", kind: "bass-amp", x: 640, y: 80, label: "Bass amp" },
+    { id: "guitarist", kind: "guitarist", x: 170, y: 220, label: "Guitarist" },
+    { id: "backing-vocal", kind: "vocal-mic", x: 170, y: 345, label: "Backing vocal" },
+    { id: "lead-vocal", kind: "vocal-mic", x: 400, y: 325, label: "Lead vocal" },
+    { id: "backing-monitor", kind: "floor-monitor", x: 170, y: 447, label: "Backing monitor" },
+    { id: "vocal-monitor", kind: "floor-monitor", x: 400, y: 447, label: "Vocal monitor" },
+    { id: "bass-monitor", kind: "floor-monitor", x: 640, y: 447, label: "Bass monitor" },
+  ],
+};
+const sampleSize = sampleBand.items.length;
 const items = (page: Page) => page.locator(".stage-item");
 const labelField = (page: Page) => page.getByLabel("Equipment label");
 // Stage items are buttons too, so look for equipment cards in the panel only.
@@ -100,8 +116,68 @@ function largestColorDifference(page: Page, images: Buffer[]) {
   );
 }
 
+test.use({
+  storageState: async ({ baseURL }, provide) => {
+    const saved = { name: "stage-plot-builder:plot:v3", value: JSON.stringify(sampleBand) };
+    await provide({ cookies: [], origins: [{ origin: baseURL!, localStorage: [saved] }] });
+  },
+});
+
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
+  await expect(items(page)).toHaveCount(sampleSize);
+});
+
+/** Opens the app as on a first visit. */
+async function startEmpty(page: Page) {
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Start your stage plot" })).toBeVisible();
+}
+
+test("starts empty, and fills the stage with a template", async ({ page }) => {
+  await startEmpty(page);
+  await expect(items(page)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Clear stage" })).toBeDisabled();
+
+  const choose = page.getByRole("button", { name: "Choose a template" });
+  const templates = page.getByRole("dialog", { name: "Choose a template" });
+  await choose.click();
+  await page.keyboard.press("Escape");
+  await expect(templates).toBeHidden();
+
+  await choose.click();
+  await templates.getByRole("button", { name: /^Jazz trio/ }).click();
+  await expect(templates).toBeHidden();
+  await expect(choose).toBeHidden();
+  await expect(item(page, "Double bass")).toHaveCount(1);
+  await expect(page.getByLabel("Plot name")).toHaveValue("Jazz trio");
+  await expect(page.locator(".stage-canvas")).toBeFocused();
+  await showChannels(page);
+  expect(await channelNames(page)).toContain("Piano L");
+
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(choose).toBeVisible();
+  await page.getByRole("button", { name: "Redo" }).click();
+  await page.reload();
+  await expect(item(page, "Double bass")).toHaveCount(1);
+});
+
+test("drops equipment through the message on an empty stage", async ({ page }) => {
+  await startEmpty(page);
+  await dragFromPanel(page, "Cajón", 400, 220);
+  await expect(items(page)).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Choose a template" })).toBeHidden();
+});
+
+test("makes a new plot from a template, and keeps the open one", async ({ page }) => {
+  await page.getByLabel("Plot name").fill("My band");
+  await page.getByRole("button", { name: "My plots" }).click();
+  await page.getByRole("button", { name: "From a template" }).click();
+  await page.getByRole("button", { name: /^Folk group/ }).click();
+  await expect(item(page, "Bouzouki")).toHaveCount(1);
+  await page.getByRole("button", { name: "My plots" }).click();
+  await page.getByRole("button", { name: "Open My band" }).click();
   await expect(items(page)).toHaveCount(sampleSize);
 });
 
@@ -155,16 +231,17 @@ test("undoes and redoes a rename as one step", async ({ page }) => {
   await expect(labelField(page)).toHaveValue("Guitar amp left");
 });
 
-test("restores the stage after a refresh, and resets it", async ({ page }) => {
+test("restores the stage after a refresh, and clears it", async ({ page }) => {
   await card(page, "Vocal mic").click();
   await labelField(page).fill("Saxophone");
   await page.reload();
   await expect(item(page, "Saxophone")).toHaveCount(1);
 
   page.once("dialog", (dialog) => dialog.accept());
-  await page.getByRole("button", { name: "Reset" }).click();
-  await expect(items(page)).toHaveCount(sampleSize);
-  await expect(item(page, "Saxophone")).toHaveCount(0);
+  await page.getByRole("button", { name: "Clear stage" }).click();
+  await expect(items(page)).toHaveCount(0);
+  await showChannels(page);
+  await expect(page.locator(".channel-name")).toHaveCount(0);
 });
 
 test("exports a PNG without the grid and the selection", async ({ page }) => {
@@ -293,7 +370,7 @@ test("ignores shortcuts during a drag", async ({ page }) => {
   await expect(items(page)).toHaveCount(sampleSize);
 });
 
-test("undoes moving, removing and resetting", async ({ page }) => {
+test("undoes moving, removing and clearing", async ({ page }) => {
   const undo = page.getByRole("button", { name: "Undo" });
   const amp = item(page, "Guitar amp").locator("> text");
   // Whole pixels, because the browser's own numbers can differ after many decimals.
@@ -312,11 +389,11 @@ test("undoes moving, removing and resetting", async ({ page }) => {
   await expect(items(page)).toHaveCount(sampleSize - 1);
 
   page.once("dialog", (dialog) => dialog.dismiss());
-  await page.getByRole("button", { name: "Reset" }).click();
+  await page.getByRole("button", { name: "Clear stage" }).click();
   await expect(items(page)).toHaveCount(sampleSize - 1);
   page.once("dialog", (dialog) => dialog.accept());
-  await page.getByRole("button", { name: "Reset" }).click();
-  await expect(items(page)).toHaveCount(sampleSize);
+  await page.getByRole("button", { name: "Clear stage" }).click();
+  await expect(items(page)).toHaveCount(0);
 
   await undo.click();
   await expect(items(page)).toHaveCount(sampleSize - 1);
@@ -331,11 +408,12 @@ test("undoes moving, removing and resetting", async ({ page }) => {
       new KeyboardEvent("keydown", { key: "Ζ", code: "KeyZ", ctrlKey: true, shiftKey: true }),
     ),
   );
-  await expect(items(page)).toHaveCount(sampleSize);
+  await expect(items(page)).toHaveCount(0);
 });
 
 test("converts a stage saved by the previous version", async ({ page }) => {
   await page.evaluate(() => {
+    localStorage.clear();
     localStorage.setItem(
       "stage-plot-builder:items:v1",
       '[{"id":"a","kind":"amp","x":300,"y":180,"label":"Old amp"}]',

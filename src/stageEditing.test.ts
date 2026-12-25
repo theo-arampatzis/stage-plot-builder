@@ -14,14 +14,15 @@ import {
   toggleItemLabel,
 } from "./stageEditing";
 import { clampToStage, getItemBox } from "./stageGeometry";
-import { samplePlot, type StagePlot } from "./stagePlot";
+import { emptyPlot, type StagePlot } from "./stagePlot";
+import { templates } from "./templates";
 
 const mic: StageItem = { id: "mic", kind: "vocal-mic", x: 200, y: 200, label: "Mic" };
 const amp: StageItem = { id: "amp", kind: "guitar-amp", x: 500, y: 200, label: "Amp" };
 const keys: StageItem = { id: "keys", kind: "stage-keyboard", x: 400, y: 24, label: "Keys" };
 
 function plotOf(...items: StageItem[]): StagePlot {
-  return { ...samplePlot, items };
+  return { ...emptyPlot, items };
 }
 
 describe("nudgeItem", () => {
@@ -133,7 +134,7 @@ describe("resizeStage", () => {
   });
 
   it("keeps every item inside a smaller stage", () => {
-    const small = resizeStage(samplePlot, { width: 300, height: 200 });
+    const small = resizeStage(templates[0].plot, { width: 300, height: 200 });
     for (const item of small.items) {
       const { x, y } = clampToStage(item, item, small.stage);
       expect(item.x).toBeCloseTo(x);

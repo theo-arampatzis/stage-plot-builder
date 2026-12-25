@@ -1,5 +1,5 @@
-import { createChannels, type Channel } from "./channels";
-import { initialStageItems, type StageItem } from "./equipment";
+import type { Channel } from "./channels";
+import type { StageItem } from "./equipment";
 
 /** Width and depth in centimetres. */
 export type StageSize = { width: number; height: number };
@@ -22,14 +22,23 @@ export const stageSizeLimits = {
   step: 50,
 };
 
-export const samplePlot: StagePlot = {
+export const emptyPlot: StagePlot = {
   name: "",
   stage: { width: 800, height: 500 },
-  items: initialStageItems,
-  channels: createChannels(initialStageItems),
+  items: [],
+  channels: [],
 };
 
-export const emptyPlot: StagePlot = { name: "", stage: samplePlot.stage, items: [], channels: [] };
+function count(amount: number, name: string) {
+  // A no-break space keeps the number and the word on one line.
+  return `${amount}\u00a0${name}${amount === 1 ? "" : "s"}`;
+}
+
+/** Sums up a plot, such as "8 × 5 m · 9 items · 12 channels". */
+export function describePlot({ stage, items, channels }: StagePlot) {
+  const size = `${stage.width / 100} × ${stage.height / 100} m`;
+  return [size, count(items.length, "item"), count(channels.length, "channel")].join(" · ");
+}
 
 /** Names the copy of a plot, shortening a long name to fit. */
 export function getCopyName(name: string) {

@@ -9,14 +9,14 @@ import {
 } from "./channels";
 import type { EquipmentKind, StageItem } from "./equipment";
 import { addItem, duplicateItem, removeItem } from "./stageEditing";
-import { samplePlot, type StagePlot } from "./stagePlot";
+import { emptyPlot, type StagePlot } from "./stagePlot";
 
 function itemOf(id: string, kind: EquipmentKind, label = id): StageItem {
   return { id, kind, x: 300, y: 250, label };
 }
 
 function plotOf(...items: StageItem[]): StagePlot {
-  return { ...samplePlot, items, channels: createChannels(items) };
+  return { ...emptyPlot, items, channels: createChannels(items) };
 }
 
 function namesOf({ channels, items }: StagePlot) {
@@ -24,8 +24,14 @@ function namesOf({ channels, items }: StagePlot) {
 }
 
 describe("channel list", () => {
-  it("lists the sample setup in the usual order", () => {
-    expect(namesOf(samplePlot)).toEqual([
+  it("lists a band in the usual order, wherever its items come from", () => {
+    const band = plotOf(
+      itemOf("Lead vocal", "singer"),
+      itemOf("Guitar amp", "guitar-amp"),
+      itemOf("Bass amp", "bass-amp"),
+      itemOf("Drum kit", "drum-kit"),
+    );
+    expect(namesOf(band)).toEqual([
       "Kick",
       "Snare",
       "Hi-hat",
@@ -36,7 +42,6 @@ describe("channel list", () => {
       "Overhead R",
       "Bass amp",
       "Guitar amp",
-      "Backing vocal",
       "Lead vocal",
     ]);
   });

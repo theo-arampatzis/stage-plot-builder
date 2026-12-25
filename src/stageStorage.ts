@@ -7,7 +7,7 @@ import {
 import { equipmentKinds, type EquipmentKind, type StageItem } from "./equipment";
 import { scaleLimits } from "./stageEditing";
 import { clampToStage } from "./stageGeometry";
-import { samplePlot, stageSizeLimits, type StagePlot, type StageSize } from "./stagePlot";
+import { emptyPlot, stageSizeLimits, type StagePlot, type StageSize } from "./stagePlot";
 
 // Every plot has its own key, so two open tabs don't overwrite each other's plots.
 const plotKeyPrefix = "stage-plot-builder:plots:v4:";
@@ -162,17 +162,17 @@ export function loadPlots(): SavedPlot[] {
   }
 }
 
-/** The plot to start with: the one that was open last, or the sample setup. */
+/** The plot to start with: the one that was open last, or an empty stage. */
 export function loadCurrentPlot(): SavedPlot {
-  const sample = { id: crypto.randomUUID(), plot: samplePlot, updatedAt: 0 };
+  const empty = { id: crypto.randomUUID(), plot: emptyPlot, updatedAt: 0 };
   try {
     const plots = loadPlots();
     const currentId = localStorage.getItem(currentKey);
     const last = plots.find(({ id }) => id === currentId) ?? plots[0];
-    return last ?? { ...sample, plot: parsePlot(readOldPlot()) ?? samplePlot };
+    return last ?? { ...empty, plot: parsePlot(readOldPlot()) ?? emptyPlot };
   } catch {
     // Storage can be blocked or hold invalid JSON.
-    return sample;
+    return empty;
   }
 }
 
@@ -194,8 +194,8 @@ export function savePlot(id: string, plot: StagePlot) {
 /** Saves the open plot, and remembers to open it next time. */
 export function saveCurrentPlot(id: string, plot: StagePlot) {
   try {
-    // An untouched sample isn't saved, so visitors always get the latest one.
-    const isUntouched = plot === samplePlot && localStorage.getItem(plotKeyPrefix + id) === null;
+    // An untouched empty stage isn't saved, so it doesn't fill the list of plots.
+    const isUntouched = plot === emptyPlot && localStorage.getItem(plotKeyPrefix + id) === null;
     if (isUntouched) return true;
     if (!savePlot(id, plot)) return false;
 

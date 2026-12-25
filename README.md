@@ -15,6 +15,7 @@ A stage plot shows a venue's sound crew where each musician, microphone, amp and
 ## Features
 
 - **42 pieces of equipment, drawn for this project:** drums, guitars, amps, keys, strings, winds, folk instruments, mics, audio gear and musicians, with categories and search.
+- **Six templates:** start from an empty stage, or from a rock, jazz, electronic, acoustic, folk or funk band with its channel list.
 - **To scale:** set the stage's width and depth in metres. Equipment starts at about its real size; the smallest items are drawn larger so they stay readable.
 - **Full editing:** move, turn, resize, duplicate, rename and layer items, or hide their labels.
 - **Snapping grid:** items line up with a half-metre grid and the stage's centre lines.
@@ -74,7 +75,7 @@ The app is built with React, TypeScript and Vite. React is its only runtime depe
 - **Every item is a React component that draws SVG,** so the artwork stays sharp in print. Adding an item takes one drawing and one entry in the catalogue.
 - **Edits are pure functions** that take a plot and return a new one. A reducer keeps the past and future versions, and groups steps such as typing a label or holding an arrow key.
 - **Dragging uses Pointer Events,** with one hook for moving equipment and another for the turn and resize handles.
-- **Saved data is checked on load,** and plots saved by earlier versions are converted. If the data is damaged, the app opens with the sample setup.
+- **Saved data is checked on load,** and plots saved by earlier versions are converted. If the data is damaged, the app opens with an empty stage.
 - **Tests run on every push and pull request.** Vitest covers the editing, geometry, history and storage logic; Playwright covers the main actions in Chromium, Firefox and WebKit.
 
 | File | Responsibility |
@@ -85,8 +86,10 @@ The app is built with React, TypeScript and Vite. React is its only runtime depe
 | [`SelectionBar.tsx`](src/SelectionBar.tsx) | Controls for the selected item |
 | [`ChannelList.tsx`](src/ChannelList.tsx) | The editable channel list |
 | [`PlotsDialog.tsx`](src/PlotsDialog.tsx) | The window with all saved plots |
-| [`equipment.ts`](src/equipment.ts) | Equipment catalogue and sample setup |
+| [`TemplatesDialog.tsx`](src/TemplatesDialog.tsx) | The window with all templates |
+| [`equipment.ts`](src/equipment.ts) | Equipment catalogue |
 | [`equipment-art/`](src/equipment-art) | The drawings |
+| [`templates.ts`](src/templates.ts) | The six ready-made stages |
 | [`stageEditing.ts`](src/stageEditing.ts) | Editing functions |
 | [`channels.ts`](src/channels.ts) | Which channels each item needs, and editing them |
 | [`stageGeometry.ts`](src/stageGeometry.ts) | Sizes, limits, snapping and coordinates |
