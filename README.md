@@ -102,3 +102,7 @@ The app is built with React, TypeScript and Vite. React is its only runtime depe
 | [`pdf.ts`](src/pdf.ts) | Writing the PDF file |
 
 While `npm run dev` is running, `/art-preview.html` shows every drawing up close.
+
+## Licence
+
+The code and the drawings are available under the [MIT licence](LICENSE).
