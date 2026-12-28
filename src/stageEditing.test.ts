@@ -15,6 +15,7 @@ import {
   rotateItems,
   toggleAudience,
   toggleItemLabel,
+  turnItems,
 } from "./stageEditing";
 import { clampToStage, getItemBox } from "./stageGeometry";
 import { emptyPlot, type StagePlot } from "./stagePlot";
@@ -92,6 +93,15 @@ describe("several items", () => {
 
     const wide = plotOf({ ...mic, x: 40 }, { ...amp, x: 740 });
     expect(rotateItems(wide, ["mic", "amp"], 90)).toBe(wide);
+  });
+
+  it("turn by hand from where they were, and go back exactly", () => {
+    const before = plotOf(mic, amp, keys);
+    const group = [mic, amp];
+    const turned = turnItems(turnItems(before, group, 40), group, 90);
+    expect(turned).toEqual(rotateItems(before, ["mic", "amp"], 90));
+    expect(turnItems(turned, group, 0).items).toEqual(before.items);
+
   });
 
   it("are removed with their channels", () => {

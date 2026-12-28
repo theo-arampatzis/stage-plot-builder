@@ -19,6 +19,7 @@ import {
 } from "./stageLabel";
 import type { StagePlot } from "./stagePlot";
 import type { EquipmentDrag } from "./useEquipmentDrag";
+import { useGroupFrame } from "./useGroupFrame";
 import type { useSelectionBox } from "./useSelectionBox";
 import type { StageViewControls } from "./useStageView";
 import type { GetHandleProps } from "./useTurnHandle";
@@ -31,8 +32,6 @@ type StageCanvasProps = Pick<
   plot: StagePlot;
   isGridOn: boolean;
   selectedItems: StageItem[];
-  /** Whether the selected item can be turned, because it is the only one. */
-  isTurnable: boolean;
   draggedIds: string[];
   onSelect: (id: string, isAdding: boolean) => void;
   selectionBox: StageArea | null;
@@ -46,7 +45,6 @@ export default function StageCanvas({
   plot: { stage, audience = [], items },
   isGridOn,
   selectedItems,
-  isTurnable,
   draggedIds,
   onSelect,
   selectionBox,
@@ -60,6 +58,7 @@ export default function StageCanvas({
   const textScale = getTextScale(stage);
   const labelScale = getLabelScale(stage);
   const captionY = stage.height + 48 * textScale;
+  const groupFrame = useGroupFrame(selectedItems);
 
   return (
     <svg
@@ -175,11 +174,20 @@ export default function StageCanvas({
           .map((item) => (
             <SelectionFrame
               key={item.id}
-              item={item}
+              {...item}
+              box={getArtBox(item)}
               area={area}
-              getHandleProps={isTurnable ? getHandleProps : undefined}
+              handleProps={selectedItems.length === 1 ? getHandleProps(selectedItems) : undefined}
             />
           ))}
+      {area.pixel > 0 && groupFrame && draggedIds.length === 0 && (
+        <SelectionFrame
+          {...groupFrame}
+          isGroup
+          area={area}
+          handleProps={getHandleProps(selectedItems)}
+        />
+      )}
       {selectionBox && (
         <rect
           {...selectionBox}

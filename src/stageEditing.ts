@@ -6,6 +6,7 @@ import {
   clampToStage,
   doItemsOverlap,
   findOpenShift,
+  getMiddle,
   limitShift,
   snapStep,
   type StagePosition,
@@ -13,9 +14,6 @@ import {
 import { audienceSides, type AudienceSide, type StagePlot, type StageSize } from "./stagePlot";
 
 export const rotationStep = 15;
-
-/** What turning an item by hand can change. Next to an edge, it also moves to stay on the stage. */
-export type ItemTurn = StagePosition & { rotation: number };
 
 function updateItem(
   plot: StagePlot,
@@ -66,10 +64,6 @@ export function rotateItem(plot: StagePlot, id: string, degrees: number) {
   }));
 }
 
-export function turnItem(plot: StagePlot, id: string, turn: ItemTurn) {
-  return updateItem(plot, id, () => turn);
-}
-
 export function toggleItemLabel(plot: StagePlot, id: string) {
   return updateItem(plot, id, ({ labelHidden }) => ({ labelHidden: !labelHidden }));
 }
@@ -78,14 +72,22 @@ export function toggleItemLabel(plot: StagePlot, id: string) {
  * Turns items together around the middle of their positions, which stays the same however often
  * they turn. Returns the same plot when the stage has no room for them.
  */
-export function rotateItems(plot: StagePlot, ids: string[], degrees: number): StagePlot {
-  const { stage, items } = plot;
-  const group = items.filter(({ id }) => ids.includes(id));
-  if (group.length === 0) return plot;
-  if (group.length === 1) return rotateItem(plot, group[0].id, degrees);
+export function rotateItems(plot: StagePlot, ids: string[], degrees: number) {
+  return turnItems(plot, plot.items.filter(({ id }) => ids.includes(id)), degrees);
+}
 
-  const middleX = group.reduce((sum, { x }) => sum + x, 0) / group.length;
-  const middleY = group.reduce((sum, { y }) => sum + y, 0) / group.length;
+/** Like `rotateItems`, but starts from how the items were before, such as when a drag started. */
+export function turnItems(plot: StagePlot, group: StageItem[], degrees: number): StagePlot {
+  const { stage } = plot;
+  const replaceItems = (changed: StageItem[]) => ({
+    ...plot,
+    items: plot.items.map((item) => changed.find(({ id }) => id === item.id) ?? item),
+  });
+  if (group.length === 0) return plot;
+  if (degrees === 0) return replaceItems(group);
+  if (group.length === 1) return rotateItem(replaceItems(group), group[0].id, degrees);
+
+  const { x: middleX, y: middleY } = getMiddle(group);
   const angle = (degrees * Math.PI) / 180;
   const turned = group.map((item) => {
     const dx = item.x - middleX;
@@ -111,7 +113,7 @@ export function rotateItems(plot: StagePlot, ids: string[], degrees: number): St
   });
   if (!fits) return plot;
 
-  return { ...plot, items: items.map((item) => placed.find(({ id }) => id === item.id) ?? item) };
+  return replaceItems(placed);
 }
 
 export function changeCharacter(plot: StagePlot, id: string, character: CharacterId) {
@@ -126,7 +128,7 @@ export function resizeItem(plot: StagePlot, id: string, size: ItemSize) {
 
 /** The angle after dragging the turning handle from one point to another. */
 export function getDraggedRotation(
-  item: StageItem,
+  item: StagePosition & { rotation?: number },
   from: StagePosition,
   to: StagePosition,
   step: number,

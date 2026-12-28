@@ -167,6 +167,71 @@ export function clampToStage(
   };
 }
 
+/** The middle of the items' positions, which they turn around together. */
+export function getMiddle(items: StagePosition[]): StagePosition {
+  return {
+    x: items.reduce((sum, { x }) => sum + x, 0) / items.length,
+    y: items.reduce((sum, { y }) => sum + y, 0) / items.length,
+  };
+}
+
+function turnPosition({ x, y }: StagePosition, degrees: number): StagePosition {
+  const angle = (degrees * Math.PI) / 180;
+  return {
+    x: x * Math.cos(angle) - y * Math.sin(angle),
+    y: x * Math.sin(angle) + y * Math.cos(angle),
+  };
+}
+
+/** How far the items have turned together since `before`. */
+function getSharedTurn(before: StageItem[], items: StageItem[]) {
+  return (items[0].rotation ?? 0) - (before[0].rotation ?? 0);
+}
+
+/** Whether the same items have only been moved and turned together since `before`. */
+export function isSameArrangement(before: StageItem[], items: StageItem[]) {
+  const turn = getSharedTurn(before, items);
+  const oldMiddle = getMiddle(before);
+  const middle = getMiddle(items);
+  return items.every((item, index) => {
+    const old = before[index];
+    const { x, y } = turnPosition({ x: old.x - oldMiddle.x, y: old.y - oldMiddle.y }, turn);
+    return (
+      ((item.rotation ?? 0) - (old.rotation ?? 0) - turn) % 360 === 0 &&
+      item.size === old.size &&
+      Math.hypot(item.x - middle.x - x, item.y - middle.y - y) < 0.5
+    );
+  });
+}
+
+/** The smallest angle that lines a frame up with all the items, or 0 if they differ. */
+function getSharedTilt(items: StageItem[]) {
+  const [tilt, ...others] = items.map(({ rotation = 0 }) => rotation % 90);
+  if (others.some((other) => other !== tilt)) return 0;
+  return tilt > 45 ? tilt - 90 : tilt;
+}
+
+/** The frame around several items. It has turned as far as they have since `before`. */
+export function getGroupFrame(items: StageItem[], before = items) {
+  const tilt = getSharedTilt(before);
+  const middle = getMiddle(before);
+  const edges = before.map((item) => {
+    const { x, y } = turnPosition({ x: item.x - middle.x, y: item.y - middle.y }, -tilt);
+    const box = getItemBox({ ...item, rotation: (item.rotation ?? 0) - tilt });
+    return { left: x + box.left, top: y + box.top, right: x + box.right, bottom: y + box.bottom };
+  });
+  return {
+    ...getMiddle(items),
+    rotation: tilt + getSharedTurn(before, items),
+    box: {
+      left: Math.min(...edges.map(({ left }) => left)),
+      top: Math.min(...edges.map(({ top }) => top)),
+      right: Math.max(...edges.map(({ right }) => right)),
+      bottom: Math.max(...edges.map(({ bottom }) => bottom)),
+    },
+  };
+}
+
 /** How far items can move together: less than asked when one of them reaches an edge. */
 export function limitShift(
   items: StageItem[],

@@ -714,7 +714,7 @@ test("moves several items together", async ({ page }) => {
   await page.keyboard.up("Shift");
   await expect(selected(page)).toHaveCount(2);
   await expect(page.getByText("2 selected")).toBeVisible();
-  await expect(page.locator(".rotate-handle")).toHaveCount(0);
+  await expect(page.locator(".rotate-handle")).toHaveCount(1);
 
   await drag(page, await stagePoint(page, 170, 80), await stagePoint(page, 270, 80));
   const [ampX, playerX] = await Promise.all(
@@ -749,6 +749,49 @@ test("turns several items together", async ({ page }) => {
   await expect(item(page, "Lead vocal").locator("> g")).toHaveAttribute("transform", /rotate\(90\)/);
   await page.getByRole("button", { name: "Rotate left" }).click();
   await expect(drums).toHaveAttribute("transform", /rotate\(75\)/);
+});
+
+test("turns several items with one handle, in one undo step", async ({ page }) => {
+  const arts = ["Drum kit", "Lead vocal"].map((name) => item(page, name).locator("> g"));
+  await clickStage(page, 400, 90);
+  await item(page, "Lead vocal").press("Shift+Enter");
+  await expect(selected(page)).toHaveCount(2);
+
+  // They turn around 400, 207.5. So close to the top, the handle is below them.
+  await dragTurnHandle(page, 200, 207.5);
+  for (const art of arts) await expect(art).toHaveAttribute("transform", /rotate\(90\)/);
+  await expect(arts[0]).toHaveAttribute("transform", /translate\(517\.5 207\.5\)/);
+  await expect(selected(page)).toHaveCount(2);
+
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(arts[0]).toHaveAttribute("transform", "translate(400 90) rotate(0)");
+  await expect(arts[1]).toHaveAttribute("transform", "translate(400 325) rotate(0)");
+});
+
+test("keeps the frame around several items turned", async ({ page }) => {
+  const frame = page.locator(".selection-frame").last();
+  const drums = item(page, "Drum kit").locator("> g");
+  await clickStage(page, 400, 90);
+  await item(page, "Lead vocal").press("Shift+Enter");
+  await expect(frame).toHaveAttribute("transform", /rotate\(0\)/);
+
+  // Just as after turning them, it stays turned when they are moved and turned again.
+  await page.keyboard.press("r");
+  await expect(frame).toHaveAttribute("transform", /rotate\(15\)/);
+  await drag(page, await stagePoint(page, 430, 94), await stagePoint(page, 480, 144));
+  await expect(drums).not.toHaveAttribute("transform", /translate\(430/);
+  await expect(frame).toHaveAttribute("transform", /rotate\(15\)/);
+
+  const [, x, y] = /translate\((\S+) (\S+)\)/.exec((await frame.getAttribute("transform"))!)!;
+  const handle = (await page.locator(".rotate-handle").boundingBox())!;
+  const middle = await stagePoint(page, Number(x), Number(y));
+  const from = { x: handle.x + handle.width / 2, y: handle.y + handle.height / 2 };
+  // A quarter turn to the right.
+  await drag(page, from, { x: middle.x - (from.y - middle.y), y: middle.y + (from.x - middle.x) });
+  await expect(drums).toHaveAttribute("transform", /rotate\(105\)/);
+  await expect(frame).toHaveAttribute("transform", /rotate\(105\)/);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(frame).toHaveAttribute("transform", /rotate\(15\)/);
 });
 
 test("clears a template's name with the stage, but not a typed one", async ({ page }) => {
@@ -1150,6 +1193,21 @@ test.describe("on a phone", () => {
     expect(x).toBeLessThan(stage.x + stage.width);
     expect(y).toBeGreaterThan(stage.y);
     expect(y).toBeLessThan(stage.y + stage.height);
+  });
+
+  test("turns several items with a finger", async ({ page }) => {
+    await page.getByRole("button", { name: "Select several" }).tap();
+    for (const [x, y] of [[400, 90], [640, 80]]) {
+      const point = await stagePoint(page, x, y);
+      await page.touchscreen.tap(point.x, point.y);
+    }
+    await expect(page.getByText("2 selected")).toBeVisible();
+    await touchDrag(page, [
+      { from: await getMiddle(page, ".rotate-handle"), to: await stagePoint(page, 700, 85) },
+    ]);
+    for (const name of ["Drum kit", "Bass amp"])
+      await expect(item(page, name).locator("> g")).toHaveAttribute("transform", /rotate\(105\)/);
+    await expect(page.getByText("2 selected")).toBeVisible();
   });
 
   test("selects several items by tapping, and moves them together", async ({ page }) => {

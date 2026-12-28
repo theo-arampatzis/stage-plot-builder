@@ -4,10 +4,12 @@ import {
   clampToStage,
   findOpenPosition,
   getEquipmentPosition,
+  getGroupFrame,
   getItemBox,
   getStageViewBox,
   getTextScale,
   isInsideStage,
+  isSameArrangement,
   labelOffset,
   snapToGrid,
 } from "./stageGeometry";
@@ -129,5 +131,38 @@ describe("findOpenPosition", () => {
       }
     }
     expect(findOpenPosition({ kind: "vocal-mic" }, { ...emptyPlot, items })).toEqual({ x: width / 2, y: height / 2 });
+  });
+});
+
+describe("the frame around several items", () => {
+  const kit: StageItem = { id: "kit", kind: "drum-kit", x: 400, y: 180, label: "Kit" };
+  const congas: StageItem = { id: "congas", kind: "congas", x: 350, y: 320, label: "Congas" };
+  const before = [kit, congas];
+  // A quarter turn around their middle, 375, 250, and 50 cm to the right.
+  const after = [
+    { ...kit, x: 495, y: 275, rotation: 90 },
+    { ...congas, x: 355, y: 225, rotation: 90 },
+  ];
+
+  it("turns and moves with them", () => {
+    expect(isSameArrangement(before, after)).toBe(true);
+    expect(getGroupFrame(after, before)).toEqual({
+      ...getGroupFrame(before),
+      x: 425,
+      y: 250,
+      rotation: 90,
+    });
+  });
+
+  it("is drawn anew when only one of them changed", () => {
+    expect(isSameArrangement(before, [after[0], congas])).toBe(false);
+    expect(isSameArrangement(before, [kit, { ...congas, x: 360 }])).toBe(false);
+  });
+
+  it("fits items that are turned the same way, and is straight around others", () => {
+    const tilt = (item: StageItem, rotation: number) => ({ ...item, rotation });
+    expect(getGroupFrame([tilt(kit, 15), tilt(congas, 15)]).rotation).toBe(15);
+    expect(getGroupFrame([tilt(kit, 345), tilt(congas, 75)]).rotation).toBe(-15);
+    expect(getGroupFrame([tilt(kit, 15), tilt(congas, 30)]).rotation).toBe(0);
   });
 });

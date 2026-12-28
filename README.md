@@ -102,6 +102,7 @@ The app is built with React, TypeScript and Vite. React is its only runtime depe
 | [`stageStorage.ts`](src/stageStorage.ts) | Saving, loading and converting |
 | [`useEquipmentDrag.ts`](src/useEquipmentDrag.ts) | Dragging equipment |
 | [`useTurnHandle.ts`](src/useTurnHandle.ts) | Turning by hand |
+| [`useGroupFrame.ts`](src/useGroupFrame.ts) | The frame around several items |
 | [`useSelection.ts`](src/useSelection.ts) | Which items are selected |
 | [`useSelectionBox.ts`](src/useSelectionBox.ts) | Drawing a box around items |
 | [`useShortcuts.ts`](src/useShortcuts.ts) | Keyboard shortcuts |

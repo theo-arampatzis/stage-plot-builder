@@ -39,8 +39,7 @@ import {
   rotationStep,
   toggleAudience,
   toggleItemLabel,
-  turnItem,
-  type ItemTurn,
+  turnItems,
 } from "./stageEditing";
 import { findOpenPosition, type StagePosition } from "./stageGeometry";
 import { createStageHistory, stageHistoryReducer } from "./stageHistory";
@@ -222,11 +221,11 @@ export default function App() {
     dispatch({ type: "change", update: (plot) => rotateItems(plot, ids, degrees) });
   }
 
-  function turnEquipment(id: string, turn: ItemTurn) {
+  function turnEquipment(items: StageItem[], degrees: number) {
     dispatch({
       type: "change",
-      group: `turn:${id}`,
-      update: (plot) => turnItem(plot, id, turn),
+      group: `turn:${items.map(({ id }) => id).join()}`,
+      update: (plot) => turnItems(plot, items, degrees),
     });
   }
 
@@ -519,7 +518,6 @@ export default function App() {
               plot={plot}
               isGridOn={isGridOn}
               selectedItems={selectedItems}
-              isTurnable={selectedItem !== undefined}
               draggedIds={draggedIds}
               onSelect={selection.select}
               selectionBox={selectionBox}
