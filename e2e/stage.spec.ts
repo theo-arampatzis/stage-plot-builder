@@ -768,6 +768,49 @@ test("turns several items with one handle, in one undo step", async ({ page }) =
   await expect(arts[1]).toHaveAttribute("transform", "translate(400 325) rotate(0)");
 });
 
+test("moves several items by the space between them, and deselects with a click", async ({ page }) => {
+  const arts = ["Guitar amp", "Bass amp"].map((name) => item(page, name).locator("> g"));
+  const select = async () => {
+    await item(page, "Guitar amp").press("Enter");
+    await item(page, "Bass amp").press("Shift+Enter");
+    await expect(selected(page)).toHaveCount(2);
+  };
+  await select();
+  await drag(page, await stagePoint(page, 270, 80), await stagePoint(page, 270, 180));
+  await expect(arts[0]).toHaveAttribute("transform", /translate\(175 175\)/);
+  await expect(arts[1]).toHaveAttribute("transform", /translate\(645 175\)/);
+  await expect(selected(page)).toHaveCount(2);
+
+  // They stop at the edge while the pointer goes on, and stay selected.
+  await drag(page, await stagePoint(page, 270, 180), await stagePoint(page, 20, 180));
+  await expect(arts[0]).not.toHaveAttribute("transform", /translate\(175/);
+  await expect(selected(page)).toHaveCount(2);
+
+  // An item inside the frame that isn't selected still works on its own.
+  await item(page, "Drum kit").press("Enter");
+  await expect(labelField(page)).toHaveValue("Drum kit");
+
+  // A click deselects inside the frame, and outside it.
+  await select();
+  const amp = (await item(page, "Guitar amp").locator("> g").boundingBox())!;
+  await page.mouse.click(amp.x + amp.width + 12, amp.y + amp.height / 2);
+  await expect(selected(page)).toHaveCount(0);
+  await select();
+  await clickStage(page, 60, 400);
+  await expect(selected(page)).toHaveCount(0);
+
+  // It also ends selecting without a keyboard, but not before an item is selected.
+  const several = page.getByRole("button", { name: "Select several" });
+  await several.click();
+  await clickStage(page, 60, 400);
+  await expect(several).toHaveAttribute("aria-pressed", "true");
+  await item(page, "Drum kit").press("Enter");
+  await expect(selected(page)).toHaveCount(1);
+  await clickStage(page, 60, 400);
+  await expect(selected(page)).toHaveCount(0);
+  await expect(several).toHaveAttribute("aria-pressed", "false");
+});
+
 test("keeps the frame around several items turned", async ({ page }) => {
   const frame = page.locator(".selection-frame").last();
   const drums = item(page, "Drum kit").locator("> g");
@@ -1220,8 +1263,6 @@ test.describe("on a phone", () => {
     await tap(400, 90);
     await tap(640, 80);
     await tap(640, 80);
-    // Beside the items, which keeps the selection.
-    await tap(60, 300);
     await expect(selected(page)).toHaveCount(2);
 
     await touchDrag(page, [
@@ -1233,7 +1274,17 @@ test.describe("on a phone", () => {
     expect(getY(amp)).toBeGreaterThan(150);
     expect(getY(drums)).toBe(getY(amp) + 10);
 
-    await page.getByRole("button", { name: "Done", exact: true }).tap();
+    // Between the items, a drag moves them too.
+    await touchDrag(page, [
+      { from: await stagePoint(page, 265, 140), to: await stagePoint(page, 265, 190) },
+    ]);
+    await expect
+      .poll(async () => getY(await item(page, "Drum kit").locator("> g").getAttribute("transform")))
+      .toBeGreaterThan(getY(drums) + 30);
+    await expect(selected(page)).toHaveCount(2);
+
+    // The first tap on the empty stage ends it, as with one item.
+    await tap(60, 400);
     await expect(selected(page)).toHaveCount(0);
     await tap(640, 80);
     await expect(labelField(page)).toHaveValue("Bass amp");

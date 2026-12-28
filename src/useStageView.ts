@@ -26,6 +26,11 @@ export function isOnItem(target: EventTarget) {
   return target instanceof Element && target.closest(".stage-item, .selection-frame") !== null;
 }
 
+/** Between several selected items, where a drag moves them but a tap is on the empty stage. */
+function isBetweenItems(target: EventTarget) {
+  return target instanceof Element && target.closest(".group-area") !== null;
+}
+
 /** Zooming with two fingers or buttons, and moving around by dragging the empty stage. */
 export function useStageView({ svg, plot, onPinchStart, onTapEmpty }: StageViewOptions) {
   const [screen, setScreen] = useState({ width: 0, height: 0 });
@@ -81,7 +86,7 @@ export function useStageView({ svg, plot, onPinchStart, onTapEmpty }: StageViewO
       hasMoved.current = true;
       onPinchStart();
       startGesture();
-    } else if (!isOnItem(event.target)) {
+    } else if (!isOnItem(event.target) && !isBetweenItems(event.target)) {
       startGesture();
     }
   }

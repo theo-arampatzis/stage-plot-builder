@@ -133,8 +133,8 @@ export default function App() {
       cancelHandleDrag();
     },
     onTapEmpty() {
-      // A tap beside an item shouldn't undo the work of selecting several.
-      if (!isSelectingMany) selectOnly();
+      // A tap beside the first item shouldn't end selecting several before it has begun.
+      if (!isSelectingMany || selectedItems.length > 0) selectOnly();
     },
   });
   const { box: selectionBox, boxHandlers } = useSelectionBox({

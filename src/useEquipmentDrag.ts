@@ -19,6 +19,8 @@ type EquipmentPointerDrag = {
   equipment: DraggedEquipment;
   /** Everything that moves along, including the item itself. Empty for palette equipment. */
   group: StageItem[];
+  /** Whether it started between the selected items, where a tap selects nothing. */
+  isBetweenItems: boolean;
   offset: StagePosition;
   startX: number;
   startY: number;
@@ -62,6 +64,7 @@ export function useEquipmentDrag({
   function startEquipmentPointer(
     event: PointerEvent,
     equipment: DraggedEquipment,
+    isBetweenItems = false,
   ) {
     if (!event.isPrimary || event.button !== 0 || equipmentPointer.current) return;
 
@@ -84,6 +87,7 @@ export function useEquipmentDrag({
       pointerId: event.pointerId,
       equipment,
       group,
+      isBetweenItems,
       offset,
       startX: event.clientX,
       startY: event.clientY,
@@ -166,7 +170,11 @@ export function useEquipmentDrag({
       gesture.moved || !event.currentTarget.contains(releaseTarget);
     if (!gesture.moved) {
       // Right after a swipe, browsers send no click for a tap.
-      if ("id" in gesture.equipment && !suppressPointerClick.current) {
+      if (
+        "id" in gesture.equipment &&
+        !gesture.isBetweenItems &&
+        !suppressPointerClick.current
+      ) {
         onSelect(gesture.equipment.id, event.shiftKey);
         // The click that usually follows would undo a tap that adds an item.
         suppressPointerClick.current = true;

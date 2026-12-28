@@ -113,6 +113,30 @@ export default function StageCanvas({
           </text>
         );
       })}
+      {/* Below the items, so the ones inside the frame that aren't selected can still be used. */}
+      {groupFrame && (
+        <rect
+          className="group-area"
+          aria-hidden="true"
+          transform={`translate(${groupFrame.x} ${groupFrame.y}) rotate(${groupFrame.rotation})`}
+          x={groupFrame.box.left}
+          y={groupFrame.box.top}
+          width={groupFrame.box.right - groupFrame.box.left}
+          height={groupFrame.box.bottom - groupFrame.box.top}
+          fill="transparent"
+          stroke="transparent"
+          strokeWidth={20 * area.pixel}
+          onClick={(event) => {
+            // The click after a drag isn't a tap on the empty stage.
+            if (!isEquipmentClick(event)) event.stopPropagation();
+          }}
+          onPointerDown={(event) => {
+            // With Shift, the drag draws a box around more items.
+            if (!event.shiftKey) startEquipmentPointer(event, selectedItems[0], true);
+          }}
+          {...equipmentPointerHandlers}
+        />
+      )}
       {items.map((item) => {
         const { id, kind, x, y, label, rotation = 0, labelHidden, character, size } = item;
         const { Art } = equipment[kind];

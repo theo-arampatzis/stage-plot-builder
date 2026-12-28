@@ -56,7 +56,7 @@ export function createStageSvg(stage: SVGSVGElement, plot: StagePlot) {
   const view = getStageViewBox(plot);
   svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.width} ${view.height}`);
   addTitle(svg, plot.name, getTextScale(plot.stage));
-  for (const part of svg.querySelectorAll(".stage-grid, .selection-frame")) part.remove();
+  for (const part of svg.querySelectorAll(".stage-grid, .group-area, .selection-frame")) part.remove();
   // Page styles don't reach the exported image, so set the caption colors here.
   for (const caption of svg.querySelectorAll(".stage-caption")) {
     caption.setAttribute("fill", "#111827");

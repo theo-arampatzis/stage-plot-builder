@@ -27,7 +27,7 @@ export default function GroupBar({ count, canRotate, onRotate, onDuplicate, onDe
         ) : (
           <>
             <strong>{count} selected</strong>
-            <span className="group-hint"> Drag one to move them all.</span>
+            <span className="group-hint"> Drag the frame to move them.</span>
           </>
         )}
       </p>
