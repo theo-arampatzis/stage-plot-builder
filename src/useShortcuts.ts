@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, type Dispatch } from "react";
-import { moveItems, rotateItem, rotationStep } from "./stageEditing";
+import { moveItems, rotateItems, rotationStep } from "./stageEditing";
 import type { StagePosition } from "./stageGeometry";
 import type { StageHistoryAction } from "./stageHistory";
 
@@ -83,13 +83,12 @@ export function useShortcuts({
         update: (plot) =>
           moveItems(plot, itemIds, { x: direction.x * step, y: direction.y * step }),
       });
-    } else if (getShortcutKey(event) === "r" && itemIds.length === 1) {
-      const [id] = itemIds;
+    } else if (getShortcutKey(event) === "r") {
       const degrees = event.shiftKey ? -rotationStep : rotationStep;
       dispatch({
         type: "change",
-        group: `rotate:${id}`,
-        update: (plot) => rotateItem(plot, id, degrees),
+        group: `rotate:${itemIds.join()}`,
+        update: (plot) => rotateItems(plot, itemIds, degrees),
       });
     } else {
       return;

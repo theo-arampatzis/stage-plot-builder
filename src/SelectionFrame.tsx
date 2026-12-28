@@ -7,7 +7,7 @@ type SelectionFrameProps = {
   item: StageItem;
   /** The visible part of the stage, and its centimetres per screen pixel. */
   area: StageViewControls["area"];
-  /** Left out when several items are selected, which can't be turned. */
+  /** Left out when several items are selected, which only the bar above and the R key turn. */
   getHandleProps?: GetHandleProps;
 };
 

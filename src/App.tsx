@@ -35,7 +35,8 @@ import {
   reorderItem,
   resizeItem,
   resizeStage,
-  rotateItem,
+  rotateItems,
+  rotationStep,
   toggleAudience,
   toggleItemLabel,
   turnItem,
@@ -55,6 +56,7 @@ import {
   watchPlots,
   type SavedPlot,
 } from "./stageStorage";
+import { templates } from "./templates";
 import { useEquipmentDrag } from "./useEquipmentDrag";
 import { useSelection } from "./useSelection";
 import { useSelectionBox } from "./useSelectionBox";
@@ -216,8 +218,8 @@ export default function App() {
     dispatch({ type: "change", update: (plot) => resizeItem(plot, id, size) });
   }
 
-  function rotateEquipment(id: string, degrees: number) {
-    dispatch({ type: "change", update: (plot) => rotateItem(plot, id, degrees) });
+  function rotateEquipment(ids: string[], degrees: number) {
+    dispatch({ type: "change", update: (plot) => rotateItems(plot, ids, degrees) });
   }
 
   function turnEquipment(id: string, turn: ItemTurn) {
@@ -361,7 +363,10 @@ export default function App() {
   function clearStage() {
     if (!window.confirm("Remove everything from the stage and the channel list?")) return;
 
-    dispatch({ type: "change", update: (plot) => ({ ...plot, items: [], channels: [] }) });
+    // A template's name no longer fits, but a name that the user typed does.
+    const isTemplateName = templates.some((template) => template.plot.name === plot.name);
+    const name = isTemplateName ? "" : plot.name;
+    dispatch({ type: "change", update: (plot) => ({ ...plot, name, items: [], channels: [] }) });
     selectOnly();
   }
 
@@ -465,9 +470,18 @@ export default function App() {
           {isGroup ? (
             <GroupBar
               count={selectedItems.length}
+              canRotate={{
+                left: rotateItems(plot, selectedIds, -rotationStep) !== plot,
+                right: rotateItems(plot, selectedIds, rotationStep) !== plot,
+              }}
+              onRotate={(degrees) => rotateEquipment(selectedIds, degrees)}
               onDuplicate={() => duplicateEquipment(selectedIds)}
               onDelete={() => removeEquipment(selectedIds)}
-              onDone={() => selectOnly()}
+              onDone={() => {
+                // This button disappears, so the keyboard returns to the stage.
+                stage.current?.focus({ preventScroll: true });
+                selectOnly();
+              }}
             />
           ) : selectedItem ? (
             <SelectionBar
@@ -477,7 +491,7 @@ export default function App() {
               onRenameEnd={() => dispatch({ type: "endGroup" })}
               onChangeCharacter={changeEquipmentCharacter}
               onResize={resizeEquipment}
-              onRotate={rotateEquipment}
+              onRotate={(id, degrees) => rotateEquipment([id], degrees)}
               onDuplicate={(id) => duplicateEquipment([id])}
               onReorder={reorderEquipment}
               onToggleLabel={toggleEquipmentLabel}

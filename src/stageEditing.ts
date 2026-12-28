@@ -40,16 +40,22 @@ function normalizeRotation(degrees: number) {
   return ((degrees % 360) + 360) % 360;
 }
 
+/** Leaves out the tiny errors of calculating with decimals. */
+function roundPosition(value: number) {
+  return Number(value.toFixed(3));
+}
+
 /** Moves items together, so they keep their distances. */
 export function moveItems(plot: StagePlot, ids: string[], shift: StagePosition): StagePlot {
   const moved = plot.items.filter(({ id }) => ids.includes(id));
   if (moved.length === 0) return plot;
 
   const { x, y } = limitShift(moved, shift, plot.stage);
-  // Without the tiny errors of adding decimals.
-  const round = (value: number) => Number(value.toFixed(3));
   return moved.reduce(
-    (plot, { id }) => updateItem(plot, id, (item) => ({ x: round(item.x + x), y: round(item.y + y) })),
+    (plot, { id }) => updateItem(plot, id, (item) => ({
+        x: roundPosition(item.x + x),
+        y: roundPosition(item.y + y),
+      })),
     plot,
   );
 }
@@ -66,6 +72,46 @@ export function turnItem(plot: StagePlot, id: string, turn: ItemTurn) {
 
 export function toggleItemLabel(plot: StagePlot, id: string) {
   return updateItem(plot, id, ({ labelHidden }) => ({ labelHidden: !labelHidden }));
+}
+
+/**
+ * Turns items together around the middle of their positions, which stays the same however often
+ * they turn. Returns the same plot when the stage has no room for them.
+ */
+export function rotateItems(plot: StagePlot, ids: string[], degrees: number): StagePlot {
+  const { stage, items } = plot;
+  const group = items.filter(({ id }) => ids.includes(id));
+  if (group.length === 0) return plot;
+  if (group.length === 1) return rotateItem(plot, group[0].id, degrees);
+
+  const middleX = group.reduce((sum, { x }) => sum + x, 0) / group.length;
+  const middleY = group.reduce((sum, { y }) => sum + y, 0) / group.length;
+  const angle = (degrees * Math.PI) / 180;
+  const turned = group.map((item) => {
+    const dx = item.x - middleX;
+    const dy = item.y - middleY;
+    return {
+      ...item,
+      x: middleX + dx * Math.cos(angle) - dy * Math.sin(angle),
+      y: middleY + dx * Math.sin(angle) + dy * Math.cos(angle),
+      rotation: normalizeRotation((item.rotation ?? 0) + degrees),
+    };
+  });
+
+  // Next to an edge, the whole group moves inwards.
+  const shift = limitShift(turned, { x: 0, y: 0 }, stage);
+  const placed = turned.map((item) => ({
+    ...item,
+    x: roundPosition(item.x + shift.x),
+    y: roundPosition(item.y + shift.y),
+  }));
+  const fits = placed.every((item) => {
+    const { x, y } = clampToStage(item, item, stage);
+    return Math.hypot(x - item.x, y - item.y) < 0.01;
+  });
+  if (!fits) return plot;
+
+  return { ...plot, items: items.map((item) => placed.find(({ id }) => id === item.id) ?? item) };
 }
 
 export function changeCharacter(plot: StagePlot, id: string, character: CharacterId) {

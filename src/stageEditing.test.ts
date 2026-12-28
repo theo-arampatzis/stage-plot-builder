@@ -12,6 +12,7 @@ import {
   resizeItem,
   resizeStage,
   rotateItem,
+  rotateItems,
   toggleAudience,
   toggleItemLabel,
 } from "./stageEditing";
@@ -62,6 +63,35 @@ describe("several items", () => {
     expect(ampCopy.y).toBe(micCopy.y);
     expect(getOverlaps({ ...emptyPlot, items }, micCopy).below).toBe(false);
     expect(channels.map(({ itemId }) => itemId).toSorted()).toEqual(["amp", "amp-2", "mic", "mic-2"]);
+  });
+
+  it("turn together around their middle, and come back after a full turn", () => {
+    const kit: StageItem = { id: "kit", kind: "drum-kit", x: 400, y: 250, label: "Drums" };
+    const drummer: StageItem = { id: "drummer", kind: "drummer", x: 400, y: 200, label: "", labelHidden: true };
+    const ids = ["kit", "drummer"];
+    const [turnedKit, turnedDrummer] = rotateItems(plotOf(kit, drummer), ids, 90).items;
+    // The drummer was behind the kit, and is now to its right.
+    expect(turnedKit).toEqual({ ...kit, x: 375, y: 225, rotation: 90 });
+    expect(turnedDrummer).toEqual({ ...drummer, x: 425, y: 225, rotation: 90 });
+
+    let plot = plotOf(kit, drummer);
+    for (let turn = 0; turn < 24; turn++) plot = rotateItems(plot, ids, 15);
+    expect(plot.items[0].x).toBeCloseTo(400, 1);
+    expect(plot.items[1].y).toBeCloseTo(200, 1);
+    expect(plot.items[1].rotation).toBe(0);
+  });
+
+  it("stay on the stage when they turn, or don't turn without room", () => {
+    const near = [{ ...mic, y: 60 }, { ...amp, x: 300, y: 60 }];
+    const turned = rotateItems(plotOf(...near), ["mic", "amp"], 90).items;
+    for (const item of turned) {
+      const { x, y } = clampToStage(item, item, emptyPlot.stage);
+      expect(Math.hypot(x - item.x, y - item.y)).toBeLessThan(0.01);
+    }
+    expect(Math.hypot(turned[0].x - turned[1].x, turned[0].y - turned[1].y)).toBeCloseTo(100, 1);
+
+    const wide = plotOf({ ...mic, x: 40 }, { ...amp, x: 740 });
+    expect(rotateItems(wide, ["mic", "amp"], 90)).toBe(wide);
   });
 
   it("are removed with their channels", () => {

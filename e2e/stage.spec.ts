@@ -667,6 +667,11 @@ test("adds a custom item with its own name and size", async ({ page }) => {
   expect(after.width / before.width).toBeGreaterThan(2.3);
   expect(after.height / before.height).toBeCloseTo(1, 1);
 
+  // Undo takes back what was typed, and not the last change.
+  await width.fill("7");
+  await width.press("ControlOrMeta+z");
+  await expect(width).toHaveValue("2.5");
+
   await width.fill("wide");
   await width.press("Enter");
   await expect(width).toHaveValue("2.5");
@@ -717,6 +722,36 @@ test("moves several items together", async ({ page }) => {
   await page.getByRole("button", { name: "Delete" }).click();
   await expect(items(page)).toHaveCount(sampleSize);
   await expect(selected(page)).toHaveCount(0);
+});
+
+test("turns several items together", async ({ page }) => {
+  const drums = item(page, "Drum kit").locator("> g");
+  await clickStage(page, 400, 90);
+  await item(page, "Lead vocal").press("Shift+Enter");
+  await expect(selected(page)).toHaveCount(2);
+  for (let turn = 0; turn < 6; turn++) await page.keyboard.press("r");
+  await expect(drums).toHaveAttribute("transform", /rotate\(90\)/);
+  await expect(item(page, "Lead vocal").locator("> g")).toHaveAttribute("transform", /rotate\(90\)/);
+  await page.getByRole("button", { name: "Rotate left" }).click();
+  await expect(drums).toHaveAttribute("transform", /rotate\(75\)/);
+});
+
+test("clears a template's name with the stage, but not a typed one", async ({ page }) => {
+  page.on("dialog", (dialog) => dialog.accept());
+  const name = page.getByLabel("Plot name");
+  const clear = page.getByRole("button", { name: "Clear stage" });
+  await name.fill("Summer tour");
+  await clear.click();
+  await expect(name).toHaveValue("Summer tour");
+
+  await name.fill("");
+  await page.getByRole("button", { name: "Choose a template" }).click();
+  await page.getByRole("button", { name: /^Jazz trio/ }).click();
+  await expect(name).toHaveValue("Jazz trio");
+  await clear.click();
+  await expect(name).toHaveValue("");
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(name).toHaveValue("Jazz trio");
 });
 
 test("selects items by drawing a box with Shift", async ({ page }) => {
@@ -1129,6 +1164,19 @@ test.describe("on a phone", () => {
     await expect(selected(page)).toHaveCount(0);
     await tap(640, 80);
     await expect(labelField(page)).toHaveValue("Bass amp");
+  });
+
+  test("keeps a typed size when another item is tapped", async ({ page }) => {
+    await page.getByRole("button", { name: "Add equipment" }).tap();
+    await page.getByRole("button", { name: "More", exact: true }).tap();
+    await card(page, "Custom item").tap();
+    await page.getByRole("button", { name: "Done", exact: true }).tap();
+    await page.getByLabel("Width in metres").fill("2");
+    const drums = await stagePoint(page, 400, 90);
+    await page.touchscreen.tap(drums.x, drums.y);
+    await expect(labelField(page)).toHaveValue("Drum kit");
+    await item(page, "Custom item").press("Enter");
+    await expect(page.getByLabel("Width in metres")).toHaveValue("2");
   });
 
   test("zooms with two fingers without moving the item under them", async ({ page }) => {

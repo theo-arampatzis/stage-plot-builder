@@ -1311,7 +1311,7 @@
     flex: 1 0 100%;
   }
 
-  .stage-area .group-bar .selection-actions button {
+  .stage-area .group-bar .selection-actions button:not(.icon-button) {
     flex: 1 0 100%;
   }
 

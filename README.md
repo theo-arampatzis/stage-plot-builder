@@ -24,7 +24,7 @@ A stage plot shows a venue's sound crew where each musician, microphone, amp and
 - **PDF and PNG export:** download A4 pages that are ready to print, or one high-resolution image, with the plot's name and channel list.
 - **Several saved plots:** keep one for each band or venue, with a picture of every stage. Open, copy, rename or delete them.
 - **Six characters:** every musician can be any of six women and men.
-- **Several items at once:** select them with Shift, a box or **Select several**, then move, duplicate or delete them together.
+- **Several items at once:** select them with Shift, a box or **Select several**, then move, turn, duplicate or delete them together.
 - **Custom items:** a plain platform for a riser, a prop or anything else, with your own name and size.
 - **Undo and redo:** step back through up to 100 changes.
 - **Autosave:** your plots are saved in your browser and restored when you return. There is no account or server.
