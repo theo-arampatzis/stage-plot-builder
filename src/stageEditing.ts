@@ -1,6 +1,7 @@
 import { addItemChannels, copyItemChannels } from "./channels";
 import type { StageItem } from "./equipment";
 import type { CharacterId } from "./equipment-art/characters";
+import { defaultItemSize, type ItemSize } from "./itemSize";
 import {
   clampToStage,
   doItemsOverlap,
@@ -62,6 +63,12 @@ export function toggleItemLabel(plot: StagePlot, id: string) {
 
 export function changeCharacter(plot: StagePlot, id: string, character: CharacterId) {
   return updateItem(plot, id, () => ({ character }));
+}
+
+export function resizeItem(plot: StagePlot, id: string, size: ItemSize) {
+  return updateItem(plot, id, ({ size: { width, depth } = defaultItemSize }) =>
+    size.width === width && size.depth === depth ? {} : { size },
+  );
 }
 
 /** The angle after dragging the turning handle from one point to another. */

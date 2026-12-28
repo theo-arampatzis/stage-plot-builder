@@ -652,6 +652,33 @@ test("changes the character of a musician", async ({ page }) => {
   await expect(menu).toHaveAccessibleName("Character: Braids and headband, purple shirt");
 });
 
+test("adds a custom item with its own name and size", async ({ page }) => {
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  await card(page, "Custom item").click();
+  await labelField(page).fill("Drum riser");
+  const riser = item(page, "Drum riser").locator("> g");
+  const width = page.getByLabel("Width in metres");
+  const before = (await riser.boundingBox())!;
+
+  await width.fill("2,5");
+  await width.press("Enter");
+  await expect(width).toHaveValue("2.5");
+  const after = (await riser.boundingBox())!;
+  expect(after.width / before.width).toBeGreaterThan(2.3);
+  expect(after.height / before.height).toBeCloseTo(1, 1);
+
+  await width.fill("wide");
+  await width.press("Enter");
+  await expect(width).toHaveValue("2.5");
+  await page.reload();
+  await item(page, "Drum riser").press("Enter");
+  await expect(width).toHaveValue("2.5");
+  await width.fill("3");
+  await width.press("Enter");
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(width).toHaveValue("2.5");
+});
+
 test("names the plot, and adds the name to the image", async ({ page }) => {
   const name = page.getByLabel("Plot name");
   const unnamed = await exportPng(page);

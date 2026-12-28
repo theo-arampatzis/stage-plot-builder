@@ -14,7 +14,7 @@ A stage plot shows a venue's sound crew where each musician, microphone, amp and
 
 ## Features
 
-- **43 pieces of equipment, drawn for this project:** drums, guitars, amps, keys, strings, winds, folk instruments, mics, audio gear and musicians, with categories and search.
+- **46 pieces of equipment, drawn for this project:** drums, guitars, amps, keys, strings, winds, folk instruments, mics, audio gear, furniture and musicians, with categories and search.
 - **Six templates:** start from an empty stage, or from a rock, jazz, electronic, acoustic, folk or funk band with its channel list.
 - **To scale:** set the stage's width and depth in metres. Equipment has a fixed size, close to the real one, so you can see what fits. Only the smallest items are drawn larger, so they stay readable.
 - **Audience on any side:** the front always has one; add the left, the right or the back.
@@ -24,6 +24,7 @@ A stage plot shows a venue's sound crew where each musician, microphone, amp and
 - **PDF and PNG export:** download A4 pages that are ready to print, or one high-resolution image, with the plot's name and channel list.
 - **Several saved plots:** keep one for each band or venue, with a picture of every stage. Open, copy, rename or delete them.
 - **Six characters:** every musician can be any of six women and men.
+- **Custom items:** a plain platform for a riser, a prop or anything else, with your own name and size.
 - **Undo and redo:** step back through up to 100 changes.
 - **Autosave:** your plots are saved in your browser and restored when you return. There is no account or server.
 - **Keyboard and screen reader support:** items on the stage can be reached, edited and heard without a mouse.

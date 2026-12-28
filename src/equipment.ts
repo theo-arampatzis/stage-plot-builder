@@ -9,8 +9,10 @@ import BassistArt from "./equipment-art/BassistArt";
 import BouzoukiArt from "./equipment-art/BouzoukiArt";
 import CajonArt from "./equipment-art/CajonArt";
 import CelloArt from "./equipment-art/CelloArt";
+import ChairArt from "./equipment-art/ChairArt";
 import ClarinetArt from "./equipment-art/ClarinetArt";
 import CongasArt from "./equipment-art/CongasArt";
+import CustomArt from "./equipment-art/CustomArt";
 import DiBoxArt from "./equipment-art/DiBoxArt";
 import DoubleBassArt from "./equipment-art/DoubleBassArt";
 import DrumKitArt from "./equipment-art/DrumKitArt";
@@ -39,10 +41,12 @@ import StageBoxArt from "./equipment-art/StageBoxArt";
 import StraightMicArt from "./equipment-art/StraightMicArt";
 import SubwooferArt from "./equipment-art/SubwooferArt";
 import SynthesizerArt from "./equipment-art/SynthesizerArt";
+import TableArt from "./equipment-art/TableArt";
 import TromboneArt from "./equipment-art/TromboneArt";
 import TrumpetArt from "./equipment-art/TrumpetArt";
 import ViolinArt from "./equipment-art/ViolinArt";
 import type { CharacterId } from "./equipment-art/characters";
+import { defaultItemSize, type ItemSize } from "./itemSize";
 
 export const equipmentCategories = [
   { id: "drums", name: "Drums" },
@@ -55,21 +59,28 @@ export const equipmentCategories = [
   { id: "mics", name: "Mics" },
   { id: "audio", name: "Audio" },
   { id: "people", name: "People" },
+  { id: "more", name: "More" },
 ] as const;
 
 export type EquipmentCategory = (typeof equipmentCategories)[number]["id"];
+
+type Box = { left: number; top: number; right: number; bottom: number };
 
 export type EquipmentEntry = {
   name: string;
   category: EquipmentCategory;
   /** Extra words that find this item in the search. */
   keywords: string;
-  Art: ComponentType<{ character?: CharacterId }>;
+  Art: ComponentType<{ character?: CharacterId; size?: ItemSize }>;
   /** Who a person is until the user picks another character. */
   character?: CharacterId;
   /** Edges of the artwork in centimetres, measured from the item's position. */
-  box: { left: number; top: number; right: number; bottom: number };
+  box: Box;
 };
+
+function getCustomBox({ width, depth }: ItemSize): Box {
+  return { left: -width / 2, top: -depth / 2, right: width / 2, bottom: depth / 2 };
+}
 
 const catalogue = {
   "drum-kit": {
@@ -380,6 +391,27 @@ const catalogue = {
     character: "zola",
     box: { left: -35, top: -16, right: 35, bottom: 52 },
   },
+  table: {
+    name: "Table",
+    category: "more",
+    keywords: "desk furniture merch",
+    Art: TableArt,
+    box: { left: -61, top: -36, right: 64, bottom: 45 },
+  },
+  chair: {
+    name: "Chair",
+    category: "more",
+    keywords: "seat furniture stool",
+    Art: ChairArt,
+    box: { left: -23, top: -25, right: 24, bottom: 26 },
+  },
+  custom: {
+    name: "Custom item",
+    category: "more",
+    keywords: "riser platform prop box note other scenery size",
+    Art: CustomArt,
+    box: getCustomBox(defaultItemSize),
+  },
 } satisfies Record<string, EquipmentEntry>;
 
 export type EquipmentKind = keyof typeof catalogue;
@@ -399,7 +431,14 @@ export type StageItem = {
   labelHidden?: boolean;
   /** Missing for people from before there were characters, who keep the look they had. */
   character?: CharacterId;
+  /** Only custom items have a size of their own. */
+  size?: ItemSize;
 };
+
+/** Edges of an item's artwork before turning, measured from its position. */
+export function getArtBox({ kind, size }: Pick<StageItem, "kind" | "size">) {
+  return kind === "custom" && size ? getCustomBox(size) : equipment[kind].box;
+}
 
 export function findEquipment(search: string, category: EquipmentCategory | null) {
   const words = search.toLowerCase().split(/\s+/).filter(Boolean);

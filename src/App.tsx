@@ -21,6 +21,7 @@ import {
 } from "./channels";
 import { equipment, type EquipmentKind, type StageItem } from "./equipment";
 import type { CharacterId } from "./equipment-art/characters";
+import type { ItemSize } from "./itemSize";
 import { downloadStagePdf } from "./exportPdf";
 import { downloadStagePng } from "./exportStage";
 import {
@@ -31,6 +32,7 @@ import {
   moveItem,
   removeItem,
   reorderItem,
+  resizeItem,
   resizeStage,
   rotateItem,
   toggleAudience,
@@ -62,11 +64,12 @@ import "./App.css";
 const smallScreen = "(max-width: 720px), (max-height: 540px) and (min-aspect-ratio: 4/3)";
 
 /** Tells screen readers what an edit did. Leaves out the label, which is read while typing. */
-function describeItem({ kind, x, y, rotation = 0 }: StageItem) {
+function describeItem({ kind, x, y, rotation = 0, size }: StageItem) {
   const metres = (centimetres: number) => `${Number((centimetres / 100).toFixed(2))} m`;
   return [
     `${equipment[kind].name}: ${metres(x)} from the left`,
     `${metres(y)} from the back`,
+    ...(size ? [`${metres(size.width)} wide and ${metres(size.depth)} deep`] : []),
     ...(rotation === 0 ? [] : [`turned ${rotation}°`]),
   ].join(", ");
 }
@@ -191,6 +194,10 @@ export default function App() {
 
   function changeEquipmentCharacter(id: string, character: CharacterId) {
     dispatch({ type: "change", update: (plot) => changeCharacter(plot, id, character) });
+  }
+
+  function resizeEquipment(id: string, size: ItemSize) {
+    dispatch({ type: "change", update: (plot) => resizeItem(plot, id, size) });
   }
 
   function rotateEquipment(id: string, degrees: number) {
@@ -446,6 +453,7 @@ export default function App() {
               onRename={renameEquipment}
               onRenameEnd={() => dispatch({ type: "endGroup" })}
               onChangeCharacter={changeEquipmentCharacter}
+              onResize={resizeEquipment}
               onRotate={rotateEquipment}
               onDuplicate={duplicateEquipment}
               onReorder={reorderEquipment}

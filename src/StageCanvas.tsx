@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import { equipment, getItemName } from "./equipment";
+import { equipment, getArtBox, getItemName } from "./equipment";
 import SelectionFrame from "./SelectionFrame";
 import {
   getAudienceCaption,
@@ -106,8 +106,9 @@ export default function StageCanvas({
         );
       })}
       {items.map((item) => {
-        const { id, kind, x, y, label, rotation = 0, labelHidden, character } = item;
-        const { Art, box } = equipment[kind];
+        const { id, kind, x, y, label, rotation = 0, labelHidden, character, size } = item;
+        const { Art } = equipment[kind];
+        const box = getArtBox(item);
         const itemBox = getItemBox(item);
 
         return (
@@ -142,7 +143,7 @@ export default function StageCanvas({
                 height={box.bottom - box.top}
                 fill="transparent"
               />
-              <Art character={character} />
+              <Art character={character} size={size} />
             </g>
             {!labelHidden && (
               <text

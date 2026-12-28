@@ -6,6 +6,7 @@ import {
 } from "./channels";
 import { equipment, equipmentKinds, type EquipmentKind, type StageItem } from "./equipment";
 import { isCharacterId } from "./equipment-art/characters";
+import { itemSizeLimits } from "./itemSize";
 import { clampToStage } from "./stageGeometry";
 import {
   audienceSides,
@@ -125,11 +126,14 @@ function readOldPlot(): unknown {
   return Array.isArray(savedV1) ? { stage: stageV2, items: savedV1.map(convertFromV1) } : null;
 }
 
-/** Items could be resized once. They go back to their real size. Unknown characters are left out. */
+/** Items could be resized once. They go back to their real size. What an item can't have is left out. */
 function readItem(saved: StageItem & { scale?: unknown }, stage: StageSize): StageItem {
   const item = { ...saved };
   delete item.scale;
   if (!isCharacterId(item.character) || !equipment[item.kind].character) delete item.character;
+  const { size } = item;
+  const hasSize = isBetween(size?.width, itemSizeLimits) && isBetween(size?.depth, itemSizeLimits);
+  if (item.kind !== "custom" || !hasSize) delete item.size;
   return { ...item, ...clampToStage(item, item, stage) };
 }
 

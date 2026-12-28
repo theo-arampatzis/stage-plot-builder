@@ -7,6 +7,7 @@ import {
   getOverlaps,
   nudgeItem,
   reorderItem,
+  resizeItem,
   resizeStage,
   rotateItem,
   toggleAudience,
@@ -75,6 +76,20 @@ describe("changeCharacter", () => {
     const player: StageItem = { id: "player", kind: "bassist", x: 200, y: 200, label: "Bass", rotation: 45 };
     const [changed] = changeCharacter(plotOf(player), "player", "zola").items;
     expect(changed).toEqual({ ...player, character: "zola" });
+  });
+});
+
+describe("resizeItem", () => {
+  const riser: StageItem = { id: "riser", kind: "custom", x: 750, y: 200, label: "Riser" };
+
+  it("changes the real size, and stays on the stage", () => {
+    const [wide] = resizeItem(plotOf(riser), "riser", { width: 300, depth: 200 }).items;
+    expect(getItemBox(wide)).toEqual({ left: -150, top: -100, right: 150, bottom: 100 });
+    expect(wide.x).toBe(650);
+  });
+
+  it("changes nothing when the size stays the same", () => {
+    expect(resizeItem(plotOf(riser), "riser", { width: 100, depth: 100 }).items[0]).toBe(riser);
   });
 });
 

@@ -1,4 +1,4 @@
-import { equipment, type StageItem } from "./equipment";
+import { getArtBox, type StageItem } from "./equipment";
 import type { AudienceSide, StagePlot, StageSize } from "./stagePlot";
 
 // One SVG unit is one centimetre. The stage's top-left corner is at 0, 0.
@@ -6,7 +6,7 @@ import type { AudienceSide, StagePlot, StageSize } from "./stagePlot";
 export type StagePosition = { x: number; y: number };
 
 /** The parts of an item that decide how much space it takes. */
-export type ItemShape = Pick<StageItem, "kind" | "rotation" | "labelHidden">;
+export type ItemShape = Pick<StageItem, "kind" | "size" | "rotation" | "labelHidden">;
 
 /** Grid lines are drawn at every step from the middle. Items also snap halfway between them. */
 export const gridStep = 50;
@@ -107,8 +107,9 @@ export function isInsideStage({ x, y }: StagePosition, stage: StageSize) {
 }
 
 /** Edges of the artwork after rotation, measured from the item's position. */
-export function getItemBox({ kind, rotation = 0 }: ItemShape) {
-  const { left, top, right, bottom } = equipment[kind].box;
+export function getItemBox(item: ItemShape) {
+  const { rotation = 0 } = item;
+  const { left, top, right, bottom } = getArtBox(item);
   if (rotation === 0) return { left, top, right, bottom };
 
   const angle = (rotation * Math.PI) / 180;

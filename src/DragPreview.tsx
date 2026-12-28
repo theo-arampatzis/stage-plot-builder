@@ -18,7 +18,7 @@ export default function DragPreview({ x, y, scale, equipment: dragged }: DragPre
       style={{ left: x + box.left * scale, top: y + box.top * scale }}
     >
       <g transform={`rotate(${dragged.rotation ?? 0})`}>
-        <Art character={dragged.character} />
+        <Art character={dragged.character} size={dragged.size} />
       </g>
     </svg>
   );

@@ -265,6 +265,7 @@
 [data-category='mics'] { --category: #8b5cf6; }
 [data-category='audio'] { --category: #ec4899; }
 [data-category='people'] { --category: #84cc16; }
+[data-category='more'] { --category: #64748b; }
 
 .equipment-browser {
   flex: 1;
@@ -620,6 +621,20 @@
   background: #f8fafc;
 }
 
+.item-size {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.selection-bar .item-size input {
+  flex: none;
+  width: 3rem;
+  padding: 0.25rem;
+  text-align: center;
+}
+
 .characters {
   position: absolute;
   z-index: 3;
@@ -695,9 +710,9 @@
     min-height: 6.375rem;
   }
 
-  /* Leaves room for the character button of people. */
+  /* Leaves room for the character of people, or the size of a custom item. */
   .selection-bar > label {
-    flex: 1 0 calc(100% - 8.75rem);
+    flex: 1 0 calc(100% - 10rem);
   }
 
   .selection-actions,
@@ -1242,6 +1257,11 @@
 
   .audience-controls > span {
     flex: 1 0 100%;
+  }
+
+  .stage-area .item-size {
+    justify-content: center;
+    width: 100%;
   }
 
   .stage-area .character-menu,

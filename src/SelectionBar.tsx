@@ -3,6 +3,8 @@ import { equipment, type StageItem } from "./equipment";
 import type { CharacterId } from "./equipment-art/characters";
 import { finishOnEnter } from "./finishOnEnter";
 import Icon from "./Icon";
+import type { ItemSize } from "./itemSize";
+import ItemSizeFields from "./ItemSizeFields";
 import { rotationStep } from "./stageEditing";
 import { labelMaxLength } from "./stageLabel";
 
@@ -12,6 +14,7 @@ type SelectionBarProps = {
   onRename: (id: string, label: string) => void;
   onRenameEnd: () => void;
   onChangeCharacter: (id: string, character: CharacterId) => void;
+  onResize: (id: string, size: ItemSize) => void;
   onRotate: (id: string, degrees: number) => void;
   onDuplicate: (id: string) => void;
   onReorder: (id: string, place: "front" | "back") => void;
@@ -25,6 +28,7 @@ export default function SelectionBar({
   onRename,
   onRenameEnd,
   onChangeCharacter,
+  onResize,
   onRotate,
   onDuplicate,
   onReorder,
@@ -92,10 +96,11 @@ export default function SelectionBar({
           onBlur={onRenameEnd}
         />
       </label>
-      {/* aria-disabled keeps the keyboard focus here after the button has done its work. */}
       {equipment[item.kind].character && (
         <CharacterMenu key={id} item={item} onChange={onChangeCharacter} />
       )}
+      {item.kind === "custom" && <ItemSizeFields key={id} item={item} onResize={onResize} />}
+      {/* aria-disabled keeps the keyboard focus here after the button has done its work. */}
       <div className="selection-actions">
         {actions.map(({ key, name, title, icon, run, ...action }) => {
           const isOff = "isOff" in action && action.isOff;

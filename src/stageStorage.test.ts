@@ -96,6 +96,14 @@ describe("stage storage", () => {
     expect(loadPlot().items.map(({ character }) => character)).toEqual(["mei", undefined, undefined]);
   });
 
+  it("keeps the size of custom items only, when it is valid", () => {
+    const size = { width: 200, depth: 150 };
+    const riser = { ...mic, kind: "custom", y: 200 };
+    const items = [{ ...riser, size }, { ...riser, size: { width: 200, depth: -1 } }, { ...mic, size }];
+    stored.set(storageKey, JSON.stringify({ stage, items }));
+    expect(loadPlot().items.map((item) => item.size)).toEqual([size, undefined, undefined]);
+  });
+
   it("puts items that were resized back to their real size", () => {
     stored.set(storageKey, JSON.stringify({ stage, items: [{ ...mic, scale: 1.5 }] }));
     expect(loadPlot().items).toEqual([mic]);

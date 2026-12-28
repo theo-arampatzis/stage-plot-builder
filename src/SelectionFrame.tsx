@@ -1,4 +1,4 @@
-import { equipment, type StageItem } from "./equipment";
+import { getArtBox, type StageItem } from "./equipment";
 import type { StagePosition } from "./stageGeometry";
 import type { StageViewControls } from "./useStageView";
 import type { GetHandleProps } from "./useTurnHandle";
@@ -12,8 +12,8 @@ type SelectionFrameProps = {
 
 /** A frame around the selected item, with a handle for turning it. The bar above can turn it too. */
 export default function SelectionFrame({ item, area, getHandleProps }: SelectionFrameProps) {
-  const { kind, x, y, rotation = 0 } = item;
-  const { box } = equipment[kind];
+  const { x, y, rotation = 0 } = item;
+  const box = getArtBox(item);
   const { pixel } = area;
   // Fingers need more room than a mouse pointer.
   const isTouch = window.matchMedia("(pointer: coarse)").matches;
