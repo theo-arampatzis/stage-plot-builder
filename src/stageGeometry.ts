@@ -4,6 +4,7 @@ import type { AudienceSide, StagePlot, StageSize } from "./stagePlot";
 // One SVG unit is one centimetre. The stage's top-left corner is at 0, 0.
 
 export type StagePosition = { x: number; y: number };
+export type StageArea = StagePosition & { width: number; height: number };
 
 /** The parts of an item that decide how much space it takes. */
 export type ItemShape = Pick<StageItem, "kind" | "size" | "rotation" | "labelHidden">;
@@ -166,6 +167,40 @@ export function clampToStage(
   };
 }
 
+/** How far items can move together: less than asked when one of them reaches an edge. */
+export function limitShift(
+  items: StageItem[],
+  { x, y }: StagePosition,
+  stage: StageSize,
+): StagePosition {
+  const edges = items.map((item) => getItemEdges(item, item, stage));
+  return {
+    x: clampAxis(
+      x,
+      Math.max(...edges.map(({ left }) => -left)),
+      Math.min(...edges.map(({ right }) => stage.width - right)),
+    ),
+    y: clampAxis(
+      y,
+      Math.max(...edges.map(({ top }) => -top)),
+      Math.min(...edges.map(({ bottom }) => stage.height - bottom)),
+    ),
+  };
+}
+
+/** The items whose artwork is at least partly inside an area. */
+export function getItemsInArea(items: StageItem[], area: StageArea) {
+  return items.filter((item) => {
+    const box = getItemBox(item);
+    return (
+      item.x + box.right > area.x &&
+      item.x + box.left < area.x + area.width &&
+      item.y + box.bottom > area.y &&
+      item.y + box.top < area.y + area.height
+    );
+  });
+}
+
 export function snapToGrid({ x, y }: StagePosition, stage: StageSize): StagePosition {
   const snap = (value: number, middle: number) =>
     middle + Math.round((value - middle) / snapStep) * snapStep;
@@ -219,4 +254,33 @@ export function findOpenPosition(
   }
 
   return best ?? clampToStage(item, near, stage);
+}
+
+/** The shortest way to move copies of some items together to free space, or null if there is none. */
+export function findOpenShift(copied: StageItem[], { stage, items }: StagePlot) {
+  const taken = items.map((item) => getItemEdges(item, item, stage));
+  let best: StagePosition | null = null;
+  let bestDistance = Infinity;
+
+  const columns = Math.ceil(stage.width / snapStep);
+  const rows = Math.ceil(stage.height / snapStep);
+
+  for (let column = -columns; column <= columns; column++) {
+    for (let row = -rows; row <= rows; row++) {
+      const shift = limitShift(copied, { x: column * snapStep, y: row * snapStep }, stage);
+      const distance = Math.hypot(shift.x, shift.y);
+      if (distance >= bestDistance) continue;
+
+      const isFree = copied.every((item) => {
+        const edges = getItemEdges(item, { x: item.x + shift.x, y: item.y + shift.y }, stage);
+        return taken.every((other) => areEdgesApart(edges, other));
+      });
+      if (isFree) {
+        best = shift;
+        bestDistance = distance;
+      }
+    }
+  }
+
+  return best;
 }

@@ -24,6 +24,7 @@ A stage plot shows a venue's sound crew where each musician, microphone, amp and
 - **PDF and PNG export:** download A4 pages that are ready to print, or one high-resolution image, with the plot's name and channel list.
 - **Several saved plots:** keep one for each band or venue, with a picture of every stage. Open, copy, rename or delete them.
 - **Six characters:** every musician can be any of six women and men.
+- **Several items at once:** select them with Shift, a box or **Select several**, then move, duplicate or delete them together.
 - **Custom items:** a plain platform for a riser, a prop or anything else, with your own name and size.
 - **Undo and redo:** step back through up to 100 changes.
 - **Autosave:** your plots are saved in your browser and restored when you return. There is no account or server.
@@ -40,6 +41,7 @@ Use Tab to reach an item on the stage and Enter to select it. Then:
 | Move by 5 cm, or 50 cm | Arrow keys, or Shift + arrow keys |
 | Turn right or left | R, or Shift + R |
 | Duplicate | Cmd/Ctrl + D |
+| Select several items | Shift + click, Shift + Enter, or Shift + drag around them |
 | Delete | Delete or Backspace |
 | Deselect | Escape |
 | Undo | Cmd/Ctrl + Z |
@@ -100,6 +102,8 @@ The app is built with React, TypeScript and Vite. React is its only runtime depe
 | [`stageStorage.ts`](src/stageStorage.ts) | Saving, loading and converting |
 | [`useEquipmentDrag.ts`](src/useEquipmentDrag.ts) | Dragging equipment |
 | [`useTurnHandle.ts`](src/useTurnHandle.ts) | Turning by hand |
+| [`useSelection.ts`](src/useSelection.ts) | Which items are selected |
+| [`useSelectionBox.ts`](src/useSelectionBox.ts) | Drawing a box around items |
 | [`useShortcuts.ts`](src/useShortcuts.ts) | Keyboard shortcuts |
 | [`useStageView.ts`](src/useStageView.ts) | Zooming and moving around the stage |
 | [`exportStage.ts`](src/exportStage.ts) | Pictures of the stage, and PNG export |

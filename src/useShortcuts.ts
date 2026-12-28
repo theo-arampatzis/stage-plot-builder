@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, type Dispatch } from "react";
-import { nudgeItem, rotateItem, rotationStep } from "./stageEditing";
+import { moveItems, rotateItem, rotationStep } from "./stageEditing";
 import type { StagePosition } from "./stageGeometry";
 import type { StageHistoryAction } from "./stageHistory";
 
@@ -14,14 +14,14 @@ const arrowDirections: Record<string, StagePosition> = {
 };
 
 type ShortcutOptions = {
-  /** The selected item, which the editing keys change. */
-  itemId: string | null;
+  /** The selected items, which the editing keys change. */
+  itemIds: string[];
   /** During a drag, or while a window is open. */
   isOff: boolean;
   dispatch: Dispatch<StageHistoryAction>;
   onDeselect: () => void;
-  onDuplicate: (id: string) => void;
-  onRemove: (id: string) => void;
+  onDuplicate: (ids: string[]) => void;
+  onRemove: (ids: string[]) => void;
 };
 
 function getShortcutKey(event: KeyboardEvent) {
@@ -30,9 +30,9 @@ function getShortcutKey(event: KeyboardEvent) {
   return key.toLowerCase();
 }
 
-/** Keyboard shortcuts for undo and redo, and for editing the selected item. */
+/** Keyboard shortcuts for undo and redo, and for editing the selected items. */
 export function useShortcuts({
-  itemId,
+  itemIds,
   isOff,
   dispatch,
   onDeselect,
@@ -56,7 +56,7 @@ export function useShortcuts({
     return true;
   }
 
-  function handleEditingKey(event: KeyboardEvent, id: string) {
+  function handleEditingKey(event: KeyboardEvent) {
     if (event.target instanceof HTMLInputElement || event.altKey) return;
     // Keys pressed in the channel list or a menu are not for the item on the stage.
     const target = event.target instanceof Element ? event.target : null;
@@ -66,7 +66,7 @@ export function useShortcuts({
       if (getShortcutKey(event) !== "d" || event.shiftKey) return;
       // The browser would bookmark the page.
       event.preventDefault();
-      if (!event.repeat) onDuplicate(id);
+      if (!event.repeat) onDuplicate(itemIds);
       return;
     }
 
@@ -74,15 +74,17 @@ export function useShortcuts({
     if (event.key === "Escape") {
       onDeselect();
     } else if (event.key === "Delete" || event.key === "Backspace") {
-      onRemove(id);
+      onRemove(itemIds);
     } else if (direction) {
       const step = event.shiftKey ? largeNudge : nudge;
       dispatch({
         type: "change",
-        group: `nudge:${id}`,
-        update: (plot) => nudgeItem(plot, id, direction.x * step, direction.y * step),
+        group: `nudge:${itemIds.join()}`,
+        update: (plot) =>
+          moveItems(plot, itemIds, { x: direction.x * step, y: direction.y * step }),
       });
-    } else if (getShortcutKey(event) === "r") {
+    } else if (getShortcutKey(event) === "r" && itemIds.length === 1) {
+      const [id] = itemIds;
       const degrees = event.shiftKey ? -rotationStep : rotationStep;
       dispatch({
         type: "change",
@@ -97,12 +99,15 @@ export function useShortcuts({
 
   const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
     if (handleHistoryKey(event)) return;
-    if (itemId !== null && !isOff) handleEditingKey(event, itemId);
+    if (isOff) return;
+    if (itemIds.length > 0) handleEditingKey(event);
+    // Also ends selecting several items before any is selected.
+    else if (event.key === "Escape") onDeselect();
   });
 
   // Holding a key down is one undo step.
   const handleKeyUp = useEffectEvent((event: KeyboardEvent) => {
-    if (itemId === null || isOff || event.target instanceof HTMLInputElement) return;
+    if (itemIds.length === 0 || isOff || event.target instanceof HTMLInputElement) return;
     dispatch({ type: "endGroup" });
   });
 

@@ -22,7 +22,7 @@ type StageViewOptions = {
 
 const moveThreshold = 5;
 
-function isOnItem(target: EventTarget) {
+export function isOnItem(target: EventTarget) {
   return target instanceof Element && target.closest(".stage-item, .selection-frame") !== null;
 }
 
@@ -70,6 +70,11 @@ export function useStageView({ svg, plot, onPinchStart, onTapEmpty }: StageViewO
       hasMoved.current = false;
     }
     if (event.button !== 0 || pointers.current.size === 2) return;
+    if (event.shiftKey && !isOnItem(event.target)) {
+      // Shift draws a box around items instead, and keeps the ones that are selected.
+      hasMoved.current = true;
+      return;
+    }
 
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (pointers.current.size === 2) {

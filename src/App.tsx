@@ -3,6 +3,7 @@ import ChannelList from "./ChannelList";
 import type { DownloadFormat } from "./DownloadMenu";
 import DragPreview from "./DragPreview";
 import EquipmentPalette from "./EquipmentPalette";
+import GroupBar from "./GroupBar";
 import Icon from "./Icon";
 import PlotsDialog from "./PlotsDialog";
 import SelectionBar from "./SelectionBar";
@@ -27,10 +28,10 @@ import { downloadStagePng } from "./exportStage";
 import {
   addItem,
   changeCharacter,
-  duplicateItem,
+  duplicateItems,
   getOverlaps,
-  moveItem,
-  removeItem,
+  moveItems,
+  removeItems,
   reorderItem,
   resizeItem,
   resizeStage,
@@ -55,6 +56,8 @@ import {
   type SavedPlot,
 } from "./stageStorage";
 import { useEquipmentDrag } from "./useEquipmentDrag";
+import { useSelection } from "./useSelection";
+import { useSelectionBox } from "./useSelectionBox";
 import { useShortcuts } from "./useShortcuts";
 import { useStageView } from "./useStageView";
 import { useTurnHandle } from "./useTurnHandle";
@@ -82,7 +85,6 @@ function listPlots(openId: string, openPlot: StagePlot): SavedPlot[] {
 }
 
 export default function App() {
-  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [firstPlot] = useState(loadCurrentPlot);
   const [plotId, setPlotId] = useState(firstPlot.id);
   const [history, dispatch] = useReducer(
@@ -96,6 +98,8 @@ export default function App() {
   const [templateUse, setTemplateUse] = useState<"fill" | "create" | null>(null);
   const [canSave, setCanSave] = useState(true);
   const plot = history.present;
+  const selection = useSelection(plot.items);
+  const { selectedItems, isSelectingMany, selectOnly } = selection;
   const [isPanelOpen, setIsPanelOpen] = useState(
     () => !window.matchMedia(smallScreen).matches,
   );
@@ -107,8 +111,9 @@ export default function App() {
   const { dragPreview, cancelEquipmentDrag, ...dragHandlers } = useEquipmentDrag({
     stage,
     stageSize: plot.stage,
+    selectedItems,
     isSnapping: isGridOn,
-    onSelect: setSelectedId,
+    onSelect: selection.select,
     onAdd: addEquipment,
     onMove: moveEquipment,
     onRemove: removeEquipment,
@@ -126,17 +131,28 @@ export default function App() {
       cancelEquipmentDrag();
       cancelHandleDrag();
     },
-    onTapEmpty: () => setSelectedId(null),
+    onTapEmpty() {
+      // A tap beside an item shouldn't undo the work of selecting several.
+      if (!isSelectingMany) selectOnly();
+    },
   });
-  const selectedItem = plot.items.find((item) => item.id === selectedId);
-  const draggedEquipment = dragPreview?.equipment;
-  const draggedId = draggedEquipment && "id" in draggedEquipment ? draggedEquipment.id : null;
+  const { box: selectionBox, boxHandlers } = useSelectionBox({
+    stage,
+    items: plot.items,
+    onSelect: selection.addToSelection,
+  });
+  const isGroup = isSelectingMany || selectedItems.length > 1;
+  const selectedItem = isGroup ? undefined : selectedItems.at(0);
+  const selectedIds = selectedItems.map(({ id }) => id);
+  const draggedIds = (dragPreview?.parts ?? []).flatMap(({ equipment }) =>
+    "id" in equipment ? [equipment.id] : [],
+  );
 
   useShortcuts({
-    itemId: selectedItem?.id ?? null,
+    itemIds: selectedIds,
     isOff: dragPreview !== null || plots !== null || templateUse !== null,
     dispatch,
-    onDeselect: () => setSelectedId(null),
+    onDeselect: () => selectOnly(),
     onDuplicate: duplicateEquipment,
     onRemove: removeEquipment,
   });
@@ -169,7 +185,7 @@ export default function App() {
     };
 
     dispatch({ type: "change", update: (plot) => addItem(plot, item) });
-    setSelectedId(item.id);
+    selectOnly(item.id);
   }
 
   function renamePlot(name: string) {
@@ -187,9 +203,9 @@ export default function App() {
     });
   }
 
-  function moveEquipment(id: string, position: StagePosition) {
-    dispatch({ type: "change", update: (plot) => moveItem(plot, id, position) });
-    setSelectedId(id);
+  function moveEquipment(ids: string[], shift: StagePosition) {
+    dispatch({ type: "change", update: (plot) => moveItems(plot, ids, shift) });
+    if (!isSelectingMany) selectOnly(...ids);
   }
 
   function changeEquipmentCharacter(id: string, character: CharacterId) {
@@ -220,10 +236,10 @@ export default function App() {
     dispatch({ type: "change", update: (plot) => toggleAudience(plot, side) });
   }
 
-  function duplicateEquipment(id: string) {
-    const newId = crypto.randomUUID();
-    dispatch({ type: "change", update: (plot) => duplicateItem(plot, id, newId) });
-    setSelectedId(newId);
+  function duplicateEquipment(ids: string[]) {
+    const newIds = new Map(ids.map((id) => [id, crypto.randomUUID()]));
+    dispatch({ type: "change", update: (plot) => duplicateItems(plot, newIds) });
+    selection.replaceSelection([...newIds.values()]);
   }
 
   function reorderEquipment(id: string, place: "front" | "back") {
@@ -234,11 +250,11 @@ export default function App() {
     dispatch({ type: "change", update: (plot) => toggleItemLabel(plot, id) });
   }
 
-  function removeEquipment(id: string) {
-    dispatch({ type: "change", update: (plot) => removeItem(plot, id) });
+  function removeEquipment(ids: string[]) {
+    dispatch({ type: "change", update: (plot) => removeItems(plot, ids) });
     // The focused item or button disappears, so keep the keyboard at the stage.
     stage.current?.focus({ preventScroll: true });
-    setSelectedId((selected) => (selected === id ? null : selected));
+    if (!isSelectingMany && ids.some((id) => selectedIds.includes(id))) selectOnly();
   }
 
   function changeChannelText(id: string, field: ChannelText, text: string) {
@@ -271,7 +287,7 @@ export default function App() {
   function openPlot(id: string, plot: StagePlot) {
     setPlotId(id);
     dispatch({ type: "open", plot });
-    setSelectedId(null);
+    selectOnly();
     setExportFailed(false);
     view.showAll();
   }
@@ -346,7 +362,7 @@ export default function App() {
     if (!window.confirm("Remove everything from the stage and the channel list?")) return;
 
     dispatch({ type: "change", update: (plot) => ({ ...plot, items: [], channels: [] }) });
-    setSelectedId(null);
+    selectOnly();
   }
 
   /** Fills the open, empty plot with a template. */
@@ -434,8 +450,8 @@ export default function App() {
           {panel === "channels" && (
             <ChannelList
               plot={plot}
-              selectedId={selectedId}
-              onSelectItem={setSelectedId}
+              selectedId={selectedItem?.id ?? null}
+              onSelectItem={(id) => selectOnly(id)}
               onAdd={addEmptyChannel}
               onEdit={changeChannelText}
               onEditEnd={() => dispatch({ type: "endGroup" })}
@@ -446,7 +462,14 @@ export default function App() {
           )}
         </aside>
         <main className="stage-area">
-          {selectedItem ? (
+          {isGroup ? (
+            <GroupBar
+              count={selectedItems.length}
+              onDuplicate={() => duplicateEquipment(selectedIds)}
+              onDelete={() => removeEquipment(selectedIds)}
+              onDone={() => selectOnly()}
+            />
+          ) : selectedItem ? (
             <SelectionBar
               item={selectedItem}
               overlaps={getOverlaps(plot, selectedItem)}
@@ -455,10 +478,10 @@ export default function App() {
               onChangeCharacter={changeEquipmentCharacter}
               onResize={resizeEquipment}
               onRotate={rotateEquipment}
-              onDuplicate={duplicateEquipment}
+              onDuplicate={(id) => duplicateEquipment([id])}
               onReorder={reorderEquipment}
               onToggleLabel={toggleEquipmentLabel}
-              onDelete={removeEquipment}
+              onDelete={(id) => removeEquipment([id])}
             />
           ) : (
             <div className="selection-bar">
@@ -481,9 +504,12 @@ export default function App() {
               svg={stage}
               plot={plot}
               isGridOn={isGridOn}
-              selectedId={selectedId}
-              draggedId={draggedId}
-              onSelect={setSelectedId}
+              selectedItems={selectedItems}
+              isTurnable={selectedItem !== undefined}
+              draggedIds={draggedIds}
+              onSelect={selection.select}
+              selectionBox={selectionBox}
+              boxHandlers={boxHandlers}
               getHandleProps={getHandleProps}
               view={view}
             />
@@ -503,9 +529,22 @@ export default function App() {
                 </div>
               </div>
             )}
-            <ZoomControls {...view} />
+            <div className="stage-tools">
+              <ZoomControls {...view} />
+              <button
+                type="button"
+                className="select-button"
+                title="Select several items. With a keyboard, hold Shift instead."
+                aria-pressed={isSelectingMany}
+                onClick={selection.toggleSelectingMany}
+              >
+                <Icon name="select" />
+                <span className="select-text">Select several</span>
+              </button>
+            </div>
           </div>
           <p className="visually-hidden" role="status">
+            {isGroup && `${selectedItems.length} items selected`}
             {selectedItem && describeItem(selectedItem)}
           </p>
         </main>

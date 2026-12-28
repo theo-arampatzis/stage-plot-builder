@@ -8,7 +8,7 @@ import {
   removeChannel,
 } from "./channels";
 import type { EquipmentKind, StageItem } from "./equipment";
-import { addItem, duplicateItem, removeItem } from "./stageEditing";
+import { addItem, duplicateItems, removeItems } from "./stageEditing";
 import { emptyPlot, type StagePlot } from "./stagePlot";
 
 function itemOf(id: string, kind: EquipmentKind, label = id): StageItem {
@@ -85,12 +85,12 @@ describe("channel list", () => {
   it("removes the channels of a removed item, but not the user's own", () => {
     const plot = addChannel(plotOf(itemOf("Amp", "guitar-amp"), itemOf("Kit", "drum-kit")), "click");
     const named = editChannel(plot, "click", "name", "Click track");
-    expect(namesOf(removeItem(named, "Kit"))).toEqual(["Amp", "Click track"]);
+    expect(namesOf(removeItems(named, ["Kit"]))).toEqual(["Amp", "Click track"]);
   });
 
   it("copies the edited channels of a duplicated item", () => {
     const plot = editChannel(plotOf(itemOf("Voice", "vocal-mic")), "Voice:0", "notes", "Own mic");
-    const { channels } = duplicateItem(plot, "Voice", "copy");
+    const { channels } = duplicateItems(plot, new Map([["Voice", "copy"]]));
     expect(channels.map(({ id, itemId, notes }) => [id, itemId, notes])).toEqual([
       ["Voice:0", "Voice", "Own mic"],
       ["copy:0", "copy", "Own mic"],

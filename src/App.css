@@ -694,7 +694,7 @@
   }
 
   /* The controls need both rows. */
-  .selection-bar > p {
+  .selection-bar:not(.group-bar) > p {
     display: none;
   }
 
@@ -743,6 +743,9 @@
 
 /* Fills the frame, and StageCanvas decides which part of the stage to show in it. */
 .stage-canvas {
+  /* Dragging over the stage would highlight its captions. */
+  -webkit-user-select: none;
+  user-select: none;
   position: absolute;
   display: block;
   width: 100%;
@@ -759,10 +762,30 @@
   cursor: move;
 }
 
-.zoom-controls {
+.stage-tools {
   position: absolute;
   bottom: 0;
   left: 0;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.app .select-button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.selection-box {
+  fill: rgb(37 99 235 / 0.12);
+  stroke: #2563eb;
+}
+
+.group-bar strong {
+  color: var(--text-h);
+}
+
+.zoom-controls {
   display: flex;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -1065,7 +1088,7 @@
     margin: 0 0.5rem;
   }
 
-  .zoom-controls {
+  .stage-tools {
     left: 0.5rem;
   }
 
@@ -1288,21 +1311,52 @@
     flex: 1 0 100%;
   }
 
+  .stage-area .group-bar .selection-actions button {
+    flex: 1 0 100%;
+  }
+
   /* Below the bar instead of over the stage. The stage area holds fixed elements in place. */
   .stage-area .selection-bar {
     margin-bottom: 3rem;
   }
 
-  .stage-area .zoom-controls {
+  .stage-area .stage-tools {
     position: fixed;
     right: 0.5rem;
     bottom: 0.5rem;
     left: auto;
-    width: 9.5rem;
     justify-content: space-between;
+    width: 9.5rem;
+    gap: 0.25rem;
+  }
+
+  .stage-area .zoom-controls .zoom-level {
+    width: 2.25rem;
+  }
+
+  .stage-area .select-button {
+    width: 2.25rem;
+    padding: 0;
+  }
+
+  .select-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   .panel-open .selection-bar {
+    display: none;
+  }
+
+  /* The bar for several items is hidden too, while the panel is open. */
+  .panel-open .stage-area .stage-tools {
+    width: auto;
+  }
+
+  .panel-open .stage-area .select-button {
     display: none;
   }
 

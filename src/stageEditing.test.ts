@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { createChannels } from "./channels";
 import type { StageItem } from "./equipment";
 import {
   changeCharacter,
-  duplicateItem,
+  duplicateItems,
   getDraggedRotation,
   getOverlaps,
-  nudgeItem,
+  moveItems,
+  removeItems,
   reorderItem,
   resizeItem,
   resizeStage,
@@ -25,17 +27,47 @@ function plotOf(...items: StageItem[]): StagePlot {
   return { ...emptyPlot, items };
 }
 
-describe("nudgeItem", () => {
+function createPlot(...items: StageItem[]): StagePlot {
+  return { ...plotOf(...items), channels: createChannels(items) };
+}
+
+describe("moveItems", () => {
   it("moves one item and leaves the others alone", () => {
-    const [moved, other] = nudgeItem(plotOf(mic, amp), "mic", 5, -5).items;
+    const [moved, other] = moveItems(plotOf(mic, amp), ["mic"], { x: 5, y: -5 }).items;
     expect(moved).toEqual({ ...mic, x: 205, y: 195 });
     expect(other).toBe(amp);
   });
 
   it("stops at the edge, and then changes nothing", () => {
-    const atEdge = nudgeItem(plotOf(mic), "mic", -5000, 0);
+    const atEdge = moveItems(plotOf(mic), ["mic"], { x: -5000, y: 0 });
     expect(atEdge.items[0].x).toBe(20);
-    expect(nudgeItem(atEdge, "mic", -5, 0).items[0]).toBe(atEdge.items[0]);
+    expect(moveItems(atEdge, ["mic"], { x: -5, y: 0 }).items[0]).toBe(atEdge.items[0]);
+  });
+});
+
+describe("several items", () => {
+  it("move together, and stop together at the edge", () => {
+    const [first, second] = moveItems(plotOf(mic, amp), ["mic", "amp"], { x: 5000, y: 10 }).items;
+    expect(second.x + getItemBox(second).right).toBeCloseTo(800);
+    expect(second.x - first.x).toBe(amp.x - mic.x);
+    expect([first.y, second.y]).toEqual([210, 210]);
+  });
+
+  it("are copied with their distances and channels, without covering anything", () => {
+    const newIds = new Map([["mic", "mic-2"], ["amp", "amp-2"]]);
+    const { items, channels } = duplicateItems(createPlot(mic, amp), newIds);
+    const [, , micCopy, ampCopy] = items;
+    expect(items.map(({ id }) => id)).toEqual(["mic", "amp", "mic-2", "amp-2"]);
+    expect(ampCopy.x - micCopy.x).toBe(amp.x - mic.x);
+    expect(ampCopy.y).toBe(micCopy.y);
+    expect(getOverlaps({ ...emptyPlot, items }, micCopy).below).toBe(false);
+    expect(channels.map(({ itemId }) => itemId).toSorted()).toEqual(["amp", "amp-2", "mic", "mic-2"]);
+  });
+
+  it("are removed with their channels", () => {
+    const { items, channels } = removeItems(createPlot(mic, amp, keys), ["mic", "keys"]);
+    expect(items).toEqual([amp]);
+    expect(channels.map(({ itemId }) => itemId)).toEqual(["amp"]);
   });
 });
 
@@ -64,7 +96,7 @@ describe("dragging the turn handle", () => {
 
 describe("toggleItemLabel", () => {
   it("makes room for the label when it is shown at the front edge", () => {
-    const hidden = nudgeItem(toggleItemLabel(plotOf(mic), "mic"), "mic", 0, 5000);
+    const hidden = moveItems(toggleItemLabel(plotOf(mic), "mic"), ["mic"], { x: 0, y: 5000 });
     const [shown] = toggleItemLabel(hidden, "mic").items;
     expect(shown.labelHidden).toBe(false);
     expect(shown.y).toBeLessThan(hidden.items[0].y);
@@ -93,10 +125,10 @@ describe("resizeItem", () => {
   });
 });
 
-describe("duplicateItem", () => {
+describe("duplicateItems", () => {
   it("copies everything but the id, next to the original", () => {
     const original = { ...amp, rotation: 30, labelHidden: true };
-    const [first, copy] = duplicateItem(plotOf(original), "amp", "copy").items;
+    const [first, copy] = duplicateItems(plotOf(original), new Map([["amp", "copy"]])).items;
     expect(first).toBe(original);
     expect(copy).toEqual({ ...original, id: "copy", x: copy.x, y: copy.y });
 
@@ -110,7 +142,7 @@ describe("duplicateItem", () => {
     for (let x = 0; x <= 800; x += 50) {
       for (let y = 0; y <= 500; y += 50) crowd.push({ ...mic, id: `${x}-${y}`, kind: "drum-kit", x, y });
     }
-    const copy = duplicateItem(plotOf(...crowd, mic), "mic", "copy").items.at(-1)!;
+    const copy = duplicateItems(plotOf(...crowd, mic), new Map([["mic", "copy"]])).items.at(-1)!;
     expect(copy).toMatchObject({ id: "copy", x: 225, y: 225 });
   });
 });

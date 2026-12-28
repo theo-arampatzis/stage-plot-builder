@@ -7,10 +7,11 @@ type SelectionFrameProps = {
   item: StageItem;
   /** The visible part of the stage, and its centimetres per screen pixel. */
   area: StageViewControls["area"];
-  getHandleProps: GetHandleProps;
+  /** Left out when several items are selected, which can't be turned. */
+  getHandleProps?: GetHandleProps;
 };
 
-/** A frame around the selected item, with a handle for turning it. The bar above can turn it too. */
+/** A frame around a selected item, with a handle for turning it. The bar above can turn it too. */
 export default function SelectionFrame({ item, area, getHandleProps }: SelectionFrameProps) {
   const { x, y, rotation = 0 } = item;
   const box = getArtBox(item);
@@ -65,15 +66,19 @@ export default function SelectionFrame({ item, area, getHandleProps }: Selection
         fill="none"
         pointerEvents="none"
       />
-      <line x1={middle} x2={middle} y1={turnHandle.from} y2={turnHandle.y} />
-      <g
-        className="rotate-handle"
-        transform={`translate(${turnHandle.x} ${turnHandle.y})`}
-        {...getHandleProps(item)}
-      >
-        <circle r={reach} fill="transparent" stroke="none" />
-        <circle r={6 * size} fill="#ffffff" />
-      </g>
+      {getHandleProps && (
+        <>
+          <line x1={middle} x2={middle} y1={turnHandle.from} y2={turnHandle.y} />
+          <g
+            className="rotate-handle"
+            transform={`translate(${turnHandle.x} ${turnHandle.y})`}
+            {...getHandleProps(item)}
+          >
+            <circle r={reach} fill="transparent" stroke="none" />
+            <circle r={6 * size} fill="#ffffff" />
+          </g>
+        </>
+      )}
     </g>
   );
 }

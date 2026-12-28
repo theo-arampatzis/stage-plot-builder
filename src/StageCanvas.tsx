@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import { equipment, getArtBox, getItemName } from "./equipment";
+import { equipment, getArtBox, getItemName, type StageItem } from "./equipment";
 import SelectionFrame from "./SelectionFrame";
 import {
   getAudienceCaption,
@@ -8,6 +8,7 @@ import {
   getTextScale,
   isNarrowStage,
   labelOffset,
+  type StageArea,
 } from "./stageGeometry";
 import StageGrid from "./StageGrid";
 import {
@@ -18,6 +19,7 @@ import {
 } from "./stageLabel";
 import type { StagePlot } from "./stagePlot";
 import type { EquipmentDrag } from "./useEquipmentDrag";
+import type { useSelectionBox } from "./useSelectionBox";
 import type { StageViewControls } from "./useStageView";
 import type { GetHandleProps } from "./useTurnHandle";
 
@@ -28,9 +30,13 @@ type StageCanvasProps = Pick<
   svg: RefObject<SVGSVGElement | null>;
   plot: StagePlot;
   isGridOn: boolean;
-  selectedId: string | null;
-  draggedId: string | null;
-  onSelect: (id: string) => void;
+  selectedItems: StageItem[];
+  /** Whether the selected item can be turned, because it is the only one. */
+  isTurnable: boolean;
+  draggedIds: string[];
+  onSelect: (id: string, isAdding: boolean) => void;
+  selectionBox: StageArea | null;
+  boxHandlers: ReturnType<typeof useSelectionBox>["boxHandlers"];
   view: StageViewControls;
   getHandleProps: GetHandleProps;
 };
@@ -39,9 +45,12 @@ export default function StageCanvas({
   svg,
   plot: { stage, audience = [], items },
   isGridOn,
-  selectedId,
-  draggedId,
+  selectedItems,
+  isTurnable,
+  draggedIds,
   onSelect,
+  selectionBox,
+  boxHandlers,
   view: { area, zoom, showPoint, viewHandlers },
   getHandleProps,
   startEquipmentPointer,
@@ -51,7 +60,6 @@ export default function StageCanvas({
   const textScale = getTextScale(stage);
   const labelScale = getLabelScale(stage);
   const captionY = stage.height + 48 * textScale;
-  const selectedItem = items.find((item) => item.id === selectedId);
 
   return (
     <svg
@@ -64,6 +72,7 @@ export default function StageCanvas({
       aria-label="Stage"
       tabIndex={-1}
       {...viewHandlers}
+      {...boxHandlers}
     >
       <rect
         width={stage.width}
@@ -118,10 +127,10 @@ export default function StageCanvas({
             role="button"
             tabIndex={0}
             aria-label={getItemName(item)}
-            aria-pressed={selectedId === id}
-            opacity={draggedId === id ? 0 : undefined}
+            aria-pressed={selectedItems.includes(item)}
+            opacity={draggedIds.includes(id) ? 0 : undefined}
             onClick={(event) => {
-              if (isEquipmentClick(event)) onSelect(id);
+              if (isEquipmentClick(event)) onSelect(id, event.shiftKey);
             }}
             onFocus={(event) => {
               if (event.currentTarget.matches(":focus-visible")) showPoint(item);
@@ -129,7 +138,7 @@ export default function StageCanvas({
             onKeyDown={(event) => {
               if (event.key !== "Enter" && event.key !== " ") return;
               event.preventDefault();
-              onSelect(id);
+              onSelect(id, event.shiftKey);
             }}
             onPointerDown={(event) => startEquipmentPointer(event, item)}
             {...equipmentPointerHandlers}
@@ -160,11 +169,23 @@ export default function StageCanvas({
           </g>
         );
       })}
-      {selectedItem && selectedItem.id !== draggedId && area.pixel > 0 && (
-        <SelectionFrame
-          item={selectedItem}
-          area={area}
-          getHandleProps={getHandleProps}
+      {area.pixel > 0 &&
+        selectedItems
+          .filter(({ id }) => !draggedIds.includes(id))
+          .map((item) => (
+            <SelectionFrame
+              key={item.id}
+              item={item}
+              area={area}
+              getHandleProps={isTurnable ? getHandleProps : undefined}
+            />
+          ))}
+      {selectionBox && (
+        <rect
+          {...selectionBox}
+          className="selection-box"
+          strokeWidth={1.5 * area.pixel}
+          pointerEvents="none"
         />
       )}
     </svg>

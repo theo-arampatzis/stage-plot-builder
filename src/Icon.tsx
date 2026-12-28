@@ -16,6 +16,7 @@ const iconPaths = {
   drag: "M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01",
   channels: "M4.5 6h.01M9 6h11M4.5 12h.01M9 12h11M4.5 18h.01M9 18h11",
   done: "M5 12.5l4.5 4.5L19 7.5",
+  select: "M4 8V4h4M12 4h1M17 4h3v4M4 12v1M4 17v3h3M10.5 10.5l9 3.4-4 1.6-1.6 4z",
   grid: "M4 4h16v16H4zM9.33 4v16M14.67 4v16M4 9.33h16M4 14.67h16",
   audienceLeft: "M9 5h11v14H9zM4.5 5v14",
   audienceBack: "M4 9.5h16v10H4zM4 5h16",

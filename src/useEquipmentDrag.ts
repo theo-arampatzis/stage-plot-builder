@@ -4,6 +4,7 @@ import {
   getEquipmentPosition,
   getSvgPosition,
   isInsideStage,
+  limitShift,
   type ItemShape,
   type StagePosition,
 } from "./stageGeometry";
@@ -16,25 +17,30 @@ type DraggedEquipment = (ItemShape & Pick<StageItem, "character">) | StageItem;
 type EquipmentPointerDrag = {
   pointerId: number;
   equipment: DraggedEquipment;
+  /** Everything that moves along, including the item itself. Empty for palette equipment. */
+  group: StageItem[];
   offset: StagePosition;
   startX: number;
   startY: number;
   moved: boolean;
 };
 
-export type DragPreviewState = StagePosition & {
-  equipment: DraggedEquipment;
+export type DragPreviewState = {
+  /** Screen pixels per centimetre. */
   scale: number;
+  parts: (StagePosition & { equipment: DraggedEquipment })[];
 };
 
 type EquipmentDragOptions = {
   stage: RefObject<SVGSVGElement | null>;
   stageSize: StageSize;
+  /** They move together when one of them is dragged. */
+  selectedItems: StageItem[];
   isSnapping: boolean;
-  onSelect: (id: string) => void;
+  onSelect: (id: string, isAdding: boolean) => void;
   onAdd: (kind: EquipmentKind, position: StagePosition) => void;
-  onMove: (id: string, position: StagePosition) => void;
-  onRemove: (id: string) => void;
+  onMove: (ids: string[], shift: StagePosition) => void;
+  onRemove: (ids: string[]) => void;
 };
 
 const dragThreshold = 5;
@@ -42,6 +48,7 @@ const dragThreshold = 5;
 export function useEquipmentDrag({
   stage,
   stageSize,
+  selectedItems,
   isSnapping,
   onSelect,
   onAdd,
@@ -59,7 +66,9 @@ export function useEquipmentDrag({
     if (!event.isPrimary || event.button !== 0 || equipmentPointer.current) return;
 
     let offset = { x: 0, y: 0 };
+    let group: StageItem[] = [];
     if ("id" in equipment) {
+      group = selectedItems.some(({ id }) => id === equipment.id) ? selectedItems : [equipment];
       const screenMatrix = stage.current?.getScreenCTM();
       if (!screenMatrix) return;
 
@@ -74,6 +83,7 @@ export function useEquipmentDrag({
     equipmentPointer.current = {
       pointerId: event.pointerId,
       equipment,
+      group,
       offset,
       startX: event.clientX,
       startY: event.clientY,
@@ -104,6 +114,16 @@ export function useEquipmentDrag({
       : { x: point.x + offset.x, y: point.y + offset.y };
   }
 
+  /** How far the dragged items have moved, which isn't past the edge while the pointer is inside. */
+  function getShift(event: PointerEvent, point: StagePosition, gesture: EquipmentPointerDrag) {
+    const { equipment, group } = gesture;
+    if (!("id" in equipment)) return { x: 0, y: 0 };
+
+    const position = getDropPosition(event, point, gesture);
+    const shift = { x: position.x - equipment.x, y: position.y - equipment.y };
+    return isOverStage(event, point) ? limitShift(group, shift, stageSize) : shift;
+  }
+
   function moveEquipmentPointer(event: PointerEvent) {
     const gesture = equipmentPointer.current;
     if (gesture?.pointerId !== event.pointerId) return;
@@ -121,13 +141,17 @@ export function useEquipmentDrag({
     const point = getSvgPosition(screenMatrix, event.clientX, event.clientY);
     if (!point) return;
 
-    const position = getDropPosition(event, point, gesture);
-    const { x, y } = new DOMPoint(position.x, position.y).matrixTransform(screenMatrix);
+    const toScreen = (equipment: DraggedEquipment, position: StagePosition) => {
+      const { x, y } = new DOMPoint(position.x, position.y).matrixTransform(screenMatrix);
+      return { equipment, x, y };
+    };
+    const shift = getShift(event, point, gesture);
     setDragPreview({
-      x,
-      y,
       scale: Math.hypot(screenMatrix.a, screenMatrix.b),
-      equipment: gesture.equipment,
+      parts:
+        gesture.group.length > 0
+          ? gesture.group.map((item) => toScreen(item, { x: item.x + shift.x, y: item.y + shift.y }))
+          : [toScreen(gesture.equipment, getDropPosition(event, point, gesture))],
     });
   }
 
@@ -143,7 +167,9 @@ export function useEquipmentDrag({
     if (!gesture.moved) {
       // Right after a swipe, browsers send no click for a tap.
       if ("id" in gesture.equipment && !suppressPointerClick.current) {
-        onSelect(gesture.equipment.id);
+        onSelect(gesture.equipment.id, event.shiftKey);
+        // The click that usually follows would undo a tap that adds an item.
+        suppressPointerClick.current = true;
       }
       return;
     }
@@ -154,14 +180,14 @@ export function useEquipmentDrag({
     const point = getSvgPosition(screenMatrix, event.clientX, event.clientY);
     if (!point) return;
 
-    const { equipment } = gesture;
+    const { equipment, group } = gesture;
+    const ids = group.map(({ id }) => id);
     const inside = isOverStage(event, point);
-    const position = getDropPosition(event, point, gesture);
-    if ("id" in equipment) {
-      if (inside) onMove(equipment.id, position);
-      else onRemove(equipment.id);
+    if (ids.length > 0) {
+      if (inside) onMove(ids, getShift(event, point, gesture));
+      else onRemove(ids);
     } else if (inside) {
-      onAdd(equipment.kind, position);
+      onAdd(equipment.kind, getDropPosition(event, point, gesture));
     }
   }
 

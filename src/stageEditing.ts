@@ -5,7 +5,8 @@ import { defaultItemSize, type ItemSize } from "./itemSize";
 import {
   clampToStage,
   doItemsOverlap,
-  findOpenPosition,
+  findOpenShift,
+  limitShift,
   snapStep,
   type StagePosition,
 } from "./stageGeometry";
@@ -39,12 +40,18 @@ function normalizeRotation(degrees: number) {
   return ((degrees % 360) + 360) % 360;
 }
 
-export function moveItem(plot: StagePlot, id: string, { x, y }: StagePosition) {
-  return updateItem(plot, id, () => ({ x, y }));
-}
+/** Moves items together, so they keep their distances. */
+export function moveItems(plot: StagePlot, ids: string[], shift: StagePosition): StagePlot {
+  const moved = plot.items.filter(({ id }) => ids.includes(id));
+  if (moved.length === 0) return plot;
 
-export function nudgeItem(plot: StagePlot, id: string, dx: number, dy: number) {
-  return updateItem(plot, id, ({ x, y }) => ({ x: x + dx, y: y + dy }));
+  const { x, y } = limitShift(moved, shift, plot.stage);
+  // Without the tiny errors of adding decimals.
+  const round = (value: number) => Number(value.toFixed(3));
+  return moved.reduce(
+    (plot, { id }) => updateItem(plot, id, (item) => ({ x: round(item.x + x), y: round(item.y + y) })),
+    plot,
+  );
 }
 
 export function rotateItem(plot: StagePlot, id: string, degrees: number) {
@@ -90,40 +97,40 @@ export function addItem(plot: StagePlot, item: StageItem): StagePlot {
   return { ...plot, items, channels: addItemChannels(plot.channels, item, items) };
 }
 
-export function removeItem(plot: StagePlot, id: string): StagePlot {
+export function removeItems(plot: StagePlot, ids: string[]): StagePlot {
   return {
     ...plot,
-    items: plot.items.filter((item) => item.id !== id),
-    channels: plot.channels.filter(({ itemId }) => itemId !== id),
+    items: plot.items.filter(({ id }) => !ids.includes(id)),
+    channels: plot.channels.filter(({ itemId }) => itemId === undefined || !ids.includes(itemId)),
   };
 }
 
-/** Adds a copy on top, in the free spot closest to the original. */
-export function duplicateItem(plot: StagePlot, id: string, newId: string): StagePlot {
+/** Adds copies on top, in the closest free space. `newIds` has the copy's id for every original. */
+export function duplicateItems(plot: StagePlot, newIds: Map<string, string>): StagePlot {
   const { stage, items } = plot;
-  const original = items.find((item) => item.id === id);
-  if (!original) return plot;
+  const originals = items.filter(({ id }) => newIds.has(id));
+  if (originals.length === 0) return plot;
 
-  let position = findOpenPosition(original, plot, original);
-  if (position.x === original.x && position.y === original.y) {
-    // The stage is full. Shift the copy towards the middle so it doesn't hide the original.
-    position = clampToStage(
-      original,
-      {
-        x: original.x + (original.x > stage.width / 2 ? -snapStep : snapStep),
-        y: original.y + (original.y > stage.height / 2 ? -snapStep : snapStep),
-      },
+  // On a full stage, copies move a little towards the middle so they don't hide the originals.
+  const [{ x, y }] = originals;
+  const shift =
+    findOpenShift(originals, plot) ??
+    limitShift(
+      originals,
+      { x: x > stage.width / 2 ? -snapStep : snapStep, y: y > stage.height / 2 ? -snapStep : snapStep },
       stage,
     );
-  }
 
-  const copy = { ...original, ...position, id: newId };
-  const newItems = [...items, copy];
-  return {
-    ...plot,
-    items: newItems,
-    channels: copyItemChannels(plot.channels, id, copy, newItems),
-  };
+  return originals.reduce((plot, original) => {
+    const copy = {
+      ...original,
+      id: newIds.get(original.id)!,
+      x: original.x + shift.x,
+      y: original.y + shift.y,
+    };
+    const items = [...plot.items, copy];
+    return { ...plot, items, channels: copyItemChannels(plot.channels, original.id, copy, items) };
+  }, plot);
 }
 
 /** Later items are drawn on top of earlier ones. */

@@ -679,6 +679,63 @@ test("adds a custom item with its own name and size", async ({ page }) => {
   await expect(width).toHaveValue("2.5");
 });
 
+const selected = (page: Page) => page.locator('.stage-item[aria-pressed="true"]');
+
+test("moves several items together", async ({ page }) => {
+  const amp = item(page, "Guitar amp").locator("> g");
+  const player = item(page, "Guitarist").locator("> g");
+  await clickStage(page, 170, 80);
+  await page.keyboard.down("Shift");
+  await clickStage(page, 170, 220);
+  await clickStage(page, 400, 90);
+  await clickStage(page, 400, 90);
+  // Beside the items, which keeps the selection.
+  await clickStage(page, 60, 300);
+  await page.keyboard.up("Shift");
+  await expect(selected(page)).toHaveCount(2);
+  await expect(page.getByText("2 selected")).toBeVisible();
+  await expect(page.locator(".rotate-handle")).toHaveCount(0);
+
+  await drag(page, await stagePoint(page, 170, 80), await stagePoint(page, 270, 80));
+  const [ampX, playerX] = await Promise.all(
+    [amp, player].map(async (art) =>
+      Number(/translate\((\S+)/.exec((await art.getAttribute("transform"))!)![1]),
+    ),
+  );
+  expect(ampX).toBeGreaterThan(240);
+  expect(playerX).toBe(ampX);
+  await page.keyboard.press("ArrowRight");
+  await expect(player).toHaveAttribute("transform", new RegExp(`translate\\(${playerX + 5} `));
+  await page.keyboard.press("ControlOrMeta+z");
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(amp).toHaveAttribute("transform", "translate(170 80) rotate(0)");
+  await expect(player).toHaveAttribute("transform", "translate(170 220) rotate(0)");
+
+  await page.getByRole("button", { name: "Duplicate" }).click();
+  await expect(items(page)).toHaveCount(sampleSize + 2);
+  await expect(selected(page)).toHaveCount(2);
+  await page.getByRole("button", { name: "Delete" }).click();
+  await expect(items(page)).toHaveCount(sampleSize);
+  await expect(selected(page)).toHaveCount(0);
+});
+
+test("selects items by drawing a box with Shift", async ({ page }) => {
+  await page.keyboard.down("Shift");
+  await drag(page, await stagePoint(page, 60, 400), await stagePoint(page, 760, 440));
+  await page.keyboard.up("Shift");
+  await expect(selected(page)).toHaveCount(3);
+  await expect(page.locator(".selection-box")).toHaveCount(0);
+  await page.keyboard.press("Delete");
+  await expect(items(page)).toHaveCount(sampleSize - 3);
+
+  // Without a mouse.
+  await item(page, "Guitar amp").press("Enter");
+  await item(page, "Bass amp").press("Shift+Enter");
+  await expect(selected(page)).toHaveCount(2);
+  await page.keyboard.press("Escape");
+  await expect(selected(page)).toHaveCount(0);
+});
+
 test("names the plot, and adds the name to the image", async ({ page }) => {
   const name = page.getByLabel("Plot name");
   const unnamed = await exportPng(page);
@@ -1043,6 +1100,35 @@ test.describe("on a phone", () => {
     expect(x).toBeLessThan(stage.x + stage.width);
     expect(y).toBeGreaterThan(stage.y);
     expect(y).toBeLessThan(stage.y + stage.height);
+  });
+
+  test("selects several items by tapping, and moves them together", async ({ page }) => {
+    const tap = async (x: number, y: number) => {
+      const point = await stagePoint(page, x, y);
+      await page.touchscreen.tap(point.x, point.y);
+    };
+    await page.getByRole("button", { name: "Select several" }).tap();
+    await tap(170, 80);
+    await tap(400, 90);
+    await tap(640, 80);
+    await tap(640, 80);
+    // Beside the items, which keeps the selection.
+    await tap(60, 300);
+    await expect(selected(page)).toHaveCount(2);
+
+    await touchDrag(page, [
+      { from: await stagePoint(page, 170, 80), to: await stagePoint(page, 170, 180) },
+    ]);
+    const amp = await item(page, "Guitar amp").locator("> g").getAttribute("transform");
+    const drums = await item(page, "Drum kit").locator("> g").getAttribute("transform");
+    const getY = (transform: string | null) => Number(transform!.split(/[ )]/)[1]);
+    expect(getY(amp)).toBeGreaterThan(150);
+    expect(getY(drums)).toBe(getY(amp) + 10);
+
+    await page.getByRole("button", { name: "Done", exact: true }).tap();
+    await expect(selected(page)).toHaveCount(0);
+    await tap(640, 80);
+    await expect(labelField(page)).toHaveValue("Bass amp");
   });
 
   test("zooms with two fingers without moving the item under them", async ({ page }) => {
