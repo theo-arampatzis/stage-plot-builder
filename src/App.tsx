@@ -7,7 +7,7 @@ import Icon from "./Icon";
 import PlotsDialog from "./PlotsDialog";
 import SelectionBar from "./SelectionBar";
 import StageCanvas from "./StageCanvas";
-import StageSizeControls from "./StageSizeControls";
+import StageControls from "./StageControls";
 import TemplatesDialog from "./TemplatesDialog";
 import TopBar from "./TopBar";
 import ZoomControls from "./ZoomControls";
@@ -31,13 +31,14 @@ import {
   reorderItem,
   resizeStage,
   rotateItem,
+  toggleAudience,
   toggleItemLabel,
   turnItem,
   type ItemTurn,
 } from "./stageEditing";
 import { findOpenPosition, type StagePosition } from "./stageGeometry";
 import { createStageHistory, stageHistoryReducer } from "./stageHistory";
-import { emptyPlot, getCopyName, type StagePlot, type StageSize } from "./stagePlot";
+import { emptyPlot, getCopyName, type AudienceSide, type StagePlot, type StageSize } from "./stagePlot";
 import {
   deletePlot,
   loadCurrentPlot,
@@ -115,7 +116,7 @@ export default function App() {
   });
   const view = useStageView({
     svg: stage,
-    stage: plot.stage,
+    plot,
     onPinchStart() {
       cancelEquipmentDrag();
       cancelHandleDrag();
@@ -198,6 +199,10 @@ export default function App() {
 
   function changeStageSize(size: StageSize) {
     dispatch({ type: "change", update: (plot) => resizeStage(plot, size) });
+  }
+
+  function changeAudience(side: AudienceSide) {
+    dispatch({ type: "change", update: (plot) => toggleAudience(plot, side) });
   }
 
   function duplicateEquipment(id: string) {
@@ -333,7 +338,11 @@ export default function App() {
   function applyTemplate(template: StagePlot) {
     dispatch({
       type: "change",
-      update: ({ name }) => ({ ...template, name: name.trim() ? name : template.name }),
+      update: ({ name, audience }) => ({
+        ...template,
+        ...(audience && { audience }),
+        name: name.trim() ? name : template.name,
+      }),
     });
     view.showAll();
     return true;
@@ -437,7 +446,11 @@ export default function App() {
           ) : (
             <div className="selection-bar">
               <p>Select an item on the stage to edit it.</p>
-              <StageSizeControls stage={plot.stage} onResize={changeStageSize} />
+              <StageControls
+                plot={plot}
+                onResize={changeStageSize}
+                onToggleAudience={changeAudience}
+              />
             </div>
           )}
           {exportFailed && (

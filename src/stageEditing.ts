@@ -7,7 +7,7 @@ import {
   snapStep,
   type StagePosition,
 } from "./stageGeometry";
-import type { StagePlot, StageSize } from "./stagePlot";
+import { audienceSides, type AudienceSide, type StagePlot, type StageSize } from "./stagePlot";
 
 export const rotationStep = 15;
 
@@ -130,6 +130,13 @@ export function getOverlaps({ stage, items }: StagePlot, item: StageItem) {
     above: items.slice(index + 1).some((other) => doItemsOverlap(item, other, stage)),
     below: items.slice(0, index).some((other) => doItemsOverlap(item, other, stage)),
   };
+}
+
+/** Adds an audience on one more side of the stage, or removes it. */
+export function toggleAudience(plot: StagePlot, side: AudienceSide): StagePlot {
+  const { audience = [], ...rest } = plot;
+  const sides = audienceSides.filter((other) => audience.includes(other) !== (other === side));
+  return { ...rest, ...(sides.length > 0 && { audience: sides }) };
 }
 
 /** Changes the stage size, keeping the layout in the middle and every item on the stage. */

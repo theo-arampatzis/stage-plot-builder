@@ -8,6 +8,7 @@ import {
   reorderItem,
   resizeStage,
   rotateItem,
+  toggleAudience,
   toggleItemLabel,
 } from "./stageEditing";
 import { clampToStage, getItemBox } from "./stageGeometry";
@@ -103,6 +104,16 @@ describe("layers", () => {
     expect(getOverlaps(plot, mic)).toEqual({ above: true, below: false });
     expect(getOverlaps(plot, near)).toEqual({ above: false, below: true });
     expect(getOverlaps(plot, keys)).toEqual({ above: false, below: false });
+  });
+});
+
+describe("toggleAudience", () => {
+  it("adds sides in a fixed order, and removes them again", () => {
+    const both = toggleAudience(toggleAudience(emptyPlot, "right"), "left");
+    expect(both.audience).toEqual(["left", "right"]);
+    const none = toggleAudience(toggleAudience(both, "left"), "right");
+    expect(none).toEqual(emptyPlot);
+    expect(none).not.toHaveProperty("audience");
   });
 });
 

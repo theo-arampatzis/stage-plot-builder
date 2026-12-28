@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createChannels, editChannel } from "./channels";
 import type { StageItem } from "./equipment";
-import { emptyPlot, type StagePlot } from "./stagePlot";
+import { emptyPlot, type AudienceSide, type StagePlot } from "./stagePlot";
 import {
   deletePlot,
   loadCurrentPlot,
@@ -49,6 +49,7 @@ describe("stage storage", () => {
       name: "Summer tour",
       stage: { width: 1000, height: 650 },
       channelsHidden: true,
+      audience: ["left", "back"] satisfies AudienceSide[],
     };
     saveCurrentPlot("a", plot);
     expect(loadPlot()).toEqual(plot);
@@ -77,6 +78,11 @@ describe("stage storage", () => {
   ])("falls back to an empty stage for %s", (_, value) => {
     stored.set(storageKey, value);
     expect(loadPlot()).toBe(emptyPlot);
+  });
+
+  it("leaves out sides that don't exist", () => {
+    stored.set(storageKey, JSON.stringify({ stage, items: [mic], audience: ["right", "top"] }));
+    expect(loadPlot().audience).toEqual(["right"]);
   });
 
   it("puts items that were resized back to their real size", () => {

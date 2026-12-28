@@ -6,7 +6,13 @@ import {
 } from "./channels";
 import { equipmentKinds, type EquipmentKind, type StageItem } from "./equipment";
 import { clampToStage } from "./stageGeometry";
-import { emptyPlot, stageSizeLimits, type StagePlot, type StageSize } from "./stagePlot";
+import {
+  audienceSides,
+  emptyPlot,
+  stageSizeLimits,
+  type StagePlot,
+  type StageSize,
+} from "./stagePlot";
 
 // Every plot has its own key, so two open tabs don't overwrite each other's plots.
 const plotKeyPrefix = "stage-plot-builder:plots:v4:";
@@ -129,12 +135,14 @@ function readItem(saved: StageItem & { scale?: unknown }, stage: StageSize): Sta
 function parsePlot(saved: unknown): StagePlot | null {
   if (!isRecord(saved)) return null;
 
-  const { name, stage, items, channels, channelsHidden } = saved;
+  const { name, stage, audience, items, channels, channelsHidden } = saved;
   if (!isStageSize(stage) || !Array.isArray(items) || !items.every(isStageItem)) return null;
 
+  const sides = audienceSides.filter((side) => Array.isArray(audience) && audience.includes(side));
   return {
     name: typeof name === "string" ? name : "",
     stage,
+    ...(sides.length > 0 && { audience: sides }),
     items: items.map((item) => readItem(item, stage)),
     channels: readChannels(channels, items),
     ...(channelsHidden === true && { channelsHidden }),

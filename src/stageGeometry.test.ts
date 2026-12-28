@@ -70,9 +70,18 @@ describe("getEquipmentPosition", () => {
 describe("getStageViewBox", () => {
   it("leaves room for the caption around a narrow stage", () => {
     const narrow = { width: 300, height: 1200 };
-    const view = getStageViewBox(narrow);
+    const view = getStageViewBox({ stage: narrow });
     expect(view.width).toBeGreaterThan(300 * getTextScale(narrow));
     expect(view.x + view.width / 2).toBe(150);
+  });
+
+  it("makes room on the sides with an audience only", () => {
+    const front = getStageViewBox({ stage });
+    const view = getStageViewBox({ stage, audience: ["left", "back"] });
+    expect(view.x).toBeLessThan(front.x);
+    expect(view.y).toBeLessThan(front.y);
+    expect(view.x + view.width).toBe(front.x + front.width);
+    expect(view.y + view.height).toBe(front.y + front.height);
   });
 });
 

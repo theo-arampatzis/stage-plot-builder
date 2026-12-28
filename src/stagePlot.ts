@@ -4,9 +4,15 @@ import type { StageItem } from "./equipment";
 /** Width and depth in centimetres. */
 export type StageSize = { width: number; height: number };
 
+/** The sides that can have an audience too, as seen on the plot. The front always has one. */
+export const audienceSides = ["left", "back", "right"] as const;
+export type AudienceSide = (typeof audienceSides)[number];
+
 export type StagePlot = {
   name: string;
   stage: StageSize;
+  /** In the order of `audienceSides`. */
+  audience?: AudienceSide[];
   items: StageItem[];
   channels: Channel[];
   /** Leaves the channel list out of the downloaded files. */

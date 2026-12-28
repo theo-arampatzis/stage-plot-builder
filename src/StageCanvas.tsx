@@ -2,6 +2,7 @@ import type { RefObject } from "react";
 import { equipment, getItemName } from "./equipment";
 import SelectionFrame from "./SelectionFrame";
 import {
+  getAudienceCaption,
   getItemBox,
   getLabelScale,
   getTextScale,
@@ -36,7 +37,7 @@ type StageCanvasProps = Pick<
 
 export default function StageCanvas({
   svg,
-  plot: { stage, items },
+  plot: { stage, audience = [], items },
   isGridOn,
   selectedId,
   draggedId,
@@ -90,6 +91,20 @@ export default function StageCanvas({
       >
         {stage.width / 100} × {stage.height / 100} m
       </text>
+      {audience.map((side) => {
+        const { x, y, rotation, fontSize } = getAudienceCaption(side, stage);
+        return (
+          <text
+            key={side}
+            className="stage-caption"
+            transform={`translate(${x} ${y}) rotate(${rotation})`}
+            textAnchor="middle"
+            fontSize={fontSize}
+          >
+            Audience
+          </text>
+        );
+      })}
       {items.map((item) => {
         const { id, kind, x, y, label, rotation = 0, labelHidden } = item;
         const { Art, box } = equipment[kind];

@@ -1,5 +1,5 @@
 import { equipment, type StageItem } from "./equipment";
-import type { StagePlot, StageSize } from "./stagePlot";
+import type { AudienceSide, StagePlot, StageSize } from "./stagePlot";
 
 // One SVG unit is one centimetre. The stage's top-left corner is at 0, 0.
 
@@ -31,33 +31,63 @@ export function getLabelScale(stage: StageSize) {
 // Keeps the texts readable around a narrow stage. For an 8 × 5 m stage.
 const minViewWidth = 330;
 
-/** The exported image: the stage with space around it for its border and caption. */
-export function getStageViewBox(stage: StageSize) {
-  const scale = getTextScale(stage);
-  const width = Math.max(stage.width + 100 * scale, minViewWidth * scale);
-  return {
-    x: (stage.width - width) / 2,
-    y: -25 * scale,
-    width,
-    height: stage.height + 100 * scale,
-  };
-}
-
 /** Whether the caption leaves no room beside it, so the stage's size goes on a second line. */
 export function isNarrowStage(stage: StageSize) {
   return stage.width < 350 * getTextScale(stage);
 }
 
-/** The whole stage on the screen, with smaller margins than the image to show it larger. */
-export function getScreenView(stage: StageSize) {
+/** Distance from the edge of an 8 × 5 m stage to the word "Audience" beside it or behind it. */
+const audienceGap = 20;
+const audienceSpace = 55;
+const captionFontSize = 24;
+
+type StageSurroundings = Pick<StagePlot, "stage" | "audience">;
+
+/** The stage with some space around it, and more on the sides that have an audience. */
+function getView(
+  { stage, audience = [] }: StageSurroundings,
+  margins: { side: number; back: number; front: number },
+) {
   const scale = getTextScale(stage);
-  const width = Math.max(stage.width + 20 * scale, minViewWidth * scale);
+  const narrow = (minViewWidth * scale - stage.width) / 2;
+  const getSpace = (side: AudienceSide, margin: number) =>
+    Math.max(margin, audience.includes(side) ? audienceSpace : 0) * scale;
+  const left = Math.max(getSpace("left", margins.side), narrow);
+  const right = Math.max(getSpace("right", margins.side), narrow);
+  const back = getSpace("back", margins.back);
+
   return {
-    x: (stage.width - width) / 2,
-    y: -10 * scale,
-    width,
-    height: stage.height + (isNarrowStage(stage) ? 88 : 70) * scale,
+    x: -left,
+    y: -back,
+    width: left + stage.width + right,
+    height: back + stage.height + margins.front * scale,
   };
+}
+
+/** The exported image: the stage with space around it for its border and captions. */
+export function getStageViewBox(plot: StageSurroundings) {
+  // Keeps a caption at the back apart from the plot's name above it.
+  const back = plot.audience?.includes("back") ? audienceSpace + 20 : 25;
+  return getView(plot, { side: 50, back, front: isNarrowStage(plot.stage) ? 95 : 75 });
+}
+
+/** The whole stage on the screen, with smaller margins than the image to show it larger. */
+export function getScreenView(plot: StageSurroundings) {
+  return getView(plot, { side: 10, back: 10, front: isNarrowStage(plot.stage) ? 78 : 60 });
+}
+
+/** Where the word "Audience" goes on a side. Its baseline is always towards the stage. */
+export function getAudienceCaption(side: AudienceSide, stage: StageSize) {
+  const { width, height } = stage;
+  const scale = getTextScale(stage);
+  const gap = audienceGap * scale;
+  const place = {
+    left: { x: -gap, y: height / 2, rotation: -90, length: height },
+    back: { x: width / 2, y: -gap, rotation: 0, length: width },
+    right: { x: width + gap, y: height / 2, rotation: 90, length: height },
+  }[side];
+  // Smaller beside a shallow stage, so the word isn't longer than the side.
+  return { ...place, fontSize: Math.min(captionFontSize * scale, place.length / 5) };
 }
 
 export function getSvgPosition(

@@ -31,6 +31,7 @@ function isSamePlot(a: StagePlot, b: StagePlot) {
     a.name === b.name &&
     a.stage.width === b.stage.width &&
     a.stage.height === b.stage.height &&
+    hasSameEntries(a.audience ?? [], b.audience ?? []) &&
     !a.channelsHidden === !b.channelsHidden &&
     hasSameEntries(a.items, b.items) &&
     hasSameEntries(a.channels, b.channels)

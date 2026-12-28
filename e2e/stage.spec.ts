@@ -598,6 +598,29 @@ test("changes the stage size, and exports it", async ({ page }) => {
   await expect(page.getByLabel("Stage width")).toHaveValue("1200");
 });
 
+test("adds an audience on more sides, also in the image", async ({ page }) => {
+  const captions = page.locator(".stage-caption", { hasText: "Audience" });
+  const left = page.getByRole("button", { name: "Audience on the left" });
+  await expect(captions).toHaveCount(1);
+  await showChannels(page);
+  await page.getByLabel("Include in downloads").uncheck();
+  const front = await exportPng(page);
+
+  await left.click();
+  await page.getByRole("button", { name: "Audience at the back" }).click();
+  await expect(captions).toHaveCount(3);
+  await expect(left).toHaveAttribute("aria-pressed", "true");
+  const more = await exportPng(page);
+  expect(more.readUInt32BE(20)).toBeGreaterThan(front.readUInt32BE(20));
+
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(captions).toHaveCount(2);
+  await page.reload();
+  await expect(captions).toHaveCount(2);
+  await left.click();
+  await expect(captions).toHaveCount(1);
+});
+
 test("names the plot, and adds the name to the image", async ({ page }) => {
   const name = page.getByLabel("Plot name");
   const unnamed = await exportPng(page);
@@ -628,7 +651,7 @@ test("finishes a name with Enter", async ({ page }) => {
 });
 
 test("edits an item using only the keyboard", async ({ page, browserName }) => {
-  await page.getByLabel("Stage depth").focus();
+  await page.getByRole("button", { name: "Audience on the right" }).focus();
   // On a Mac, Safari skips some controls with Tab unless Option is held.
   const needsOption = browserName === "webkit" && process.platform === "darwin";
   await page.keyboard.press(needsOption ? "Alt+Tab" : "Tab");

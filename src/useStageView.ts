@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent, type RefObject } from "react";
 import { getScreenView, getSvgPosition, type StagePosition } from "./stageGeometry";
-import type { StageSize } from "./stagePlot";
+import type { StagePlot } from "./stagePlot";
 import { getViewWithPoint, getVisibleArea, limitZoom, type StageView } from "./stageView";
 
 type ViewGesture = {
@@ -14,7 +14,7 @@ type ViewGesture = {
 
 type StageViewOptions = {
   svg: RefObject<SVGSVGElement | null>;
-  stage: StageSize;
+  plot: StagePlot;
   /** Two fingers zoom, so anything the first one was dragging has to stop. */
   onPinchStart: () => void;
   onTapEmpty: () => void;
@@ -27,7 +27,7 @@ function isOnItem(target: EventTarget) {
 }
 
 /** Zooming with two fingers or buttons, and moving around by dragging the empty stage. */
-export function useStageView({ svg, stage, onPinchStart, onTapEmpty }: StageViewOptions) {
+export function useStageView({ svg, plot, onPinchStart, onTapEmpty }: StageViewOptions) {
   const [screen, setScreen] = useState({ width: 0, height: 0 });
   const [view, setView] = useState<StageView>({ zoom: 1, x: 0, y: 0 });
   const pointers = useRef(new Map<number, StagePosition>());
@@ -44,7 +44,7 @@ export function useStageView({ svg, stage, onPinchStart, onTapEmpty }: StageView
     return () => observer.disconnect();
   }, [svg]);
 
-  const whole = getScreenView(stage);
+  const whole = getScreenView(plot);
   const isReady = screen.width > 0 && screen.height > 0;
   const area = isReady ? getVisibleArea(whole, screen, view) : null;
 

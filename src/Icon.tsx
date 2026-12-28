@@ -17,11 +17,14 @@ const iconPaths = {
   channels: "M4.5 6h.01M9 6h11M4.5 12h.01M9 12h11M4.5 18h.01M9 18h11",
   done: "M5 12.5l4.5 4.5L19 7.5",
   grid: "M4 4h16v16H4zM9.33 4v16M14.67 4v16M4 9.33h16M4 14.67h16",
+  audienceLeft: "M9 5h11v14H9zM4.5 5v14",
+  audienceBack: "M4 9.5h16v10H4zM4 5h16",
+  audienceRight: "M4 5h11v14H4zM19.5 5v14",
   label: "M4 12V5h7l9 9-7 7zM8.2 9.2h.01",
   labelOff: "M4 12V5h7l9 9-7 7zM8.2 9.2h.01M20 4L4 20",
 };
 
-// Layering icons: the filled square is the selected item.
+// The selected item on the layering icons.
 const filledPaths: Partial<Record<keyof typeof iconPaths, string>> = {
   toFront: "M4 4h11v11H4z",
   toBack: "M4 4h11v5H9v6H4z",

@@ -53,7 +53,7 @@ export function hasChannelList({ channels, channelsHidden }: StagePlot) {
 export function createStageSvg(stage: SVGSVGElement, plot: StagePlot) {
   const svg = stage.cloneNode(true) as SVGSVGElement;
   // The whole stage, however far the screen is zoomed in.
-  const view = getStageViewBox(plot.stage);
+  const view = getStageViewBox(plot);
   svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.width} ${view.height}`);
   addTitle(svg, plot.name, getTextScale(plot.stage));
   for (const part of svg.querySelectorAll(".stage-grid, .selection-frame")) part.remove();
