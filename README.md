@@ -89,6 +89,7 @@ The app is built with React, TypeScript and Vite. React is its only runtime depe
 | [`StageCanvas.tsx`](src/StageCanvas.tsx) | The SVG stage and its items |
 | [`EquipmentPalette.tsx`](src/EquipmentPalette.tsx) | Equipment list with categories and search |
 | [`SelectionBar.tsx`](src/SelectionBar.tsx) | Controls for the selected item |
+| [`MoreMenu.tsx`](src/MoreMenu.tsx) | Stage settings on phones |
 | [`ChannelList.tsx`](src/ChannelList.tsx) | The editable channel list |
 | [`PlotsDialog.tsx`](src/PlotsDialog.tsx) | The window with all saved plots |
 | [`TemplatesDialog.tsx`](src/TemplatesDialog.tsx) | The window with all templates |

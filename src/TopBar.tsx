@@ -1,10 +1,18 @@
 import DownloadMenu, { type DownloadFormat } from "./DownloadMenu";
 import { finishOnEnter } from "./finishOnEnter";
 import Icon from "./Icon";
-import { plotNameMaxLength } from "./stagePlot";
+import MoreMenu from "./MoreMenu";
+import {
+  plotNameMaxLength,
+  type AudienceSide,
+  type StagePlot,
+  type StageSize,
+} from "./stagePlot";
 
 type TopBarProps = {
-  plotName: string;
+  plot: StagePlot;
+  /** Phones have the panels elsewhere, and a menu for what is only set once in a while. */
+  isPhone: boolean;
   isPanelOpen: boolean;
   isGridOn: boolean;
   isExporting: boolean;
@@ -19,11 +27,14 @@ type TopBarProps = {
   onUndo: () => void;
   onRedo: () => void;
   onClear: () => void;
+  onResize: (stage: StageSize) => void;
+  onToggleAudience: (side: AudienceSide) => void;
   onExport: (format: DownloadFormat) => void;
 };
 
 export default function TopBar({
-  plotName,
+  plot,
+  isPhone,
   isPanelOpen,
   isGridOn,
   isExporting,
@@ -38,21 +49,25 @@ export default function TopBar({
   onUndo,
   onRedo,
   onClear,
+  onResize,
+  onToggleAudience,
   onExport,
 }: TopBarProps) {
   return (
     <header className="top-bar">
-      <button
-        type="button"
-        className="icon-button panel-toggle"
-        aria-label="Side panel"
-        title={isPanelOpen ? "Hide the panel" : "Show the panel"}
-        aria-expanded={isPanelOpen}
-        aria-controls="side-panel"
-        onClick={onTogglePanel}
-      >
-        <Icon name="panel" />
-      </button>
+      {!isPhone && (
+        <button
+          type="button"
+          className="icon-button panel-toggle"
+          aria-label="Side panel"
+          title={isPanelOpen ? "Hide the panel" : "Show the panel"}
+          aria-expanded={isPanelOpen}
+          aria-controls="side-panel"
+          onClick={onTogglePanel}
+        >
+          <Icon name="panel" />
+        </button>
+      )}
       <h1>Stage Plot Builder</h1>
       <div className="plot-title">
         <button type="button" aria-label="My plots" title="My plots" onClick={onOpenPlots}>
@@ -62,7 +77,7 @@ export default function TopBar({
         <input
           aria-label="Plot name"
           placeholder="Name this plot"
-          value={plotName}
+          value={plot.name}
           maxLength={plotNameMaxLength}
           onChange={(event) => onRenamePlot(event.currentTarget.value)}
           enterKeyHint="done"
@@ -71,16 +86,18 @@ export default function TopBar({
         />
       </div>
       <div className="top-bar-actions">
-        <button
-          type="button"
-          className="icon-button"
-          aria-label="Grid"
-          title={isGridOn ? "Turn off the grid and snapping" : "Turn on the grid and snapping"}
-          aria-pressed={isGridOn}
-          onClick={onToggleGrid}
-        >
-          <Icon name="grid" />
-        </button>
+        {!isPhone && (
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Grid"
+            title={isGridOn ? "Turn off the grid and snapping" : "Turn on the grid and snapping"}
+            aria-pressed={isGridOn}
+            onClick={onToggleGrid}
+          >
+            <Icon name="grid" />
+          </button>
+        )}
         <button
           type="button"
           className="icon-button"
@@ -101,18 +118,29 @@ export default function TopBar({
         >
           <Icon name="redo" />
         </button>
-        <button
-          type="button"
-          aria-disabled={!canClear}
-          onClick={() => {
-            if (canClear) onClear();
-          }}
-        >
-          <span>
-            Clear<span className="clear-text"> stage</span>
-          </span>
-        </button>
+        {!isPhone && (
+          <button
+            type="button"
+            aria-disabled={!canClear}
+            onClick={() => {
+              if (canClear) onClear();
+            }}
+          >
+            Clear stage
+          </button>
+        )}
         <DownloadMenu isBusy={isExporting} onDownload={onExport} />
+        {isPhone && (
+          <MoreMenu
+            plot={plot}
+            isGridOn={isGridOn}
+            canClear={canClear}
+            onResize={onResize}
+            onToggleAudience={onToggleAudience}
+            onToggleGrid={onToggleGrid}
+            onClear={onClear}
+          />
+        )}
       </div>
     </header>
   );

@@ -313,10 +313,6 @@
   font-size: 0.875rem;
 }
 
-.phone-actions {
-  display: none;
-}
-
 .channel-panel {
   display: flex;
   flex: 1;
@@ -783,6 +779,17 @@
   gap: 0.5rem;
 }
 
+/* Without room beside the captions, they go below the stage instead of over it. */
+@container stage-area (max-width: 820px) {
+  .stage-frame {
+    margin-bottom: 2.75rem;
+  }
+
+  .stage-tools {
+    bottom: -2.75rem;
+  }
+}
+
 .app .select-button[aria-pressed='true'] {
   border-color: var(--accent);
   background: var(--accent-bg);
@@ -1050,10 +1057,103 @@
 }
 
 /* Upright phones: everything fits on one screen, with the equipment in a drawer at the bottom. */
+.stage-settings,
+.phone-actions {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.more-menu {
+  position: relative;
+}
+
+.more-menu > button .icon {
+  stroke-width: 3;
+}
+
+.stage-settings {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + 0.375rem);
+  right: 0;
+  gap: 0.75rem;
+  width: 19rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.18);
+  font-size: 0.875rem;
+}
+
+.stage-settings[hidden] {
+  display: none;
+}
+
+.stage-settings .stage-controls {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.stage-settings label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-transform: capitalize;
+}
+
+.stage-settings .audience-controls {
+  flex: 1 0 100%;
+}
+
+.stage-settings .audience-controls > span {
+  margin-right: auto;
+}
+
+.stage-settings-actions {
+  display: flex;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.app .stage-settings-actions button {
+  flex: 1;
+}
+
+.app .stage-settings-actions button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.phone-actions {
+  grid-template-columns: 1fr 1fr;
+}
+
+/* The dock is the box around them. */
+.phone-dock .selection-bar {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.stage-settings .wide-bar-only,
+.phone-dock .wide-bar-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 @media (max-width: 720px) and (min-height: 541px), (max-width: 720px) and (max-aspect-ratio: 4/3) {
   .top-bar {
-    flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.375rem;
+    padding: 0.5rem;
   }
 
   .top-bar h1 {
@@ -1064,24 +1164,39 @@
     clip-path: inset(50%);
   }
 
-  .app .panel-toggle {
-    display: none;
+  .top-bar-actions {
+    gap: 0.375rem;
   }
 
-  .top-bar-actions {
-    flex: 1 0 100%;
+  .plot-title {
+    flex: 1;
     gap: 0.375rem;
     margin: 0;
   }
 
-  .top-bar-actions > button:nth-last-child(2) {
-    margin-left: auto;
+  .app .plot-title button,
+  .app .download-menu > button {
+    width: 2.25rem;
+    padding: 0;
   }
 
-  .plot-title {
-    flex: 1 0 100%;
-    order: 1;
-    margin: 0;
+  /* Still read out by screen readers. */
+  .download-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /* Against the edge of the screen, and not of its button. */
+  .download-menu {
+    position: static;
+  }
+
+  .download-formats {
+    top: 3rem;
+    right: 0.5rem;
   }
 
   .workspace {
@@ -1097,7 +1212,6 @@
   }
 
   /* The stage uses the full width of the screen. */
-  .selection-bar,
   .error-message {
     margin: 0 0.5rem;
   }
@@ -1106,13 +1220,13 @@
     left: 0.5rem;
   }
 
-  .stage-frame {
-    min-height: 10rem;
+  /* The drawer needs the space, and has no zoom buttons above it. */
+  .panel-open .stage-frame {
+    margin-bottom: 0;
   }
 
-  /* The drawer needs the space. "Done" brings the bar back for the item just added. */
-  .panel-open .selection-bar {
-    display: none;
+  .stage-frame {
+    min-height: 10rem;
   }
 
   .side-panel {
@@ -1195,17 +1309,62 @@
     height: 3.25rem;
   }
 
-  .phone-actions {
-    display: flex;
+  .phone-dock {
+    display: grid;
     flex: none;
     order: 2;
-    gap: 0.5rem;
-    padding: 0.5rem 0.75rem;
+    padding: 0.5rem;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .app .phone-dock > .primary-button {
+    min-height: 2.75rem;
+  }
+
+  .phone-dock .selection-bar {
+    height: 4.875rem;
   }
 
   .app .phone-actions button {
-    flex: 1 0 auto;
     min-height: 2.75rem;
+  }
+
+  /* These buttons are lower than the editing tools. The space in between goes to the buttons
+     above them, so the stage stays in place. */
+  .workspace:has(.phone-actions) .stage-area {
+    padding-bottom: 2.625rem;
+  }
+
+  .workspace:has(.phone-actions) .stage-tools {
+    bottom: -4.875rem;
+  }
+
+  .phone-dock .selection-bar {
+    flex-wrap: wrap;
+    align-content: space-between;
+    gap: 0.375rem;
+  }
+
+  .phone-dock .selection-bar > label {
+    flex: 1 1 0;
+  }
+
+  .phone-dock .selection-actions,
+  .phone-dock .group-bar > p {
+    flex: 1 0 100%;
+  }
+
+  .phone-dock .selection-actions button:last-child {
+    margin-left: auto;
+  }
+
+  .phone-dock .characters {
+    position: fixed;
+    top: auto;
+    right: 0.5rem;
+    bottom: 6.25rem;
+    left: auto;
   }
 }
 
@@ -1228,11 +1387,26 @@
   }
 
   .panel-tabs {
-    padding-top: 0;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0 0.5rem;
   }
 
   .app .panel-tabs button {
-    min-height: 2.25rem;
+    min-width: 0;
+    min-height: 2.5rem;
+    padding: 0 0.25rem;
+  }
+
+  .app .panel-tabs .primary-button {
+    flex: none;
+    min-height: 2rem;
+    margin-left: 0.25rem;
+    padding: 0 0.625rem;
+    border: 0;
+    border-radius: 8px;
+    background: var(--accent);
+    color: var(--accent-text);
   }
 
   /* The list covers the stage, which stays in place behind it. */
@@ -1247,149 +1421,118 @@
   }
 
   .stage-area {
-    flex-direction: row;
-    gap: 0.5rem;
     padding: 0.5rem;
   }
 
-  .stage-area .selection-bar {
+  /* The buttons are in the dock. */
+  .stage-frame {
+    margin-bottom: 0;
+  }
+
+  .phone-dock {
+    display: flex;
     flex: none;
-    flex-wrap: wrap;
-    order: 1;
-    align-content: flex-start;
+    flex-direction: column;
     gap: 0.5rem;
-    width: 9.5rem;
-    min-height: 0;
+    width: 10.5rem;
     padding: 0.5rem;
+    border-left: 1px solid var(--border);
+    background: var(--bg);
     overflow-y: auto;
   }
 
-  .stage-area .selection-bar > label,
-  .stage-area .stage-controls {
+  .app .phone-actions button {
+    min-height: 2.75rem;
+    padding: 0 0.5rem;
+    white-space: nowrap;
+  }
+
+  .phone-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .phone-dock .selection-bar {
+    display: grid;
     flex: none;
-    width: 100%;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.375rem;
   }
 
-  .stage-area .wide-bar-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+  .phone-dock .selection-bar > * {
+    grid-column: 1 / -1;
   }
 
-  .stage-area .stage-controls {
-    flex-direction: column;
-    gap: 0.5rem;
+  .phone-dock .selection-actions {
+    display: contents;
   }
 
-  .stage-controls label {
-    justify-content: space-between;
-    text-transform: capitalize;
+  .phone-dock .selection-actions button {
+    grid-column: span 2;
+    width: auto;
   }
 
-  .audience-controls {
-    flex-wrap: wrap;
+  /* Delete and Done share the last row. */
+  .phone-dock .selection-actions button:not(.icon-button),
+  .phone-dock .selection-bar > .done-button {
+    grid-column: span 3;
+    padding: 0;
   }
 
-  .audience-controls > span {
-    flex: 1 0 100%;
+  .phone-dock .selection-bar > .done-button {
+    order: 1;
   }
 
-  .stage-area .item-size {
+  .phone-dock .item-size {
     justify-content: center;
-    width: 100%;
   }
 
-  .stage-area .character-menu,
-  .stage-area .character-button {
-    width: 100%;
+  .phone-dock .character-button {
+    flex: 1;
   }
 
-  /* Beside the bar, which would cut it off. */
-  .stage-area .characters {
+  /* Beside the tools, which would cut it off. */
+  .phone-dock .characters {
     position: fixed;
     top: 3.25rem;
-    right: 10.5rem;
+    right: 11rem;
     left: auto;
   }
 
-  .stage-area .selection-actions {
-    flex: none;
+  .phone-dock .stage-tools {
+    position: static;
     flex-wrap: wrap;
-    width: 100%;
-    margin: 0;
+    gap: 0.375rem;
+    margin-top: auto;
   }
 
-  .stage-area .selection-actions button:last-child {
-    flex: 1 0 100%;
-  }
-
-  .stage-area .group-bar .selection-actions button:not(.icon-button) {
-    flex: 1 0 100%;
-  }
-
-  /* Below the bar instead of over the stage. The stage area holds fixed elements in place. */
-  .stage-area .selection-bar {
-    margin-bottom: 3rem;
-  }
-
-  .stage-area .stage-tools {
-    position: fixed;
-    right: 0.5rem;
-    bottom: 0.5rem;
-    left: auto;
+  .phone-dock .zoom-controls {
+    flex: 1;
     justify-content: space-between;
-    width: 9.5rem;
-    gap: 0.25rem;
   }
 
-  .stage-area .zoom-controls .zoom-level {
-    width: 2.25rem;
+  .phone-dock .select-button {
+    flex: 1 0 100%;
   }
 
-  .stage-area .select-button {
+  .phone-dock .group-bar > p {
+    white-space: normal;
+  }
+}
+
+/* On the lowest screens, selecting several shares a row with the zoom, without its text. */
+@media (max-height: 350px) and (min-aspect-ratio: 4/3) {
+  .app .phone-dock .selection-bar + .stage-tools .zoom-level {
+    width: 2rem;
+    font-size: 0.75rem;
+  }
+
+  .phone-dock .selection-bar + .stage-tools .select-button {
+    flex: none;
     width: 2.25rem;
     padding: 0;
   }
 
-  .select-text {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
-  .panel-open .selection-bar {
-    display: none;
-  }
-
-  /* The bar for several items is hidden too, while the panel is open. */
-  .panel-open .stage-area .stage-tools {
-    width: auto;
-  }
-
-  .panel-open .stage-area .select-button {
-    display: none;
-  }
-
-  /* Upright, to fit beside the stage. */
-  .panel-open .stage-area .zoom-controls {
-    flex-direction: column-reverse;
-    align-items: center;
-    width: auto;
-  }
-
-  .app.panel-open .zoom-controls .zoom-level {
-    width: 100%;
-    font-size: 0.75rem;
-  }
-}
-
-/* The smallest phones have no room for the whole name, but screen readers still read it. */
-@media (max-width: 380px) {
-  .clear-text {
+  .phone-dock .selection-bar + .stage-tools .select-text {
     position: absolute;
     width: 1px;
     height: 1px;

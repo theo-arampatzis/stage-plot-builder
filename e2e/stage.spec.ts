@@ -1166,6 +1166,7 @@ test("uses a drawer for the equipment on a phone", async ({ page }) => {
   expect(height).toBeLessThanOrEqual(667);
 
   // The channel list covers the stage until it is closed.
+  await page.getByRole("button", { name: "Done" }).click();
   await showChannels(page);
   await expect(stage).toBeHidden();
   await expect(page.locator(".channel-list li")).toHaveCount(21);
@@ -1213,6 +1214,89 @@ test("zooms and moves around, and still exports the whole stage", async ({ page 
   await page.getByRole("button", { name: /show the whole stage$/ }).click();
   await expect.poll(async () => (await amp.boundingBox())!.width).toBeCloseTo(before.width, 0);
 });
+
+test("never covers the stage or its captions with buttons", async ({ page }) => {
+  const getCovered = () =>
+    page.evaluate(() => {
+      const buttons = [...document.querySelectorAll(".stage-tools > *")].map((element) =>
+        element.getBoundingClientRect(),
+      );
+      const parts = document.querySelectorAll(".stage-canvas > rect:first-child, .stage-caption");
+      return [...parts].filter((part) => {
+        const { left, right, top, bottom } = part.getBoundingClientRect();
+        return buttons.some(
+          (box) =>
+            left < box.right && right > box.left && top < box.bottom && bottom > box.top,
+        );
+      }).length;
+    });
+
+  const screens = [[373, 662], [360, 640], [670, 378], [740, 560], [1000, 700], [1280, 720]];
+  // A deep stage fills the height, and a wide one the width.
+  for (const stage of [{ width: 300, height: 1000 }, { width: 800, height: 500 }]) {
+    await page.evaluate((plot) => {
+      localStorage.clear();
+      localStorage.setItem("stage-plot-builder:plot:v3", JSON.stringify(plot));
+    }, { ...sampleBand, stage, items: sampleBand.items.slice(0, 1) });
+    for (const [width, height] of screens) {
+      await page.setViewportSize({ width, height });
+      await page.reload();
+      await expect(items(page)).toHaveCount(1);
+      await expect.poll(getCovered, `${width} x ${height}`).toBe(0);
+      const add = page.getByRole("button", { name: "Add equipment" });
+      if ((await add.count()) === 0) continue;
+      await add.click();
+      await expect.poll(getCovered, `${width} x ${height} with the panel`).toBe(0);
+    }
+  }
+});
+
+for (const [name, width, height] of [["upright", 407, 780], ["sideways", 800, 357], ["on a low screen", 640, 320]] as const) {
+  test(`shows what can be done now on a phone, ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.reload();
+    const getStage = () => page.locator(".stage-canvas").boundingBox();
+    const add = page.getByRole("button", { name: "Add equipment" });
+    const done = page.getByRole("button", { name: "Done", exact: true });
+    await expect(page.getByRole("button", { name: "Side panel" })).toHaveCount(0);
+    await expect(add).toBeVisible();
+    const before = await getStage();
+
+    // The editing tools take the place of the buttons, without moving the stage.
+    await clickStage(page, 170, 220);
+    await expect(labelField(page)).toHaveValue("Guitarist");
+    await expect(add).toHaveCount(0);
+    expect(await getStage()).toEqual(before);
+    await page.getByRole("button", { name: /^Character/ }).click();
+    await page.getByRole("button", { name: "Braids and headband, purple shirt" }).click();
+    await done.click();
+    await expect(selected(page)).toHaveCount(0);
+    expect(await getStage()).toEqual(before);
+
+    await add.click();
+    await card(page, "Cajón").click();
+    await expect(items(page)).toHaveCount(sampleSize + 1);
+    await done.click();
+    await expect(labelField(page)).toHaveValue("Cajón");
+    await done.click();
+    await page.getByRole("button", { name: /^Channels/ }).click();
+    await expect(page.locator(".channel-name").first()).toBeVisible();
+    await done.click();
+    await expect(add).toBeVisible();
+
+    // What is only set once in a while is in a menu, which stays open for the next setting.
+    await page.getByRole("button", { name: "Stage settings" }).click();
+    await page.getByLabel("Stage width").selectOption("10 m");
+    await page.getByRole("button", { name: "Audience on the left" }).click();
+    await expect(page.locator(".stage-caption").filter({ hasText: "Audience" })).toHaveCount(2);
+    await page.getByRole("button", { name: "Grid" }).click();
+    await expect(page.getByRole("button", { name: "Grid" })).toHaveAttribute("aria-pressed", "false");
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: "Clear stage" }).click();
+    await expect(items(page)).toHaveCount(0);
+    await expect(page.getByLabel("Stage width")).toBeHidden();
+  });
+}
 
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 407, height: 780 }, hasTouch: true });

@@ -57,6 +57,7 @@ import {
 } from "./stageStorage";
 import { templates } from "./templates";
 import { useEquipmentDrag } from "./useEquipmentDrag";
+import { useMediaQuery } from "./useMediaQuery";
 import { useSelection } from "./useSelection";
 import { useSelectionBox } from "./useSelectionBox";
 import { useShortcuts } from "./useShortcuts";
@@ -65,7 +66,8 @@ import { useTurnHandle } from "./useTurnHandle";
 import "./App.css";
 
 // Screens where the open equipment panel would cover most of the stage.
-const smallScreen = "(max-width: 720px), (max-height: 540px) and (min-aspect-ratio: 4/3)";
+const sidewaysPhone = "(max-height: 540px) and (min-aspect-ratio: 4/3)";
+const smallScreen = `(max-width: 720px), ${sidewaysPhone}`;
 
 /** Tells screen readers what an edit did. Leaves out the label, which is read while typing. */
 function describeItem({ kind, x, y, rotation = 0, size }: StageItem) {
@@ -104,6 +106,8 @@ export default function App() {
   const [isPanelOpen, setIsPanelOpen] = useState(
     () => !window.matchMedia(smallScreen).matches,
   );
+  const isPhone = useMediaQuery(smallScreen);
+  const isSideways = useMediaQuery(sidewaysPhone);
   const [panel, setPanel] = useState<"equipment" | "channels">("equipment");
   const [isGridOn, setIsGridOn] = useState(loadGridSetting);
   const [isExporting, setIsExporting] = useState(false);
@@ -400,12 +404,64 @@ export default function App() {
     setIsExporting(false);
   }
 
+  function finishEditing() {
+    // The button for this disappears, so the keyboard returns to the stage.
+    stage.current?.focus({ preventScroll: true });
+    selectOnly();
+  }
+
+  const editingBar = isGroup ? (
+    <GroupBar
+      count={selectedItems.length}
+      canRotate={{
+        left: rotateItems(plot, selectedIds, -rotationStep) !== plot,
+        right: rotateItems(plot, selectedIds, rotationStep) !== plot,
+      }}
+      onRotate={(degrees) => rotateEquipment(selectedIds, degrees)}
+      onDuplicate={() => duplicateEquipment(selectedIds)}
+      onDelete={() => removeEquipment(selectedIds)}
+      onDone={finishEditing}
+    />
+  ) : selectedItem ? (
+    <SelectionBar
+      item={selectedItem}
+      overlaps={getOverlaps(plot, selectedItem)}
+      onRename={renameEquipment}
+      onRenameEnd={() => dispatch({ type: "endGroup" })}
+      onChangeCharacter={changeEquipmentCharacter}
+      onResize={resizeEquipment}
+      onRotate={(id, degrees) => rotateEquipment([id], degrees)}
+      onDuplicate={(id) => duplicateEquipment([id])}
+      onReorder={reorderEquipment}
+      onToggleLabel={toggleEquipmentLabel}
+      onDelete={(id) => removeEquipment([id])}
+      onDone={isPhone ? finishEditing : undefined}
+    />
+  ) : null;
+
+  const stageTools = (
+    <div className="stage-tools">
+      <ZoomControls {...view} />
+      <button
+        type="button"
+        className="select-button"
+        title="Select several items. With a mouse, drag a box around them instead."
+        aria-pressed={isSelectingMany}
+        onClick={selection.toggleSelectingMany}
+      >
+        <Icon name="select" />
+        <span className="select-text">Select several</span>
+      </button>
+    </div>
+  );
+
   return (
     <div
       className={`app${isPanelOpen ? " panel-open" : ""}${isPanelOpen && panel === "channels" ? " channels-open" : ""}`}
     >
       <TopBar
-        plotName={plot.name}
+        plot={plot}
+        isPhone={isPhone}
         isPanelOpen={isPanelOpen}
         isGridOn={isGridOn}
         canUndo={history.past.length > 0}
@@ -419,6 +475,8 @@ export default function App() {
         onRedo={() => dispatch({ type: "redo" })}
         canClear={plot.items.length > 0 || plot.channels.length > 0}
         onClear={clearStage}
+        onResize={changeStageSize}
+        onToggleAudience={changeAudience}
         isExporting={isExporting}
         onExport={exportPlot}
       />
@@ -447,6 +505,11 @@ export default function App() {
               Channels
               <span className="count">{plot.channels.length}</span>
             </button>
+            {isSideways && (
+              <button type="button" className="primary-button" onClick={() => setIsPanelOpen(false)}>
+                Done
+              </button>
+            )}
           </div>
           {/* Stays in the page while hidden, to keep its search and category. */}
           <EquipmentPalette
@@ -469,37 +532,7 @@ export default function App() {
           )}
         </aside>
         <main className="stage-area">
-          {isGroup ? (
-            <GroupBar
-              count={selectedItems.length}
-              canRotate={{
-                left: rotateItems(plot, selectedIds, -rotationStep) !== plot,
-                right: rotateItems(plot, selectedIds, rotationStep) !== plot,
-              }}
-              onRotate={(degrees) => rotateEquipment(selectedIds, degrees)}
-              onDuplicate={() => duplicateEquipment(selectedIds)}
-              onDelete={() => removeEquipment(selectedIds)}
-              onDone={() => {
-                // This button disappears, so the keyboard returns to the stage.
-                stage.current?.focus({ preventScroll: true });
-                selectOnly();
-              }}
-            />
-          ) : selectedItem ? (
-            <SelectionBar
-              item={selectedItem}
-              overlaps={getOverlaps(plot, selectedItem)}
-              onRename={renameEquipment}
-              onRenameEnd={() => dispatch({ type: "endGroup" })}
-              onChangeCharacter={changeEquipmentCharacter}
-              onResize={resizeEquipment}
-              onRotate={(id, degrees) => rotateEquipment([id], degrees)}
-              onDuplicate={(id) => duplicateEquipment([id])}
-              onReorder={reorderEquipment}
-              onToggleLabel={toggleEquipmentLabel}
-              onDelete={(id) => removeEquipment([id])}
-            />
-          ) : (
+          {!isPhone && (editingBar ?? (
             <div className="selection-bar">
               <p>Select an item on the stage to edit it.</p>
               <StageControls
@@ -508,7 +541,7 @@ export default function App() {
                 onToggleAudience={changeAudience}
               />
             </div>
-          )}
+          ))}
           {exportFailed && (
             <p className="error-message" role="alert">
               The file couldn't be created. Please try again.
@@ -544,50 +577,44 @@ export default function App() {
                 </div>
               </div>
             )}
-            <div className="stage-tools">
-              <ZoomControls {...view} />
-              <button
-                type="button"
-                className="select-button"
-                title="Select several items. With a mouse, drag a box around them instead."
-                aria-pressed={isSelectingMany}
-                onClick={selection.toggleSelectingMany}
-              >
-                <Icon name="select" />
-                <span className="select-text">Select several</span>
-              </button>
-            </div>
+            {(!isPhone || (!isSideways && !isPanelOpen)) && stageTools}
           </div>
           <p className="visually-hidden" role="status">
             {isGroup && `${selectedItems.length} items selected`}
             {selectedItem && describeItem(selectedItem)}
           </p>
         </main>
-        {/* On upright phones, where the panel opens from the bottom. */}
-        <div className="phone-actions">
-          {isPanelOpen ? (
-            <button type="button" className="primary-button" onClick={() => setIsPanelOpen(false)}>
-              <Icon name="done" />
-              Done
-            </button>
-          ) : (
-            <>
-              <button
-                type="button"
-                className="primary-button"
-                onClick={() => openPanel("equipment")}
-              >
-                <Icon name="add" />
-                Add equipment
+        {/* On phones: what can be done now, below the stage or beside it. */}
+        {isPhone && !(isSideways && isPanelOpen) && (
+          <div className="phone-dock">
+            {isPanelOpen ? (
+              <button type="button" className="primary-button" onClick={() => setIsPanelOpen(false)}>
+                <Icon name="done" />
+                Done
               </button>
-              <button type="button" onClick={() => openPanel("channels")}>
-                <Icon name="channels" />
-                Channels
-                <span className="count">{plot.channels.length}</span>
-              </button>
-            </>
-          )}
-        </div>
+            ) : (
+              editingBar ?? (
+                <div className="phone-actions">
+                  <button
+                    type="button"
+                    className="primary-button"
+                    onClick={() => openPanel("equipment")}
+                  >
+                    <Icon name="add" />
+                    Add equipment
+                  </button>
+                  <button type="button" onClick={() => openPanel("channels")}>
+                    <Icon name="channels" />
+                    <span>
+                      Channels <span className="count">{plot.channels.length}</span>
+                    </span>
+                  </button>
+                </div>
+              )
+            )}
+            {isSideways && stageTools}
+          </div>
+        )}
       </div>
       {plots && (
         <PlotsDialog

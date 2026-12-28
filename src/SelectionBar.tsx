@@ -20,6 +20,8 @@ type SelectionBarProps = {
   onReorder: (id: string, place: "front" | "back") => void;
   onToggleLabel: (id: string) => void;
   onDelete: (id: string) => void;
+  /** On phones, where the other controls return after editing. */
+  onDone?: () => void;
 };
 
 export default function SelectionBar({
@@ -34,6 +36,7 @@ export default function SelectionBar({
   onReorder,
   onToggleLabel,
   onDelete,
+  onDone,
 }: SelectionBarProps) {
   const { id, label, labelHidden } = item;
   const actions = [
@@ -100,6 +103,11 @@ export default function SelectionBar({
         <CharacterMenu key={id} item={item} onChange={onChangeCharacter} />
       )}
       {item.kind === "custom" && <ItemSizeFields key={id} item={item} onResize={onResize} />}
+      {onDone && (
+        <button type="button" className="primary-button done-button" onClick={onDone}>
+          Done
+        </button>
+      )}
       {/* aria-disabled keeps the keyboard focus here after the button has done its work. */}
       <div className="selection-actions">
         {actions.map(({ key, name, title, icon, run, ...action }) => {

@@ -30,7 +30,7 @@ export default function DownloadMenu({ isBusy, onDownload }: DownloadMenuProps) 
         }}
       >
         <Icon name="download" />
-        {isBusy ? "Preparing…" : "Download"}
+        <span className="download-text">{isBusy ? "Preparing…" : "Download"}</span>
       </button>
       <div id="download-formats" className="download-formats" hidden={!isOpen}>
         {formats.map(({ id, name, text }) => (
