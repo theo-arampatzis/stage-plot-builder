@@ -3,12 +3,9 @@ import type { StageItem } from "./equipment";
 import {
   duplicateItem,
   getDraggedRotation,
-  getDraggedScale,
   getOverlaps,
   nudgeItem,
   reorderItem,
-  resetItemSize,
-  resizeItem,
   resizeStage,
   rotateItem,
   toggleItemLabel,
@@ -51,18 +48,7 @@ describe("rotateItem", () => {
   });
 });
 
-describe("item size", () => {
-  it("stays between half and double, and returns to the real size", () => {
-    const large = resizeItem(plotOf(mic), "mic", 5);
-    expect(large.items[0].scale).toBe(2);
-    expect(resizeItem(large, "mic", 0.1).items[0]).toBe(large.items[0]);
-    expect(resizeItem(plotOf(mic), "mic", -5).items[0].scale).toBe(0.5);
-    expect(resetItemSize(large, "mic").items[0].scale).toBe(1);
-    expect(resetItemSize(plotOf(mic), "mic").items[0]).toBe(mic);
-  });
-});
-
-describe("dragging the handles", () => {
+describe("dragging the turn handle", () => {
   const above = { x: 200, y: 150 };
 
   it("turns towards the pointer in steps", () => {
@@ -70,12 +56,6 @@ describe("dragging the handles", () => {
     expect(getDraggedRotation(mic, above, { x: 150, y: 200 }, 15)).toBe(270);
     expect(getDraggedRotation(mic, above, { x: 207, y: 150 }, 15)).toBe(15);
     expect(getDraggedRotation(mic, above, { x: 207, y: 150 }, 1)).toBe(8);
-  });
-
-  it("resizes with the distance from the item", () => {
-    expect(getDraggedScale(mic, above, { x: 200, y: 125 })).toBe(1.5);
-    expect(getDraggedScale({ ...mic, scale: 1.5 }, above, { x: 200, y: 160 })).toBe(1.2);
-    expect(getDraggedScale(mic, above, mic)).toBe(0.5);
   });
 });
 
@@ -90,7 +70,7 @@ describe("toggleItemLabel", () => {
 
 describe("duplicateItem", () => {
   it("copies everything but the id, next to the original", () => {
-    const original = { ...amp, rotation: 30, scale: 1.2, labelHidden: true };
+    const original = { ...amp, rotation: 30, labelHidden: true };
     const [first, copy] = duplicateItem(plotOf(original), "amp", "copy").items;
     expect(first).toBe(original);
     expect(copy).toEqual({ ...original, id: "copy", x: copy.x, y: copy.y });

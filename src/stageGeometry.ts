@@ -6,7 +6,7 @@ import type { StagePlot, StageSize } from "./stagePlot";
 export type StagePosition = { x: number; y: number };
 
 /** The parts of an item that decide how much space it takes. */
-export type ItemShape = Pick<StageItem, "kind" | "rotation" | "scale" | "labelHidden">;
+export type ItemShape = Pick<StageItem, "kind" | "rotation" | "labelHidden">;
 
 /** Grid lines are drawn at every step from the middle. Items also snap halfway between them. */
 export const gridStep = 50;
@@ -28,13 +28,13 @@ export function getLabelScale(stage: StageSize) {
   return scale > 1 ? Math.sqrt(scale) : scale;
 }
 
-// Width of the caption below an 8 × 5 m stage, with some space around it.
-const captionWidth = 330;
+// Keeps the texts readable around a narrow stage. For an 8 × 5 m stage.
+const minViewWidth = 330;
 
 /** The exported image: the stage with space around it for its border and caption. */
 export function getStageViewBox(stage: StageSize) {
   const scale = getTextScale(stage);
-  const width = Math.max(stage.width + 100 * scale, captionWidth * scale);
+  const width = Math.max(stage.width + 100 * scale, minViewWidth * scale);
   return {
     x: (stage.width - width) / 2,
     y: -25 * scale,
@@ -43,15 +43,15 @@ export function getStageViewBox(stage: StageSize) {
   };
 }
 
-/** Whether the caption fills the width, so the stage's size goes on a second line. */
+/** Whether the caption leaves no room beside it, so the stage's size goes on a second line. */
 export function isNarrowStage(stage: StageSize) {
-  return stage.width < 600 * getTextScale(stage);
+  return stage.width < 350 * getTextScale(stage);
 }
 
 /** The whole stage on the screen, with smaller margins than the image to show it larger. */
 export function getScreenView(stage: StageSize) {
   const scale = getTextScale(stage);
-  const width = Math.max(stage.width + 20 * scale, captionWidth * scale);
+  const width = Math.max(stage.width + 20 * scale, minViewWidth * scale);
   return {
     x: (stage.width - width) / 2,
     y: -10 * scale,
@@ -76,13 +76,9 @@ export function isInsideStage({ x, y }: StagePosition, stage: StageSize) {
   return x >= 0 && x <= stage.width && y >= 0 && y <= stage.height;
 }
 
-/** Edges of the artwork after resizing and rotation, measured from the item's position. */
-export function getItemBox({ kind, rotation = 0, scale = 1 }: ItemShape) {
-  const { box } = equipment[kind];
-  const left = box.left * scale;
-  const top = box.top * scale;
-  const right = box.right * scale;
-  const bottom = box.bottom * scale;
+/** Edges of the artwork after rotation, measured from the item's position. */
+export function getItemBox({ kind, rotation = 0 }: ItemShape) {
+  const { left, top, right, bottom } = equipment[kind].box;
   if (rotation === 0) return { left, top, right, bottom };
 
   const angle = (rotation * Math.PI) / 180;

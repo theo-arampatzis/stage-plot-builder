@@ -569,24 +569,6 @@
   font-size: 1rem;
 }
 
-.size-controls {
-  display: flex;
-  flex: none;
-}
-
-.app .size-button {
-  flex: none;
-  width: 3.25rem;
-  padding: 0;
-}
-
-/* Stays readable, because it also shows the size. */
-.app .size-button[aria-disabled='true'] {
-  opacity: 1;
-  border-color: transparent;
-  color: var(--text);
-}
-
 .stage-size {
   display: flex;
   gap: 1rem;
@@ -640,7 +622,7 @@
   }
 
   .selection-bar > label {
-    flex: 1 0 calc(100% - 8.5rem);
+    flex: 1 0 100%;
   }
 
   .selection-actions,
@@ -708,10 +690,6 @@
 
 .rotate-handle {
   cursor: grab;
-}
-
-.resize-handle {
-  cursor: nwse-resize;
 }
 
 .stage-caption {

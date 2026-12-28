@@ -1,4 +1,5 @@
 import DownloadMenu, { type DownloadFormat } from "./DownloadMenu";
+import { finishOnEnter } from "./finishOnEnter";
 import Icon from "./Icon";
 import { plotNameMaxLength } from "./stagePlot";
 
@@ -64,6 +65,8 @@ export default function TopBar({
           value={plotName}
           maxLength={plotNameMaxLength}
           onChange={(event) => onRenamePlot(event.currentTarget.value)}
+          enterKeyHint="done"
+          onKeyDown={finishOnEnter}
           onBlur={onRenamePlotEnd}
         />
       </div>

@@ -5,7 +5,6 @@ import {
   type ChannelText,
 } from "./channels";
 import { equipmentKinds, type EquipmentKind, type StageItem } from "./equipment";
-import { scaleLimits } from "./stageEditing";
 import { clampToStage } from "./stageGeometry";
 import { emptyPlot, stageSizeLimits, type StagePlot, type StageSize } from "./stagePlot";
 
@@ -53,7 +52,7 @@ function isStageSize(value: unknown): value is StageSize {
 function isStageItem(value: unknown): value is StageItem {
   if (!isRecord(value)) return false;
 
-  const { id, kind, x, y, label, rotation, scale, labelHidden } = value;
+  const { id, kind, x, y, label, rotation, labelHidden } = value;
   return (
     typeof id === "string" &&
     equipmentKinds.some((equipmentKind) => equipmentKind === kind) &&
@@ -61,7 +60,6 @@ function isStageItem(value: unknown): value is StageItem {
     Number.isFinite(y) &&
     typeof label === "string" &&
     (rotation === undefined || Number.isFinite(rotation)) &&
-    (scale === undefined || isBetween(scale, scaleLimits)) &&
     (labelHidden === undefined || typeof labelHidden === "boolean")
   );
 }
@@ -120,6 +118,13 @@ function readOldPlot(): unknown {
   return Array.isArray(savedV1) ? { stage: stageV2, items: savedV1.map(convertFromV1) } : null;
 }
 
+/** Items could be resized once. They go back to their real size, and stay on the stage. */
+function readItem(saved: StageItem & { scale?: unknown }, stage: StageSize): StageItem {
+  const item = { ...saved };
+  delete item.scale;
+  return { ...item, ...clampToStage(item, item, stage) };
+}
+
 /** Checks saved data, and returns null when it is damaged. */
 function parsePlot(saved: unknown): StagePlot | null {
   if (!isRecord(saved)) return null;
@@ -130,7 +135,7 @@ function parsePlot(saved: unknown): StagePlot | null {
   return {
     name: typeof name === "string" ? name : "",
     stage,
-    items: items.map((item) => ({ ...item, ...clampToStage(item, item, stage) })),
+    items: items.map((item) => readItem(item, stage)),
     channels: readChannels(channels, items),
     ...(channelsHidden === true && { channelsHidden }),
   };

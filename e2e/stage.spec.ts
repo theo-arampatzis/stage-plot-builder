@@ -252,7 +252,7 @@ test("exports a PNG without the grid and the selection", async ({ page }) => {
   expect(unselected.readUInt32BE(20)).toBe(1600);
 
   await clickStage(page, 170, 80);
-  await expect(page.locator(".selection-handles")).toHaveCount(1);
+  await expect(page.locator(".selection-frame")).toHaveCount(1);
   expect(await largestColorDifference(page, [unselected, await exportPng(page)])).toBeLessThan(6);
 
   await page.emulateMedia({ colorScheme: "dark" });
@@ -446,7 +446,7 @@ test("rotates with buttons and keys, and remembers it", async ({ page }) => {
   await page.mouse.move(start.x, start.y);
   await page.mouse.down();
   await page.mouse.move(start.x + 80, start.y + 80, { steps: 3 });
-  await expect(page.locator(".drag-preview > g")).toHaveAttribute("transform", "rotate(345) scale(1)");
+  await expect(page.locator(".drag-preview > g")).toHaveAttribute("transform", "rotate(345)");
   await page.mouse.up();
   await expect(art).toHaveAttribute("transform", /rotate\(345\)/);
 });
@@ -474,7 +474,7 @@ test("moves with the arrow keys, and undoes a held key as one step", async ({ pa
   await expect(labelField(page)).toHaveValue("Guitar amrp");
   await expect(item(page, "Guitar amrp").locator("> g")).toHaveAttribute(
     "transform",
-    "translate(175 80) rotate(0) scale(1)",
+    "translate(175 80) rotate(0)",
   );
 });
 
@@ -518,32 +518,20 @@ test("changes which overlapping item is on top", async ({ page }) => {
   }
 });
 
-async function dragHandle(page: Page, mode: "rotate" | "resize", x: number, y: number) {
-  const box = (await page.locator(`.${mode}-handle`).boundingBox())!;
+async function dragTurnHandle(page: Page, x: number, y: number) {
+  const box = (await page.locator(".rotate-handle").boundingBox())!;
   const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   await drag(page, start, await stagePoint(page, x, y));
 }
 
-test("turns and resizes with the handles, one undo step each", async ({ page }) => {
+test("turns with the handle, in one undo step", async ({ page }) => {
   const art = item(page, "Drum kit").locator("> g");
   await drag(page, await stagePoint(page, 400, 90), await stagePoint(page, 400, 250));
 
-  await dragHandle(page, "rotate", 550, 250);
-  await expect(art).toHaveAttribute("transform", /^translate\(400 \S+\) rotate\(90\) scale\(1\)$/);
+  await dragTurnHandle(page, 550, 250);
+  await expect(art).toHaveAttribute("transform", /^translate\(400 \S+\) rotate\(90\)$/);
   await page.keyboard.press("ControlOrMeta+z");
-  await expect(art).toHaveAttribute("transform", "translate(400 250) rotate(0) scale(1)");
-
-  await dragHandle(page, "resize", 440, 278);
-  await expect(art).toHaveAttribute("transform", "translate(400 250) rotate(0) scale(0.5)");
-  await page.getByRole("button", { name: "50%, back to real size" }).click();
-  await expect(art).toHaveAttribute("transform", "translate(400 250) rotate(0) scale(1)");
-
-  await page.keyboard.press("-");
-  await page.keyboard.press("-");
-  await page.keyboard.press("+");
-  await expect(art).toHaveAttribute("transform", /scale\(0\.9\)/);
-  await page.reload();
-  await expect(art).toHaveAttribute("transform", /scale\(0\.9\)/);
+  await expect(art).toHaveAttribute("transform", "translate(400 250) rotate(0)");
 });
 
 test("can drag again after a key ended a drag", async ({ page }) => {
@@ -555,7 +543,7 @@ test("can drag again after a key ended a drag", async ({ page }) => {
   await page.keyboard.press("Escape");
   await page.mouse.up();
   await drag(page, await stagePoint(page, 400, 90), await stagePoint(page, 400, 250));
-  await dragHandle(page, "rotate", 550, 250);
+  await dragTurnHandle(page, 550, 250);
   await expect(art).toHaveAttribute("transform", /rotate\(90\)/);
 
   // Deleting an item while it is pressed.
@@ -623,6 +611,20 @@ test("names the plot, and adds the name to the image", async ({ page }) => {
   await name.pressSequentially("!");
   await page.keyboard.press("ControlOrMeta+z");
   await expect(name).toHaveValue("Summer tour");
+});
+
+test("finishes a name with Enter", async ({ page }) => {
+  const name = page.getByLabel("Plot name");
+  await name.fill("Summer tour");
+  await name.press("Enter");
+  await expect(name).not.toBeFocused();
+  await expect(name).toHaveValue("Summer tour");
+
+  await clickStage(page, 400, 90);
+  await labelField(page).fill("Percussion");
+  await labelField(page).press("Enter");
+  await expect(labelField(page)).not.toBeFocused();
+  await expect(item(page, "Percussion")).toHaveCount(1);
 });
 
 test("edits an item using only the keyboard", async ({ page, browserName }) => {
@@ -932,30 +934,20 @@ test.describe("on a phone", () => {
     return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   }
 
-  test("moves, turns and resizes an item in one gesture each", async ({ page }) => {
+  test("moves and turns an item in one gesture each", async ({ page }) => {
     const art = item(page, "Drum kit").locator("> g");
     const start = await stagePoint(page, 400, 90);
     await touchDrag(page, [{ from: start, to: await stagePoint(page, 400, 250) }]);
-    await expect(art).toHaveAttribute("transform", "translate(400 250) rotate(0) scale(1)");
+    await expect(art).toHaveAttribute("transform", "translate(400 250) rotate(0)");
 
     await touchDrag(page, [
       { from: await getMiddle(page, ".rotate-handle"), to: await stagePoint(page, 600, 254) },
     ]);
-    await expect(art).toHaveAttribute("transform", "translate(400 250) rotate(90) scale(1)");
+    await expect(art).toHaveAttribute("transform", "translate(400 250) rotate(90)");
     await page.getByRole("button", { name: "Undo" }).click();
-
-    const corner = await getMiddle(page, ".resize-handle");
-    const middle = await stagePoint(page, 400, 250);
-    await touchDrag(page, [
-      {
-        from: corner,
-        to: { x: middle.x + (corner.x - middle.x) * 1.5, y: middle.y + (corner.y - middle.y) * 1.5 },
-      },
-    ]);
-    await expect(art).toHaveAttribute("transform", /rotate\(0\) scale\(1\.5\)/);
   });
 
-  test("keeps both handles on the screen when zoomed in", async ({ page }) => {
+  test("keeps the turn handle on the screen when zoomed in", async ({ page }) => {
     await page.getByRole("button", { name: "Zoom in" }).click();
     await page.getByRole("button", { name: "Zoom in" }).click();
     const start = await stagePoint(page, 500, 250);
@@ -965,13 +957,11 @@ test.describe("on a phone", () => {
     await page.touchscreen.tap(drums.x, drums.y);
 
     const stage = (await page.locator(".stage-canvas").boundingBox())!;
-    for (const selector of [".rotate-handle", ".resize-handle"]) {
-      const { x, y } = await getMiddle(page, selector);
-      expect(x).toBeGreaterThan(stage.x);
-      expect(x).toBeLessThan(stage.x + stage.width);
-      expect(y).toBeGreaterThan(stage.y);
-      expect(y).toBeLessThan(stage.y + stage.height);
-    }
+    const { x, y } = await getMiddle(page, ".rotate-handle");
+    expect(x).toBeGreaterThan(stage.x);
+    expect(x).toBeLessThan(stage.x + stage.width);
+    expect(y).toBeGreaterThan(stage.y);
+    expect(y).toBeLessThan(stage.y + stage.height);
   });
 
   test("zooms with two fingers without moving the item under them", async ({ page }) => {
@@ -982,7 +972,7 @@ test.describe("on a phone", () => {
       { from: { x: x + 40, y }, to: { x: x + 80, y } },
     ]);
     await expect(page.getByRole("button", { name: /^300%/ })).toBeVisible();
-    await expect(art).toHaveAttribute("transform", "translate(400 90) rotate(0) scale(1)");
+    await expect(art).toHaveAttribute("transform", "translate(400 90) rotate(0)");
   });
 
   test("changes the order of the channels", async ({ page }) => {

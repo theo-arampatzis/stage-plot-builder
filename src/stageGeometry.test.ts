@@ -84,19 +84,14 @@ describe("snapToGrid", () => {
   });
 });
 
-describe("other sizes", () => {
-  it("grows the box with the item", () => {
-    const { box } = equipment["vocal-mic"];
-    expect(getItemBox({ kind: "vocal-mic", scale: 2 }).right).toBe(box.right * 2);
-  });
-
+describe("clampToStage on a tiny stage", () => {
   it("puts an item that is larger than the stage in the middle", () => {
-    const small = { width: 300, height: 200 };
-    const item = { kind: "grand-piano", scale: 2, labelHidden: true } as const;
+    const small = { width: 150, height: 150 };
+    const item = { kind: "grand-piano", labelHidden: true } as const;
     const { x, y } = clampToStage(item, { x: 0, y: 0 }, small);
     const { left, right, top, bottom } = getItemBox(item);
-    expect(x + (left + right) / 2).toBeCloseTo(150);
-    expect(y + (top + bottom) / 2).toBeCloseTo(100);
+    expect(x + (left + right) / 2).toBeCloseTo(75);
+    expect(y + (top + bottom) / 2).toBeCloseTo(75);
   });
 });
 

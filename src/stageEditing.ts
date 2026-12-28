@@ -10,12 +10,9 @@ import {
 import type { StagePlot, StageSize } from "./stagePlot";
 
 export const rotationStep = 15;
-export const scaleLimits = { min: 0.5, max: 2 };
-export const scaleStep = 0.1;
-const scalePrecision = 0.05;
 
-/** What dragging the handles of an item can change. */
-export type ItemTransform = StagePosition & { rotation: number; scale: number };
+/** What turning an item by hand can change. Next to an edge, it also moves to stay on the stage. */
+export type ItemTurn = StagePosition & { rotation: number };
 
 function updateItem(
   plot: StagePlot,
@@ -40,11 +37,6 @@ function normalizeRotation(degrees: number) {
   return ((degrees % 360) + 360) % 360;
 }
 
-function limitScale(scale: number) {
-  const limited = Math.min(scaleLimits.max, Math.max(scaleLimits.min, scale));
-  return Number((Math.round(limited / scalePrecision) * scalePrecision).toFixed(2));
-}
-
 export function moveItem(plot: StagePlot, id: string, { x, y }: StagePosition) {
   return updateItem(plot, id, () => ({ x, y }));
 }
@@ -59,16 +51,8 @@ export function rotateItem(plot: StagePlot, id: string, degrees: number) {
   }));
 }
 
-export function resizeItem(plot: StagePlot, id: string, change: number) {
-  return updateItem(plot, id, ({ scale = 1 }) => ({ scale: limitScale(scale + change) }));
-}
-
-export function resetItemSize(plot: StagePlot, id: string) {
-  return updateItem(plot, id, ({ scale = 1 }) => (scale === 1 ? {} : { scale: 1 }));
-}
-
-export function transformItem(plot: StagePlot, id: string, transform: ItemTransform) {
-  return updateItem(plot, id, () => transform);
+export function turnItem(plot: StagePlot, id: string, turn: ItemTurn) {
+  return updateItem(plot, id, () => turn);
 }
 
 export function toggleItemLabel(plot: StagePlot, id: string) {
@@ -87,12 +71,6 @@ export function getDraggedRotation(
   const rotation = (item.rotation ?? 0) + angleTo(to) - angleTo(from);
 
   return normalizeRotation(Math.round(rotation / step) * step);
-}
-
-/** The size after dragging the corner handle from one point to another. */
-export function getDraggedScale(item: StageItem, from: StagePosition, to: StagePosition) {
-  const distance = ({ x, y }: StagePosition) => Math.hypot(x - item.x, y - item.y);
-  return limitScale(((item.scale ?? 1) * distance(to)) / distance(from));
 }
 
 export function addItem(plot: StagePlot, item: StageItem): StagePlot {

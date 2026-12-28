@@ -1,4 +1,5 @@
 import Dialog from "./Dialog";
+import { finishOnEnter } from "./finishOnEnter";
 import Icon from "./Icon";
 import PlotPreview from "./PlotPreview";
 import { describePlot, plotNameMaxLength } from "./stagePlot";
@@ -88,6 +89,8 @@ export default function PlotsDialog({
                 value={plot.name}
                 maxLength={plotNameMaxLength}
                 onChange={(event) => onRename(id, event.currentTarget.value)}
+                enterKeyHint="done"
+                onKeyDown={finishOnEnter}
                 onBlur={onRenameEnd}
               />
               <p>

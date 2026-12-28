@@ -1,6 +1,6 @@
 import type { RefObject } from "react";
 import { equipment, getItemName } from "./equipment";
-import SelectionHandles from "./SelectionHandles";
+import SelectionFrame from "./SelectionFrame";
 import {
   getItemBox,
   getLabelScale,
@@ -18,7 +18,7 @@ import {
 import type { StagePlot } from "./stagePlot";
 import type { EquipmentDrag } from "./useEquipmentDrag";
 import type { StageViewControls } from "./useStageView";
-import type { GetHandleProps } from "./useTransformHandles";
+import type { GetHandleProps } from "./useTurnHandle";
 
 type StageCanvasProps = Pick<
   EquipmentDrag,
@@ -79,7 +79,7 @@ export default function StageCanvas({
         textAnchor="middle"
         fontSize={24 * textScale}
       >
-        Audience / Front of Stage
+        Audience
       </text>
       <text
         className="stage-caption"
@@ -91,7 +91,7 @@ export default function StageCanvas({
         {stage.width / 100} × {stage.height / 100} m
       </text>
       {items.map((item) => {
-        const { id, kind, x, y, label, rotation = 0, scale = 1, labelHidden } = item;
+        const { id, kind, x, y, label, rotation = 0, labelHidden } = item;
         const { Art, box } = equipment[kind];
         const itemBox = getItemBox(item);
 
@@ -118,7 +118,7 @@ export default function StageCanvas({
             onPointerDown={(event) => startEquipmentPointer(event, item)}
             {...equipmentPointerHandlers}
           >
-            <g transform={`translate(${x} ${y}) rotate(${rotation}) scale(${scale})`}>
+            <g transform={`translate(${x} ${y}) rotate(${rotation})`}>
               {/* Makes the gaps in the artwork easy to grab. */}
               <rect
                 x={box.left}
@@ -145,7 +145,7 @@ export default function StageCanvas({
         );
       })}
       {selectedItem && selectedItem.id !== draggedId && area.pixel > 0 && (
-        <SelectionHandles
+        <SelectionFrame
           item={selectedItem}
           area={area}
           getHandleProps={getHandleProps}

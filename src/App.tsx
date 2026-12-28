@@ -29,13 +29,11 @@ import {
   moveItem,
   removeItem,
   reorderItem,
-  resetItemSize,
-  resizeItem,
   resizeStage,
   rotateItem,
   toggleItemLabel,
-  transformItem,
-  type ItemTransform,
+  turnItem,
+  type ItemTurn,
 } from "./stageEditing";
 import { findOpenPosition, type StagePosition } from "./stageGeometry";
 import { createStageHistory, stageHistoryReducer } from "./stageHistory";
@@ -54,20 +52,19 @@ import {
 import { useEquipmentDrag } from "./useEquipmentDrag";
 import { useShortcuts } from "./useShortcuts";
 import { useStageView } from "./useStageView";
-import { useTransformHandles } from "./useTransformHandles";
+import { useTurnHandle } from "./useTurnHandle";
 import "./App.css";
 
 // Screens where the open equipment panel would cover most of the stage.
 const smallScreen = "(max-width: 720px), (max-height: 540px) and (min-aspect-ratio: 4/3)";
 
 /** Tells screen readers what an edit did. Leaves out the label, which is read while typing. */
-function describeItem({ kind, x, y, rotation = 0, scale = 1 }: StageItem) {
+function describeItem({ kind, x, y, rotation = 0 }: StageItem) {
   const metres = (centimetres: number) => `${Number((centimetres / 100).toFixed(2))} m`;
   return [
     `${equipment[kind].name}: ${metres(x)} from the left`,
     `${metres(y)} from the back`,
     ...(rotation === 0 ? [] : [`turned ${rotation}°`]),
-    ...(scale === 1 ? [] : [`size ${Math.round(scale * 100)}%`]),
   ].join(", ");
 }
 
@@ -110,11 +107,11 @@ export default function App() {
     onMove: moveEquipment,
     onRemove: removeEquipment,
   });
-  const { getHandleProps, cancelHandleDrag } = useTransformHandles({
+  const { getHandleProps, cancelHandleDrag } = useTurnHandle({
     stage,
     isSnapping: isGridOn,
-    onTransform: transformEquipment,
-    onTransformEnd: () => dispatch({ type: "endGroup" }),
+    onTurn: turnEquipment,
+    onTurnEnd: () => dispatch({ type: "endGroup" }),
   });
   const view = useStageView({
     svg: stage,
@@ -191,20 +188,12 @@ export default function App() {
     dispatch({ type: "change", update: (plot) => rotateItem(plot, id, degrees) });
   }
 
-  function transformEquipment(id: string, transform: ItemTransform) {
+  function turnEquipment(id: string, turn: ItemTurn) {
     dispatch({
       type: "change",
-      group: `transform:${id}`,
-      update: (plot) => transformItem(plot, id, transform),
+      group: `turn:${id}`,
+      update: (plot) => turnItem(plot, id, turn),
     });
-  }
-
-  function resizeEquipment(id: string, change: number) {
-    dispatch({ type: "change", update: (plot) => resizeItem(plot, id, change) });
-  }
-
-  function resetEquipmentSize(id: string) {
-    dispatch({ type: "change", update: (plot) => resetItemSize(plot, id) });
   }
 
   function changeStageSize(size: StageSize) {
@@ -439,8 +428,6 @@ export default function App() {
               overlaps={getOverlaps(plot, selectedItem)}
               onRename={renameEquipment}
               onRenameEnd={() => dispatch({ type: "endGroup" })}
-              onResize={resizeEquipment}
-              onResetSize={resetEquipmentSize}
               onRotate={rotateEquipment}
               onDuplicate={duplicateEquipment}
               onReorder={reorderEquipment}

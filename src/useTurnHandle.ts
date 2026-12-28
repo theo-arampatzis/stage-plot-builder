@@ -1,35 +1,30 @@
 import { useRef, type PointerEvent, type RefObject } from "react";
 import type { StageItem } from "./equipment";
-import {
-  getDraggedRotation,
-  getDraggedScale,
-  rotationStep,
-  type ItemTransform,
-} from "./stageEditing";
+import { getDraggedRotation, rotationStep, type ItemTurn } from "./stageEditing";
 import { getSvgPosition, type StagePosition } from "./stageGeometry";
 import { usePointerRelease } from "./usePointerRelease";
 
 type HandleDrag = {
   pointerId: number;
-  mode: "rotate" | "resize";
   /** The item as it was when the drag started. */
   item: StageItem;
   from: StagePosition;
 };
 
-type TransformHandlesOptions = {
+type TurnHandleOptions = {
   stage: RefObject<SVGSVGElement | null>;
   isSnapping: boolean;
-  onTransform: (id: string, transform: ItemTransform) => void;
-  onTransformEnd: () => void;
+  onTurn: (id: string, turn: ItemTurn) => void;
+  onTurnEnd: () => void;
 };
 
-export function useTransformHandles({
+/** Turning the selected item by dragging its handle. */
+export function useTurnHandle({
   stage,
   isSnapping,
-  onTransform,
-  onTransformEnd,
-}: TransformHandlesOptions) {
+  onTurn,
+  onTurnEnd,
+}: TurnHandleOptions) {
   const handleDrag = useRef<HandleDrag | null>(null);
 
   function getPointer(event: PointerEvent) {
@@ -41,12 +36,12 @@ export function useTransformHandles({
     if (handleDrag.current?.pointerId !== event.pointerId) return;
 
     handleDrag.current = null;
-    onTransformEnd();
+    onTurnEnd();
   }
 
   usePointerRelease(endHandleDrag);
 
-  function getHandleProps(item: StageItem, mode: HandleDrag["mode"]) {
+  function getHandleProps(item: StageItem) {
     return {
       onPointerDown(event: PointerEvent) {
         if (!event.isPrimary || event.button !== 0 || handleDrag.current) return;
@@ -55,7 +50,7 @@ export function useTransformHandles({
         if (!from) return;
 
         event.currentTarget.setPointerCapture(event.pointerId);
-        handleDrag.current = { pointerId: event.pointerId, mode, item, from };
+        handleDrag.current = { pointerId: event.pointerId, item, from };
       },
       onPointerMove(event: PointerEvent) {
         const drag = handleDrag.current;
@@ -63,18 +58,9 @@ export function useTransformHandles({
         if (drag?.pointerId !== event.pointerId || !to) return;
 
         // Always starts from the original item, so the result doesn't drift during the drag.
-        const { id, x, y, rotation = 0, scale = 1 } = drag.item;
-        onTransform(
-          id,
-          drag.mode === "rotate"
-            ? {
-                x,
-                y,
-                scale,
-                rotation: getDraggedRotation(drag.item, drag.from, to, isSnapping ? rotationStep : 1),
-              }
-            : { x, y, rotation, scale: getDraggedScale(drag.item, drag.from, to) },
-        );
+        const { id, x, y } = drag.item;
+        const step = isSnapping ? rotationStep : 1;
+        onTurn(id, { x, y, rotation: getDraggedRotation(drag.item, drag.from, to, step) });
       },
       onPointerUp: endHandleDrag,
       onPointerCancel: endHandleDrag,
@@ -86,13 +72,13 @@ export function useTransformHandles({
   function cancelHandleDrag() {
     if (!handleDrag.current) return;
 
-    const { id, x, y, rotation = 0, scale = 1 } = handleDrag.current.item;
+    const { id, x, y, rotation = 0 } = handleDrag.current.item;
     handleDrag.current = null;
-    onTransform(id, { x, y, rotation, scale });
-    onTransformEnd();
+    onTurn(id, { x, y, rotation });
+    onTurnEnd();
   }
 
   return { getHandleProps, cancelHandleDrag };
 }
 
-export type GetHandleProps = ReturnType<typeof useTransformHandles>["getHandleProps"];
+export type GetHandleProps = ReturnType<typeof useTurnHandle>["getHandleProps"];

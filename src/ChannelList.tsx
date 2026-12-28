@@ -8,6 +8,7 @@ import {
   type ChannelText,
 } from "./channels";
 import { equipment } from "./equipment";
+import { finishOnEnter } from "./finishOnEnter";
 import Icon from "./Icon";
 import type { StagePlot } from "./stagePlot";
 import Thumbnail from "./Thumbnail";
@@ -133,6 +134,8 @@ export default function ChannelList({
               maxLength: channelTextLimits[field],
               onChange: (event: { currentTarget: HTMLInputElement }) =>
                 onEdit(id, field, event.currentTarget.value),
+              enterKeyHint: "done" as const,
+              onKeyDown: finishOnEnter,
               onBlur: onEditEnd,
             });
 

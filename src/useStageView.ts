@@ -23,7 +23,7 @@ type StageViewOptions = {
 const moveThreshold = 5;
 
 function isOnItem(target: EventTarget) {
-  return target instanceof Element && target.closest(".stage-item, .selection-handles") !== null;
+  return target instanceof Element && target.closest(".stage-item, .selection-frame") !== null;
 }
 
 /** Zooming with two fingers or buttons, and moving around by dragging the empty stage. */

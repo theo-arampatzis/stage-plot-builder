@@ -43,7 +43,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("stage storage", () => {
   it("restores saved items", () => {
-    const edited = { ...mic, id: "edited", rotation: 45, scale: 1.5, labelHidden: true };
+    const edited = { ...mic, id: "edited", rotation: 45, labelHidden: true };
     const plot = {
       ...editChannel(plotOf(mic, edited), "mic:0", "notes", "Own mic"),
       name: "Summer tour",
@@ -69,7 +69,6 @@ describe("stage storage", () => {
     ["invalid JSON", "{bad"],
     ["data that isn't a plot", '{"a":1}'],
     ["an impossible stage size", JSON.stringify({ stage: { width: 5, height: 500 }, items: [mic] })],
-    ["an invalid size", JSON.stringify({ stage, items: [{ ...mic, scale: 0 }] })],
     ["unknown equipment", JSON.stringify({ stage, items: [{ ...mic, kind: "tuba" }] })],
     ["a missing position", JSON.stringify({ stage, items: [{ ...mic, x: null }] })],
     ["an invalid rotation", JSON.stringify({ stage, items: [{ ...mic, rotation: "45" }] })],
@@ -78,6 +77,11 @@ describe("stage storage", () => {
   ])("falls back to an empty stage for %s", (_, value) => {
     stored.set(storageKey, value);
     expect(loadPlot()).toBe(emptyPlot);
+  });
+
+  it("puts items that were resized back to their real size", () => {
+    stored.set(storageKey, JSON.stringify({ stage, items: [{ ...mic, scale: 1.5 }] }));
+    expect(loadPlot().items).toEqual([mic]);
   });
 
   it("moves saved items inside the current limits", () => {

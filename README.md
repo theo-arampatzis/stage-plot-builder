@@ -16,8 +16,8 @@ A stage plot shows a venue's sound crew where each musician, microphone, amp and
 
 - **42 pieces of equipment, drawn for this project:** drums, guitars, amps, keys, strings, winds, folk instruments, mics, audio gear and musicians, with categories and search.
 - **Six templates:** start from an empty stage, or from a rock, jazz, electronic, acoustic, folk or funk band with its channel list.
-- **To scale:** set the stage's width and depth in metres. Equipment starts at about its real size; the smallest items are drawn larger so they stay readable.
-- **Full editing:** move, turn, resize, duplicate, rename and layer items, or hide their labels.
+- **To scale:** set the stage's width and depth in metres. Equipment has a fixed size, close to the real one, so you can see what fits. Only the smallest items are drawn larger, so they stay readable.
+- **Full editing:** move, turn, duplicate, rename and layer items, or hide their labels.
 - **Snapping grid:** items line up with a half-metre grid and the stage's centre lines.
 - **Channel list:** the mics and instruments that the sound engineer connects are listed as you place them. Rename, reorder and add channels, choose the mic or DI box, and add notes.
 - **PDF and PNG export:** download A4 pages that are ready to print, or one high-resolution image, with the plot's name and channel list.
@@ -36,7 +36,6 @@ Use Tab to reach an item on the stage and Enter to select it. Then:
 | --- | --- |
 | Move by 5 cm, or 50 cm | Arrow keys, or Shift + arrow keys |
 | Turn right or left | R, or Shift + R |
-| Make larger or smaller | + or − |
 | Duplicate | Cmd/Ctrl + D |
 | Delete | Delete or Backspace |
 | Deselect | Escape |
@@ -74,7 +73,7 @@ The app is built with React, TypeScript and Vite. React is its only runtime depe
 - **The stage is an SVG where one unit is one centimetre.** Pointer positions are converted into stage coordinates, which keeps dragging accurate at any screen size.
 - **Every item is a React component that draws SVG,** so the artwork stays sharp in print. Adding an item takes one drawing and one entry in the catalogue.
 - **Edits are pure functions** that take a plot and return a new one. A reducer keeps the past and future versions, and groups steps such as typing a label or holding an arrow key.
-- **Dragging uses Pointer Events,** with one hook for moving equipment and another for the turn and resize handles.
+- **Dragging uses Pointer Events,** with one hook for moving equipment and another for the turn handle.
 - **Saved data is checked on load,** and plots saved by earlier versions are converted. If the data is damaged, the app opens with an empty stage.
 - **Tests run on every push and pull request.** Vitest covers the editing, geometry, history and storage logic; Playwright covers the main actions in Chromium, Firefox and WebKit.
 
@@ -96,7 +95,7 @@ The app is built with React, TypeScript and Vite. React is its only runtime depe
 | [`stageHistory.ts`](src/stageHistory.ts) | Undo and redo |
 | [`stageStorage.ts`](src/stageStorage.ts) | Saving, loading and converting |
 | [`useEquipmentDrag.ts`](src/useEquipmentDrag.ts) | Dragging equipment |
-| [`useTransformHandles.ts`](src/useTransformHandles.ts) | Turning and resizing by hand |
+| [`useTurnHandle.ts`](src/useTurnHandle.ts) | Turning by hand |
 | [`useShortcuts.ts`](src/useShortcuts.ts) | Keyboard shortcuts |
 | [`useStageView.ts`](src/useStageView.ts) | Zooming and moving around the stage |
 | [`exportStage.ts`](src/exportStage.ts) | Pictures of the stage, and PNG export |

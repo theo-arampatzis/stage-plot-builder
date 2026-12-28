@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, type Dispatch } from "react";
-import { nudgeItem, resizeItem, rotateItem, rotationStep, scaleStep } from "./stageEditing";
+import { nudgeItem, rotateItem, rotationStep } from "./stageEditing";
 import type { StagePosition } from "./stageGeometry";
 import type { StageHistoryAction } from "./stageHistory";
 
@@ -88,13 +88,6 @@ export function useShortcuts({
         type: "change",
         group: `rotate:${id}`,
         update: (plot) => rotateItem(plot, id, degrees),
-      });
-    } else if (["+", "=", "-", "_"].includes(event.key)) {
-      const change = event.key === "+" || event.key === "=" ? scaleStep : -scaleStep;
-      dispatch({
-        type: "change",
-        group: `resize:${id}`,
-        update: (plot) => resizeItem(plot, id, change),
       });
     } else {
       return;
