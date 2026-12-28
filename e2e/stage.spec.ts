@@ -1215,6 +1215,25 @@ test("zooms and moves around, and still exports the whole stage", async ({ page 
   await expect.poll(async () => (await amp.boundingBox())!.width).toBeCloseTo(before.width, 0);
 });
 
+test("keeps the first message inside the stage", async ({ page }) => {
+  await startEmpty(page);
+  const message = page.locator(".empty-stage > div");
+  const template = page.getByRole("button", { name: "Choose a template" });
+  for (const [width, height] of [[810, 273], [360, 640], [1280, 720]]) {
+    await page.setViewportSize({ width, height });
+    await page.reload();
+    await expect(template).toBeVisible();
+    await expect(async () => {
+      const stage = (await page.locator(".stage-canvas > rect").first().boundingBox())!;
+      const box = (await message.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(stage.x);
+      expect(box.y).toBeGreaterThanOrEqual(stage.y);
+      expect(box.x + box.width).toBeLessThanOrEqual(stage.x + stage.width + 1);
+      expect(box.y + box.height).toBeLessThanOrEqual(stage.y + stage.height + 1);
+    }).toPass({ timeout: 5000 });
+  }
+});
+
 test("never covers the stage or its captions with buttons", async ({ page }) => {
   const getCovered = () =>
     page.evaluate(() => {
@@ -1251,7 +1270,7 @@ test("never covers the stage or its captions with buttons", async ({ page }) => 
   }
 });
 
-for (const [name, width, height] of [["upright", 407, 780], ["sideways", 800, 357], ["on a low screen", 640, 320]] as const) {
+for (const [name, width, height] of [["upright", 407, 780], ["sideways", 800, 357], ["on a low screen", 640, 320], ["on the lowest screen", 810, 273]] as const) {
   test(`shows what can be done now on a phone, ${name}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.reload();

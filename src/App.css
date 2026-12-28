@@ -838,10 +838,9 @@
 /* On the stage, which is light in both themes. Equipment can be dropped through it. */
 .empty-stage {
   position: absolute;
-  inset: 0;
+  container: empty-stage / size;
   display: grid;
   place-content: center;
-  padding: 1rem;
   pointer-events: none;
 }
 
@@ -861,10 +860,41 @@
   font-size: 1.25rem;
 }
 
-/* Leaves the captions beside the stage visible. */
-@container stage-area (max-width: 420px) {
+.empty-stage button {
+  white-space: nowrap;
+}
+
+/* The message gets shorter with the stage, down to only the button. */
+@container empty-stage (max-width: 26rem) or (max-height: 12rem) {
   .empty-stage > div {
-    max-width: 17rem;
+    max-width: 100cqw;
+    padding: 0.5rem;
+  }
+
+  .empty-stage h2 {
+    font-size: 1.125rem;
+  }
+}
+
+@container empty-stage (max-width: 16rem) or (max-height: 9.5rem) {
+  .empty-stage p {
+    display: none;
+  }
+}
+
+@container empty-stage (max-width: 13.5rem) or (max-height: 6rem) {
+  .empty-stage > div {
+    max-width: none;
+    padding: 0;
+    background: none;
+  }
+
+  .empty-stage h2 {
+    display: none;
+  }
+
+  .app .empty-stage button {
+    margin: 0;
   }
 }
 
@@ -1538,5 +1568,26 @@
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+}
+
+/* A low phone on its side, with the browser's address bar: everything still fits without scrolling. */
+@media (max-height: 315px) and (min-aspect-ratio: 4/3) {
+  .phone-dock {
+    gap: 0.375rem;
+    padding: 0.375rem 0.5rem;
+  }
+
+  .phone-dock .selection-bar {
+    gap: 0.25rem;
+  }
+
+  .phone-dock .selection-bar input {
+    height: 2rem;
+  }
+
+  .app .phone-dock .selection-bar button,
+  .app .phone-dock .selection-bar + .stage-tools button {
+    min-height: 2rem;
   }
 }

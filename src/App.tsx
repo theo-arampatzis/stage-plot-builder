@@ -439,6 +439,18 @@ export default function App() {
     />
   ) : null;
 
+  // Exactly over the stage, so its message fits inside. Zoomed in, the stage can be off the screen.
+  const { area, zoom } = view;
+  const emptyStagePlace =
+    zoom === 1 && area.pixel > 0
+      ? {
+          left: -area.x / area.pixel,
+          top: -area.y / area.pixel,
+          width: plot.stage.width / area.pixel,
+          height: plot.stage.height / area.pixel,
+        }
+      : { inset: 0 };
+
   const stageTools = (
     <div className="stage-tools">
       <ZoomControls {...view} />
@@ -562,7 +574,7 @@ export default function App() {
               view={view}
             />
             {plot.items.length === 0 && !dragPreview && (
-              <div className="empty-stage">
+              <div className="empty-stage" style={emptyStagePlace}>
                 <div>
                   <h2>Start your stage plot</h2>
                   <p>Add equipment, or start from a template.</p>
