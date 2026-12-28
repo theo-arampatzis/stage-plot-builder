@@ -1,16 +1,17 @@
 import { useId } from "react";
-import { Arm, Body, Head, PersonDefs, Sleeves, type Shirt, type Skin } from "./PersonParts";
-
-const skin: Skin = { light: "#f0c3a0", face: "#eab995", mid: "#dfa680", dark: "#c98a64", line: "#a5694a" };
-const shirt: Shirt = { light: "#d9607a", mid: "#b2364f", dark: "#741c31", sleeve: "#c04660", seam: "#5f1526" };
+import CharacterHead from "./CharacterHead";
+import { characters, type CharacterId, type Look } from "./characters";
+import { Arm, Body, PersonDefs, Sleeves } from "./PersonParts";
 
 /** Singer from above with a handheld mic, facing the audience at the bottom. The mic is drawn oversized. */
-export default function SingerArt() {
+export default function SingerArt({ character = "ruby" }: { character?: CharacterId }) {
   const id = useId();
+  const look: Look = characters[character];
+  const { skin } = look;
 
   return (
     <g>
-      <PersonDefs id={id} skin={skin} shirt={shirt} hair={["#c98a45", "#96592a", "#5e3416"]} />
+      <PersonDefs id={id} look={look} />
       <defs>
         <linearGradient id={`${id}mic`}>
           <stop offset="0" stopColor="#1c1f24" />
@@ -24,9 +25,9 @@ export default function SingerArt() {
         </radialGradient>
       </defs>
 
-      <Body id={id} shirt={shirt} />
+      <Body id={id} look={look} />
 
-      <Arm d="M24 1C31 5 36 11 43 13" skin={skin} />
+      <Arm look={look} d="M24 1C31 5 36 11 43 13" slimD="M19 1C27 5 35 11 43 13" />
       <g fill={skin.face} stroke={skin.line} strokeWidth={0.35}>
         {[-34, -14, 6, 26].map((angle) => (
           <rect key={angle} x={2} y={-1.1} width={7.4} height={2.2} rx={1.1} transform={`translate(44 13.4) rotate(${angle + 10})`} />
@@ -35,7 +36,7 @@ export default function SingerArt() {
         <circle cx={44.4} cy={13.4} r={3.7} stroke="none" />
       </g>
 
-      <Arm d="M-24 1C-31 9-29 18-21 21L-12 24" skin={skin} />
+      <Arm look={look} d="M-24 1C-31 9-29 18-21 21L-12 24" slimD="M-19 1C-26 8-26 17-20 20.6L-12 24" />
       <g transform="translate(-9 25) rotate(42)">
         <path d="M-2.6-12L-1.8 11Q0 12.4 1.8 11L2.6-12Z" transform="translate(1.4 1.4)" fill="#0b1220" opacity={0.3} />
         <path d="M-2.6-12L-1.8 11Q0 12.4 1.8 11L2.6-12Z" fill={`url(#${id}mic)`} />
@@ -49,28 +50,8 @@ export default function SingerArt() {
         </g>
       </g>
 
-      <Sleeves shirt={shirt} />
-      <Head
-        id={id}
-        skin={skin}
-        strands="#e6b070"
-        behind={
-          <>
-            <path
-              d="M-10-4C-17 0-18 9-14 16C-12 19-9 16-8 9H8C9 16 12 19 14 16C18 9 17 0 10-4C8-14-8-14-10-4Z"
-              fill={`url(#${id}hair)`}
-            />
-            <path
-              d="M-10-2C-14 3-15 9-13 15M-9 1C-11.6 6-12 10-11.4 15M10-2C14 3 15 9 13 15M9 1C11.6 6 12 10 11.4 15"
-              fill="none"
-              stroke="#e6b070"
-              strokeWidth={0.5}
-              strokeLinecap="round"
-              opacity={0.7}
-            />
-          </>
-        }
-      />
+      <Sleeves id={id} look={look} />
+      <CharacterHead id={id} character={character} />
     </g>
   );
 }

@@ -78,10 +78,10 @@ export default function EquipmentPalette({
               onClick={(event) => {
                 if (isEquipmentClick(event)) onAdd(kind);
               }}
-              onPointerDown={(event) => startEquipmentPointer(event, { kind })}
+              onPointerDown={(event) => startEquipmentPointer(event, { kind, character: equipment[kind].character })}
               {...equipmentPointerHandlers}
             >
-              <Thumbnail kind={kind} />
+              <Thumbnail kind={kind} character={equipment[kind].character} />
               {equipment[kind].name}
             </button>
           ))}

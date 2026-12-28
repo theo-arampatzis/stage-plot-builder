@@ -1,5 +1,6 @@
 import { addItemChannels, copyItemChannels } from "./channels";
 import type { StageItem } from "./equipment";
+import type { CharacterId } from "./equipment-art/characters";
 import {
   clampToStage,
   doItemsOverlap,
@@ -57,6 +58,10 @@ export function turnItem(plot: StagePlot, id: string, turn: ItemTurn) {
 
 export function toggleItemLabel(plot: StagePlot, id: string) {
   return updateItem(plot, id, ({ labelHidden }) => ({ labelHidden: !labelHidden }));
+}
+
+export function changeCharacter(plot: StagePlot, id: string, character: CharacterId) {
+  return updateItem(plot, id, () => ({ character }));
 }
 
 /** The angle after dragging the turning handle from one point to another. */

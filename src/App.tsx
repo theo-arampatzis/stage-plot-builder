@@ -20,10 +20,12 @@ import {
   type ChannelText,
 } from "./channels";
 import { equipment, type EquipmentKind, type StageItem } from "./equipment";
+import type { CharacterId } from "./equipment-art/characters";
 import { downloadStagePdf } from "./exportPdf";
 import { downloadStagePng } from "./exportStage";
 import {
   addItem,
+  changeCharacter,
   duplicateItem,
   getOverlaps,
   moveItem,
@@ -152,13 +154,15 @@ export default function App() {
   );
 
   function addEquipment(kind: EquipmentKind, position?: StagePosition) {
+    const { name, character } = equipment[kind];
     const { x, y } = position ?? findOpenPosition({ kind }, plot, view.visibleCenter);
     const item: StageItem = {
       id: crypto.randomUUID(),
       kind,
       x,
       y,
-      label: equipment[kind].name,
+      label: name,
+      ...(character && { character }),
     };
 
     dispatch({ type: "change", update: (plot) => addItem(plot, item) });
@@ -183,6 +187,10 @@ export default function App() {
   function moveEquipment(id: string, position: StagePosition) {
     dispatch({ type: "change", update: (plot) => moveItem(plot, id, position) });
     setSelectedId(id);
+  }
+
+  function changeEquipmentCharacter(id: string, character: CharacterId) {
+    dispatch({ type: "change", update: (plot) => changeCharacter(plot, id, character) });
   }
 
   function rotateEquipment(id: string, degrees: number) {
@@ -437,6 +445,7 @@ export default function App() {
               overlaps={getOverlaps(plot, selectedItem)}
               onRename={renameEquipment}
               onRenameEnd={() => dispatch({ type: "endGroup" })}
+              onChangeCharacter={changeEquipmentCharacter}
               onRotate={rotateEquipment}
               onDuplicate={duplicateEquipment}
               onReorder={reorderEquipment}

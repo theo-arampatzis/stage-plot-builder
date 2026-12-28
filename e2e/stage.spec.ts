@@ -621,6 +621,37 @@ test("adds an audience on more sides, also in the image", async ({ page }) => {
   await expect(captions).toHaveCount(1);
 });
 
+test("changes the character of a musician", async ({ page }) => {
+  const menu = page.getByRole("button", { name: /^Character/ });
+  const option = (name: string) =>
+    page.getByRole("group", { name: "Characters" }).getByRole("button", { name });
+  await clickStage(page, 170, 80);
+  await expect(labelField(page)).toHaveValue("Guitar amp");
+  await expect(menu).toHaveCount(0);
+
+  // The sample is from before there were characters.
+  await clickStage(page, 170, 220);
+  const art = item(page, "Guitarist").locator("> g");
+  const before = await art.innerHTML();
+  await menu.click();
+  await option("Braids and headband, purple shirt").click();
+  await expect(option("Braids and headband, purple shirt")).toBeHidden();
+  await expect(menu).toBeFocused();
+  await expect(menu).toHaveAccessibleName("Character: Braids and headband, purple shirt");
+  expect(await art.innerHTML()).not.toBe(before);
+
+  // Escape closes the menu, and keeps the item selected.
+  await menu.click();
+  await expect(option("Braids and headband, purple shirt")).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
+  await expect(option("Braids and headband, purple shirt")).toBeHidden();
+  await expect(labelField(page)).toHaveValue("Guitarist");
+
+  await page.reload();
+  await clickStage(page, 170, 220);
+  await expect(menu).toHaveAccessibleName("Character: Braids and headband, purple shirt");
+});
+
 test("names the plot, and adds the name to the image", async ({ page }) => {
   const name = page.getByLabel("Plot name");
   const unnamed = await exportPng(page);

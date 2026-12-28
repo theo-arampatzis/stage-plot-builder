@@ -1,18 +1,26 @@
 import { useId } from "react";
-import { Body, GuitarArms, GuitarStrap, Head, PersonDefs, Sleeves, type Shirt, type Skin } from "./PersonParts";
+import CharacterHead from "./CharacterHead";
+import { characters, type CharacterId, type Look } from "./characters";
+import { Body, GuitarArms, GuitarStrap, Head, PersonDefs, Sleeves } from "./PersonParts";
 
-const skin: Skin = { light: "#e8b48f", face: "#e0aa84", mid: "#d49a72", dark: "#bb7c55", line: "#965d3e" };
-const shirt: Shirt = { light: "#6f9a76", mid: "#44704c", dark: "#25452d", sleeve: "#4f7d58", seam: "#1d3a25" };
+/** Bassists in plots from before there were characters. */
+const original: Look = {
+  skin: { light: "#e8b48f", face: "#e0aa84", mid: "#d49a72", dark: "#bb7c55", line: "#965d3e" },
+  shirt: { light: "#6f9a76", mid: "#44704c", dark: "#25452d", sleeve: "#4f7d58", seam: "#1d3a25" },
+  hair: { shades: ["#4b4f57", "#2c2f35", "#17191d"], strands: "" },
+};
 const bodyShape =
   "M-19-3C-20-11-11-13-6-9C-1-6 4-8 10-13C14-16 17-12 13-8C10-5 9-3 10 0C9 3 10 4 13 7C15 10 11 12 7 10C2 7-1 8-6 10C-13 13-20 10-19 2Q-17.4-0.5-19-3Z";
 
 /** Bassist from above, facing the audience at the bottom. The bass is tilted up to stay readable. */
-export default function BassistArt() {
+export default function BassistArt({ character }: { character?: CharacterId }) {
   const id = useId();
+  const look: Look = character ? characters[character] : original;
+  const { skin, hair } = look;
 
   return (
     <g>
-      <PersonDefs id={id} skin={skin} shirt={shirt} hair={["#4b4f57", "#2c2f35", "#17191d"]} />
+      <PersonDefs id={id} look={look} />
       <defs>
         <linearGradient id={`${id}paint`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#fbf3dc" />
@@ -29,8 +37,8 @@ export default function BassistArt() {
         </radialGradient>
       </defs>
 
-      <Body id={id} shirt={shirt} />
-      <GuitarStrap />
+      <Body id={id} look={look} />
+      <GuitarStrap look={look} />
 
       <g transform="translate(-10 18.6) rotate(-11)">
         <path d={bodyShape} transform="translate(1 2)" fill="#0b1220" opacity={0.3} />
@@ -55,20 +63,22 @@ export default function BassistArt() {
         ))}
       </g>
 
-      <GuitarArms id={id} skin={skin} />
-      <Sleeves shirt={shirt} />
-      <Head id={id} skin={skin} strands="">
-        <path d="M-9.4 2Q-8.6 7-6 7.4Q0 9.6 6 7.4Q8.6 7 9.4 2Z" fill={`url(#${id}hair)`} />
-        <path d="M-10.6 1C-11.6-8-6-13.4 0-13.4S11.6-8 10.6 1Q0 8-10.6 1Z" fill={`url(#${id}hat)`} />
-        <path
-          d="M0-7C-4-8-8-5-9 1M0-7C-3-5-5-1-5.6 3M0-7C-1-3-1.6 1-1.8 4.4M0-7C1-3 1.6 1 1.8 4.4M0-7C3-5 5-1 5.6 3M0-7C4-8 8-5 9 1M0-7C-2-9-4-11-5-12M0-7C2-9 4-11 5-12"
-          fill="none"
-          stroke="#7d4a0b"
-          strokeWidth={0.5}
-          opacity={0.7}
-        />
-        <path d="M-10.6 0Q0 7 10.6 0L10.4 3Q0 9.8-10.4 3Z" fill="#c88324" stroke="#7d4a0b" strokeWidth={0.4} />
-      </Head>
+      <GuitarArms id={id} look={look} />
+      <Sleeves id={id} look={look} />
+      <CharacterHead id={id} character={character}>
+        <Head id={id} skin={skin} strands={hair.strands}>
+          <path d="M-9.4 2Q-8.6 7-6 7.4Q0 9.6 6 7.4Q8.6 7 9.4 2Z" fill={`url(#${id}hair)`} />
+          <path d="M-10.6 1C-11.6-8-6-13.4 0-13.4S11.6-8 10.6 1Q0 8-10.6 1Z" fill={`url(#${id}hat)`} />
+          <path
+            d="M0-7C-4-8-8-5-9 1M0-7C-3-5-5-1-5.6 3M0-7C-1-3-1.6 1-1.8 4.4M0-7C1-3 1.6 1 1.8 4.4M0-7C3-5 5-1 5.6 3M0-7C4-8 8-5 9 1M0-7C-2-9-4-11-5-12M0-7C2-9 4-11 5-12"
+            fill="none"
+            stroke="#7d4a0b"
+            strokeWidth={0.5}
+            opacity={0.7}
+          />
+          <path d="M-10.6 0Q0 7 10.6 0L10.4 3Q0 9.8-10.4 3Z" fill="#c88324" stroke="#7d4a0b" strokeWidth={0.4} />
+        </Head>
+      </CharacterHead>
     </g>
   );
 }

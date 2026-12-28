@@ -106,7 +106,7 @@ export default function StageCanvas({
         );
       })}
       {items.map((item) => {
-        const { id, kind, x, y, label, rotation = 0, labelHidden } = item;
+        const { id, kind, x, y, label, rotation = 0, labelHidden, character } = item;
         const { Art, box } = equipment[kind];
         const itemBox = getItemBox(item);
 
@@ -142,7 +142,7 @@ export default function StageCanvas({
                 height={box.bottom - box.top}
                 fill="transparent"
               />
-              <Art />
+              <Art character={character} />
             </g>
             {!labelHidden && (
               <text

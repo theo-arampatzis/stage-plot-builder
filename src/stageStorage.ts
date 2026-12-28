@@ -4,7 +4,8 @@ import {
   type Channel,
   type ChannelText,
 } from "./channels";
-import { equipmentKinds, type EquipmentKind, type StageItem } from "./equipment";
+import { equipment, equipmentKinds, type EquipmentKind, type StageItem } from "./equipment";
+import { isCharacterId } from "./equipment-art/characters";
 import { clampToStage } from "./stageGeometry";
 import {
   audienceSides,
@@ -124,10 +125,11 @@ function readOldPlot(): unknown {
   return Array.isArray(savedV1) ? { stage: stageV2, items: savedV1.map(convertFromV1) } : null;
 }
 
-/** Items could be resized once. They go back to their real size, and stay on the stage. */
+/** Items could be resized once. They go back to their real size. Unknown characters are left out. */
 function readItem(saved: StageItem & { scale?: unknown }, stage: StageSize): StageItem {
   const item = { ...saved };
   delete item.scale;
+  if (!isCharacterId(item.character) || !equipment[item.kind].character) delete item.character;
   return { ...item, ...clampToStage(item, item, stage) };
 }
 

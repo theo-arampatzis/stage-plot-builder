@@ -1,16 +1,24 @@
 import { useId } from "react";
-import { Body, GuitarArms, GuitarStrap, Head, PersonDefs, Sleeves, type Shirt, type Skin } from "./PersonParts";
+import CharacterHead from "./CharacterHead";
+import { characters, type CharacterId, type Look } from "./characters";
+import { Body, GuitarArms, GuitarStrap, Head, PersonDefs, Sleeves } from "./PersonParts";
 
-const skin: Skin = { light: "#dba37c", face: "#d49a73", mid: "#c98a63", dark: "#b0714c", line: "#8f5638" };
-const shirt: Shirt = { light: "#5d7fa8", mid: "#38587f", dark: "#1f3552", sleeve: "#41648d", seam: "#1b2f4a" };
+/** Guitarists in plots from before there were characters. */
+const original: Look = {
+  skin: { light: "#dba37c", face: "#d49a73", mid: "#c98a63", dark: "#b0714c", line: "#8f5638" },
+  shirt: { light: "#5d7fa8", mid: "#38587f", dark: "#1f3552", sleeve: "#41648d", seam: "#1b2f4a" },
+  hair: { shades: ["#6b4630", "#3f271a", "#21130c"], strands: "#8a5f43" },
+};
 
 /** Guitarist from above, facing the audience at the bottom. The guitar is tilted up to stay readable. */
-export default function GuitaristArt() {
+export default function GuitaristArt({ character }: { character?: CharacterId }) {
   const id = useId();
+  const look: Look = character ? characters[character] : original;
+  const { skin, hair } = look;
 
   return (
     <g>
-      <PersonDefs id={id} skin={skin} shirt={shirt} hair={["#6b4630", "#3f271a", "#21130c"]} />
+      <PersonDefs id={id} look={look} />
       <defs>
         <radialGradient id={`${id}burst`} cx="50%" cy="50%" r="60%">
           <stop offset="0" stopColor="#f0b44c" />
@@ -23,8 +31,8 @@ export default function GuitaristArt() {
         </linearGradient>
       </defs>
 
-      <Body id={id} shirt={shirt} />
-      <GuitarStrap />
+      <Body id={id} look={look} />
+      <GuitarStrap look={look} />
 
       <g transform="translate(-9 18) rotate(-9)">
         <path
@@ -58,9 +66,11 @@ export default function GuitaristArt() {
         <circle cx={-3} cy={5} r={0.9} fill="#fffdf6" stroke="#9ca3af" strokeWidth={0.2} />
       </g>
 
-      <GuitarArms id={id} skin={skin} />
-      <Sleeves shirt={shirt} />
-      <Head id={id} skin={skin} strands="#8a5f43" />
+      <GuitarArms id={id} look={look} />
+      <Sleeves id={id} look={look} />
+      <CharacterHead id={id} character={character}>
+        <Head id={id} skin={skin} strands={hair.strands} />
+      </CharacterHead>
     </g>
   );
 }

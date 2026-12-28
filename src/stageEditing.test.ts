@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { StageItem } from "./equipment";
 import {
+  changeCharacter,
   duplicateItem,
   getDraggedRotation,
   getOverlaps,
@@ -66,6 +67,14 @@ describe("toggleItemLabel", () => {
     const [shown] = toggleItemLabel(hidden, "mic").items;
     expect(shown.labelHidden).toBe(false);
     expect(shown.y).toBeLessThan(hidden.items[0].y);
+  });
+});
+
+describe("changeCharacter", () => {
+  it("changes only who plays", () => {
+    const player: StageItem = { id: "player", kind: "bassist", x: 200, y: 200, label: "Bass", rotation: 45 };
+    const [changed] = changeCharacter(plotOf(player), "player", "zola").items;
+    expect(changed).toEqual({ ...player, character: "zola" });
   });
 });
 

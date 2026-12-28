@@ -10,8 +10,8 @@ import {
 import type { StageSize } from "./stagePlot";
 import { usePointerRelease } from "./usePointerRelease";
 
-// Palette equipment only has a kind; equipment already on the stage is a full item.
-type DraggedEquipment = ItemShape | StageItem;
+// Palette equipment only has a kind, and a character for people; equipment already on the stage is a full item.
+type DraggedEquipment = (ItemShape & Pick<StageItem, "character">) | StageItem;
 
 type EquipmentPointerDrag = {
   pointerId: number;

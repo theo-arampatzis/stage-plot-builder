@@ -6,11 +6,11 @@ export default function PlotPreview({ plot: { stage, items } }: { plot: StagePlo
   return (
     <svg className="plot-preview" viewBox={`0 0 ${stage.width} ${stage.height}`} aria-hidden="true">
       <rect width={stage.width} height={stage.height} fill="#f8fafc" />
-      {items.map(({ id, kind, x, y, rotation = 0 }) => {
+      {items.map(({ id, kind, x, y, rotation = 0, character }) => {
         const { Art } = equipment[kind];
         return (
           <g key={id} transform={`translate(${x} ${y}) rotate(${rotation})`}>
-            <Art />
+            <Art character={character} />
           </g>
         );
       })}

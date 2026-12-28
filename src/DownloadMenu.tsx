@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
 import Icon from "./Icon";
+import { usePopover } from "./usePopover";
 
 export type DownloadFormat = "png" | "pdf";
 
@@ -14,39 +14,10 @@ type DownloadMenuProps = {
 };
 
 export default function DownloadMenu({ isBusy, onDownload }: DownloadMenuProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const menu = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    function closeOutside(event: Event) {
-      if (!menu.current?.contains(event.target as Node)) setIsOpen(false);
-    }
-
-    // In the capture phase, so it also closes when the stage handles the event.
-    window.addEventListener("pointerdown", closeOutside, true);
-    window.addEventListener("focusin", closeOutside);
-    return () => {
-      window.removeEventListener("pointerdown", closeOutside, true);
-      window.removeEventListener("focusin", closeOutside);
-    };
-  }, [isOpen]);
-
-  function close() {
-    setIsOpen(false);
-    button.current?.focus();
-  }
+  const { isOpen, container, button, close, toggle } = usePopover();
 
   return (
-    <div
-      ref={menu}
-      className="download-menu"
-      onKeyDown={(event) => {
-        if (event.key === "Escape" && isOpen) close();
-      }}
-    >
+    <div ref={container} className="download-menu">
       <button
         ref={button}
         type="button"
@@ -55,7 +26,7 @@ export default function DownloadMenu({ isBusy, onDownload }: DownloadMenuProps) 
         aria-controls="download-formats"
         aria-disabled={isBusy}
         onClick={() => {
-          if (!isBusy) setIsOpen((open) => !open);
+          if (!isBusy) toggle();
         }}
       >
         <Icon name="download" />

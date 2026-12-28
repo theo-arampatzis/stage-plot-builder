@@ -85,6 +85,17 @@ describe("stage storage", () => {
     expect(loadPlot().audience).toEqual(["right"]);
   });
 
+  it("keeps characters, but not unknown ones or those of equipment", () => {
+    const singer = { ...mic, kind: "singer", y: 200 };
+    const items = [
+      { ...singer, character: "mei" },
+      { ...singer, character: "nobody" },
+      { ...mic, character: "mei" },
+    ];
+    stored.set(storageKey, JSON.stringify({ stage, items }));
+    expect(loadPlot().items.map(({ character }) => character)).toEqual(["mei", undefined, undefined]);
+  });
+
   it("puts items that were resized back to their real size", () => {
     stored.set(storageKey, JSON.stringify({ stage, items: [{ ...mic, scale: 1.5 }] }));
     expect(loadPlot().items).toEqual([mic]);

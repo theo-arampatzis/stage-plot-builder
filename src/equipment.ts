@@ -31,6 +31,7 @@ import MainSpeakerArt from "./equipment-art/MainSpeakerArt";
 import MicrophoneArt from "./equipment-art/MicrophoneArt";
 import MixingDeskArt from "./equipment-art/MixingDeskArt";
 import MonitorArt from "./equipment-art/MonitorArt";
+import MusicianArt from "./equipment-art/MusicianArt";
 import PowerStripArt from "./equipment-art/PowerStripArt";
 import SaxophoneArt from "./equipment-art/SaxophoneArt";
 import SingerArt from "./equipment-art/SingerArt";
@@ -41,6 +42,7 @@ import SynthesizerArt from "./equipment-art/SynthesizerArt";
 import TromboneArt from "./equipment-art/TromboneArt";
 import TrumpetArt from "./equipment-art/TrumpetArt";
 import ViolinArt from "./equipment-art/ViolinArt";
+import type { CharacterId } from "./equipment-art/characters";
 
 export const equipmentCategories = [
   { id: "drums", name: "Drums" },
@@ -62,7 +64,9 @@ export type EquipmentEntry = {
   category: EquipmentCategory;
   /** Extra words that find this item in the search. */
   keywords: string;
-  Art: ComponentType;
+  Art: ComponentType<{ character?: CharacterId }>;
+  /** Who a person is until the user picks another character. */
+  character?: CharacterId;
   /** Edges of the artwork in centimetres, measured from the item's position. */
   box: { left: number; top: number; right: number; bottom: number };
 };
@@ -320,11 +324,20 @@ const catalogue = {
     Art: LaptopArt,
     box: { left: -26, top: -22, right: 28, bottom: 25 },
   },
+  musician: {
+    name: "Musician",
+    category: "people",
+    keywords: "player person standing",
+    Art: MusicianArt,
+    character: "zola",
+    box: { left: -33, top: -16, right: 33, bottom: 38 },
+  },
   singer: {
     name: "Singer",
     category: "people",
     keywords: "vocalist vocals musician person",
     Art: SingerArt,
+    character: "ruby",
     box: { left: -34, top: -15, right: 55, bottom: 38 },
   },
   guitarist: {
@@ -332,6 +345,7 @@ const catalogue = {
     category: "people",
     keywords: "guitar player musician person",
     Art: GuitaristArt,
+    character: "mei",
     box: { left: -33, top: -16, right: 54, bottom: 38 },
   },
   "acoustic-guitarist": {
@@ -339,6 +353,7 @@ const catalogue = {
     category: "people",
     keywords: "guitar player musician person",
     Art: AcousticGuitaristArt,
+    character: "finn",
     box: { left: -33, top: -16, right: 58, bottom: 38 },
   },
   bassist: {
@@ -346,6 +361,7 @@ const catalogue = {
     category: "people",
     keywords: "bass guitar player musician person",
     Art: BassistArt,
+    character: "malik",
     box: { left: -33, top: -16, right: 68, bottom: 38 },
   },
   keyboardist: {
@@ -353,6 +369,7 @@ const catalogue = {
     category: "people",
     keywords: "keyboardist pianist keys musician person",
     Art: KeyboardistArt,
+    character: "kenji",
     box: { left: -34, top: -20, right: 34, bottom: 41 },
   },
   drummer: {
@@ -360,6 +377,7 @@ const catalogue = {
     category: "people",
     keywords: "drums player sticks musician person",
     Art: DrummerArt,
+    character: "zola",
     box: { left: -35, top: -16, right: 35, bottom: 52 },
   },
 } satisfies Record<string, EquipmentEntry>;
@@ -379,6 +397,8 @@ export type StageItem = {
   /** Degrees clockwise. */
   rotation?: number;
   labelHidden?: boolean;
+  /** Missing for people from before there were characters, who keep the look they had. */
+  character?: CharacterId;
 };
 
 export function findEquipment(search: string, category: EquipmentCategory | null) {
