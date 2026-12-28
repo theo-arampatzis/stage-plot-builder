@@ -60,7 +60,7 @@ export function useShortcuts({
     if (event.target instanceof HTMLInputElement || event.altKey) return;
     // Keys pressed in the channel list or a menu are not for the item on the stage.
     const target = event.target instanceof Element ? event.target : null;
-    if (target?.closest(".channel-panel, .download-menu, .character-menu")) return;
+    if (target?.closest(".channel-panel, .download-menu, .characters")) return;
 
     if (event.ctrlKey || event.metaKey) {
       if (getShortcutKey(event) !== "d" || event.shiftKey) return;

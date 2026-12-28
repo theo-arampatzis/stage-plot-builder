@@ -685,7 +685,7 @@
 }
 
 /* Two rows, with the space kept when nothing is selected so the stage doesn't jump. */
-@container stage-area (max-width: 420px) {
+@container stage-area (max-width: 620px) {
   /* Still read out by screen readers. */
   .wide-bar-only {
     position: absolute;
@@ -1589,5 +1589,16 @@
   .app .phone-dock .selection-bar button,
   .app .phone-dock .selection-bar + .stage-tools button {
     min-height: 2rem;
+  }
+}
+
+/* The narrowest phones. */
+@media (max-width: 350px) {
+  .phone-dock .selection-actions {
+    gap: 0.25rem;
+  }
+
+  .app .phone-dock .selection-actions button:last-child {
+    padding: 0 0.5rem;
   }
 }

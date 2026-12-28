@@ -1215,6 +1215,35 @@ test("zooms and moves around, and still exports the whole stage", async ({ page 
   await expect.poll(async () => (await amp.boundingBox())!.width).toBeCloseTo(before.width, 0);
 });
 
+test("edits with the keyboard after picking a character", async ({ page }) => {
+  await item(page, "Guitarist").press("Enter");
+  await page.getByRole("button", { name: /^Character/ }).click();
+  await page.getByRole("button", { name: "Braids and headband, purple shirt" }).click();
+  await page.keyboard.press("r");
+  await expect(item(page, "Guitarist").locator("> g")).toHaveAttribute("transform", /rotate\(15\)/);
+  await page.keyboard.press("Escape");
+  await expect(selected(page)).toHaveCount(0);
+});
+
+test("fits the stage's settings beside an open channel list", async ({ page }) => {
+  await showChannels(page);
+  for (const width of [1280, 1000, 800, 730]) {
+    await page.setViewportSize({ width, height: 700 });
+    await expect(page.getByRole("button", { name: "Audience on the right" })).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+});
+
+test("fits the editing tools on the narrowest phones", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.reload();
+  await item(page, "Guitarist").press("Enter");
+  await expect(page.getByRole("button", { name: "Delete" })).toBeInViewport({ ratio: 1 });
+  const { width } = (await page.locator(".selection-actions").boundingBox())!;
+  expect(width).toBeLessThanOrEqual(304);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
 test("keeps the first message inside the stage", async ({ page }) => {
   await startEmpty(page);
   const message = page.locator(".empty-stage > div");
