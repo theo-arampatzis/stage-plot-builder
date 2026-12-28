@@ -370,6 +370,21 @@ test("ignores shortcuts during a drag", async ({ page }) => {
   await expect(items(page)).toHaveCount(sampleSize);
 });
 
+test("keeps the stage in place when the bar above it changes", async ({ page }) => {
+  // Some systems have wider letters.
+  await page.addStyleTag({ content: ".selection-bar { letter-spacing: 1px }" });
+  const getStage = () => page.locator(".stage-canvas").boundingBox();
+  const before = await getStage();
+
+  await item(page, "Guitarist").press("Enter");
+  await expect(page.getByRole("button", { name: /^Character/ })).toBeVisible();
+  expect(await getStage()).toEqual(before);
+
+  await item(page, "Guitar amp").press("Shift+Enter");
+  await expect(page.getByText("2 selected")).toBeVisible();
+  expect(await getStage()).toEqual(before);
+});
+
 test("undoes moving, removing and clearing", async ({ page }) => {
   const undo = page.getByRole("button", { name: "Undo" });
   const amp = item(page, "Guitar amp").locator("> text");
