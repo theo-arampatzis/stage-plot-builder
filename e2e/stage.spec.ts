@@ -855,7 +855,31 @@ test("clears a template's name with the stage, but not a typed one", async ({ pa
   await expect(name).toHaveValue("Jazz trio");
 });
 
-test("selects items by drawing a box with Shift", async ({ page }) => {
+test("selects items by drawing a box around them", async ({ page }) => {
+  const box = async (fromX: number, fromY: number, toX: number, toY: number) =>
+    drag(page, await stagePoint(page, fromX, fromY), await stagePoint(page, toX, toY));
+
+  await box(60, 400, 760, 440);
+  await expect(selected(page)).toHaveCount(3);
+  await expect(page.locator(".selection-box")).toHaveCount(0);
+
+  // Shift adds to them, and a plain drag starts again.
+  await page.keyboard.down("Shift");
+  await box(560, 20, 780, 100);
+  await page.keyboard.up("Shift");
+  await expect(selected(page)).toHaveCount(4);
+  await clickStage(page, 760, 250);
+  await expect(selected(page)).toHaveCount(0);
+  await box(560, 20, 780, 100);
+  await expect(selected(page)).toHaveCount(1);
+  await expect(labelField(page)).toHaveValue("Bass amp");
+
+  // A box around nothing deselects.
+  await box(500, 220, 600, 280);
+  await expect(selected(page)).toHaveCount(0);
+});
+
+test("adds items to a selection by drawing a box with Shift", async ({ page }) => {
   await page.keyboard.down("Shift");
   await drag(page, await stagePoint(page, 60, 400), await stagePoint(page, 760, 440));
   await page.keyboard.up("Shift");
@@ -1160,16 +1184,26 @@ test("zooms and moves around, and still exports the whole stage", async ({ page 
   await expect.poll(async () => (await amp.boundingBox())!.width).toBeGreaterThan(before.width * 2);
   expect(await largestColorDifference(page, [wholeStage, await exportPng(page)])).toBeLessThan(6);
 
-  // Dragging the empty stage moves the view, not the items.
+  // Scrolling moves the view, not the items.
   const drums = item(page, "Drum kit").locator("> g");
   const start = await stagePoint(page, 500, 250);
-  await drag(page, start, { x: start.x - 60, y: start.y + 40 });
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.wheel(60, -40);
   await expect(async () => {
     const moved = await stagePoint(page, 500, 250);
     expect(moved.x).toBeCloseTo(start.x - 60, 0);
     expect(moved.y).toBeCloseTo(start.y + 40, 0);
   }).toPass({ timeout: 5000 });
   await expect(drums).toHaveAttribute("transform", /translate\(400 90\)/);
+
+  // A drag selects here too, and leaves the view where it is.
+  const view = await page.locator(".stage-canvas").getAttribute("viewBox");
+  await drag(page, await stagePoint(page, 500, 200), await stagePoint(page, 440, 340));
+  await expect(selected(page)).toHaveCount(0);
+  await drag(page, await stagePoint(page, 500, 200), await stagePoint(page, 400, 340));
+  await expect(labelField(page)).toHaveValue("Lead vocal");
+  await expect(page.locator(".stage-canvas")).toHaveAttribute("viewBox", view!);
+  await page.keyboard.press("Escape");
 
   // Equipment dropped back on the panel isn't added to the part of the stage behind it.
   const button = (await card(page, "Cajón").boundingBox())!;

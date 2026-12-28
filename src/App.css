@@ -773,7 +773,6 @@
 
 .stage-canvas.zoomed {
   overflow: hidden;
-  cursor: move;
 }
 
 .stage-tools {

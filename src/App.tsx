@@ -140,7 +140,10 @@ export default function App() {
   const { box: selectionBox, boxHandlers } = useSelectionBox({
     stage,
     items: plot.items,
-    onSelect: selection.addToSelection,
+    onSelect(ids, isAdding) {
+      if (isAdding || isSelectingMany) selection.addToSelection(ids);
+      else selectOnly(...ids);
+    },
   });
   const isGroup = isSelectingMany || selectedItems.length > 1;
   const selectedItem = isGroup ? undefined : selectedItems.at(0);
@@ -546,7 +549,7 @@ export default function App() {
               <button
                 type="button"
                 className="select-button"
-                title="Select several items. With a keyboard, hold Shift instead."
+                title="Select several items. With a mouse, drag a box around them instead."
                 aria-pressed={isSelectingMany}
                 onClick={selection.toggleSelectingMany}
               >

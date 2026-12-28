@@ -1,12 +1,11 @@
-import { useEffect, useRef, useState, type MouseEvent, type PointerEvent, type RefObject } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type MouseEvent, type PointerEvent, type RefObject } from "react";
 import { getScreenView, getSvgPosition, type StagePosition } from "./stageGeometry";
 import type { StagePlot } from "./stagePlot";
-import { getViewWithPoint, getVisibleArea, limitZoom, type StageView } from "./stageView";
+import { getViewWithPoint, getVisibleArea, limitZoom, scrollView, type StageView } from "./stageView";
 
 type ViewGesture = {
   /** The stage position under the finger, or between two fingers, which stays there. */
   point: StagePosition;
-  start: StagePosition;
   /** Distance between two fingers, or 0 for one. */
   distance: number;
   zoom: number;
@@ -20,23 +19,31 @@ type StageViewOptions = {
   onTapEmpty: () => void;
 };
 
-const moveThreshold = 5;
+export const moveThreshold = 5;
+// For mice that scroll by lines instead of pixels.
+const lineHeight = 16;
 
 export function isOnItem(target: EventTarget) {
   return target instanceof Element && target.closest(".stage-item, .selection-frame") !== null;
 }
 
+/** Whether a drag on the empty stage selects items. A finger moves the view instead. */
+export function isSelectingDrag({ pointerType, shiftKey }: PointerEvent) {
+  return pointerType === "mouse" || shiftKey;
+}
+
 /** Between several selected items, where a drag moves them but a tap is on the empty stage. */
-function isBetweenItems(target: EventTarget) {
+export function isBetweenItems(target: EventTarget) {
   return target instanceof Element && target.closest(".group-area") !== null;
 }
 
-/** Zooming with two fingers or buttons, and moving around by dragging the empty stage. */
+/** Zooming with two fingers or buttons, and moving around by scrolling or with a finger. */
 export function useStageView({ svg, plot, onPinchStart, onTapEmpty }: StageViewOptions) {
   const [screen, setScreen] = useState({ width: 0, height: 0 });
   const [view, setView] = useState<StageView>({ zoom: 1, x: 0, y: 0 });
   const pointers = useRef(new Map<number, StagePosition>());
   const gesture = useRef<ViewGesture | null>(null);
+  const pressed = useRef<(StagePosition & { pointerId: number }) | null>(null);
   const hasMoved = useRef(false);
 
   useEffect(() => {
@@ -53,6 +60,28 @@ export function useStageView({ svg, plot, onPinchStart, onTapEmpty }: StageViewO
   const isReady = screen.width > 0 && screen.height > 0;
   const area = isReady ? getVisibleArea(whole, screen, view) : null;
 
+  const handleWheel = useEffectEvent((event: WheelEvent) => {
+    // With Ctrl, which a trackpad's pinch also sends, the browser zooms the page.
+    if (!isReady || view.zoom === 1 || event.ctrlKey) return;
+
+    // Also keeps a sideways swipe from going back a page.
+    event.preventDefault();
+    const unit = [1, lineHeight, screen.height][event.deltaMode];
+    // Not every browser scrolls sideways with Shift.
+    const isSideways = event.shiftKey && event.deltaX === 0;
+    const x = (isSideways ? event.deltaY : event.deltaX) * unit;
+    const y = (isSideways ? 0 : event.deltaY) * unit;
+    setView((view) => scrollView(whole, screen, view, { x, y }));
+  });
+
+  useEffect(() => {
+    const element = svg.current;
+    const listener = (event: WheelEvent) => handleWheel(event);
+    // React's own listener can't stop the browser from scrolling.
+    element?.addEventListener("wheel", listener, { passive: false });
+    return () => element?.removeEventListener("wheel", listener);
+  }, [svg]);
+
   function getFingers() {
     const [a, b = a] = pointers.current.values();
     return {
@@ -65,7 +94,7 @@ export function useStageView({ svg, plot, onPinchStart, onTapEmpty }: StageViewO
     const matrix = svg.current?.getScreenCTM();
     const { middle, distance } = getFingers();
     const point = matrix && getSvgPosition(matrix, middle.x, middle.y);
-    gesture.current = point ? { point, start: middle, distance, zoom: view.zoom } : null;
+    gesture.current = point ? { point, distance, zoom: view.zoom } : null;
   }
 
   function trackPointerDown(event: PointerEvent) {
@@ -73,11 +102,12 @@ export function useStageView({ svg, plot, onPinchStart, onTapEmpty }: StageViewO
       pointers.current.clear();
       gesture.current = null;
       hasMoved.current = false;
+      pressed.current = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
     }
     if (event.button !== 0 || pointers.current.size === 2) return;
-    if (event.shiftKey && !isOnItem(event.target)) {
-      // Shift draws a box around items instead, and keeps the ones that are selected.
-      hasMoved.current = true;
+    if (isSelectingDrag(event) && !isOnItem(event.target)) {
+      // This draws a box around items instead. With Shift, a click keeps the selected ones.
+      if (event.shiftKey) hasMoved.current = true;
       return;
     }
 
@@ -92,16 +122,22 @@ export function useStageView({ svg, plot, onPinchStart, onTapEmpty }: StageViewO
   }
 
   function trackPointerMove(event: PointerEvent<SVGSVGElement>) {
+    const start = pressed.current;
+    if (
+      start?.pointerId === event.pointerId &&
+      Math.hypot(event.clientX - start.x, event.clientY - start.y) >= moveThreshold
+    ) {
+      hasMoved.current = true;
+    }
     if (!pointers.current.has(event.pointerId)) return;
 
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (!gesture.current || !isReady) return;
 
-    const { point, start, distance: startDistance, zoom: startZoom } = gesture.current;
+    const { point, distance: startDistance, zoom: startZoom } = gesture.current;
     const { middle, distance } = getFingers();
-    if (!hasMoved.current) {
-      if (Math.hypot(middle.x - start.x, middle.y - start.y) < moveThreshold) return;
-      hasMoved.current = true;
+    if (!hasMoved.current) return;
+    if (!event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.setPointerCapture(event.pointerId);
     }
 
@@ -116,6 +152,7 @@ export function useStageView({ svg, plot, onPinchStart, onTapEmpty }: StageViewO
   }
 
   function trackPointerEnd(event: PointerEvent) {
+    if (pressed.current?.pointerId === event.pointerId) pressed.current = null;
     if (pointers.current.delete(event.pointerId)) gesture.current = null;
   }
 

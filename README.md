@@ -24,12 +24,12 @@ A stage plot shows a venue's sound crew where each musician, microphone, amp and
 - **PDF and PNG export:** download A4 pages that are ready to print, or one high-resolution image, with the plot's name and channel list.
 - **Several saved plots:** keep one for each band or venue, with a picture of every stage. Open, copy, rename or delete them.
 - **Six characters:** every musician can be any of six women and men.
-- **Several items at once:** select them with Shift, a box or **Select several**, then move, turn, duplicate or delete them together.
+- **Several items at once:** drag a box around them, use Shift or tap **Select several**, then move, turn, duplicate or delete them together.
 - **Custom items:** a plain platform for a riser, a prop or anything else, with your own name and size.
 - **Undo and redo:** step back through up to 100 changes.
 - **Autosave:** your plots are saved in your browser and restored when you return. There is no account or server.
 - **Keyboard and screen reader support:** items on the stage can be reached, edited and heard without a mouse.
-- **Zoom:** pinch, or use the buttons, and drag the empty stage to move around.
+- **Zoom:** pinch, or use the buttons. Scroll to move around, or drag with a finger.
 - **Works on phones,** upright or on their side, and follows your light or dark theme.
 
 ### Keyboard shortcuts
@@ -41,7 +41,8 @@ Use Tab to reach an item on the stage and Enter to select it. Then:
 | Move by 5 cm, or 50 cm | Arrow keys, or Shift + arrow keys |
 | Turn right or left | R, or Shift + R |
 | Duplicate | Cmd/Ctrl + D |
-| Select several items | Shift + click, Shift + Enter, or Shift + drag around them |
+| Select several items | Drag around them, Shift + click, or Shift + Enter |
+| Add more items to the selection | Shift + drag around them |
 | Delete | Delete or Backspace |
 | Deselect | Escape |
 | Undo | Cmd/Ctrl + Z |

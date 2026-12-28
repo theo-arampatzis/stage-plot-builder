@@ -17,6 +17,12 @@ function getPixel(whole: Area, screen: Size, zoom: number) {
   return Math.max(whole.width / screen.width, whole.height / screen.height) / zoom;
 }
 
+/** Moves the view by a distance in screen pixels. */
+export function scrollView(whole: Area, screen: Size, view: StageView, { x, y }: StagePosition) {
+  const { center } = getVisibleArea(whole, screen, view);
+  return getViewWithPoint(whole, screen, view.zoom, center, { x: -x, y: -y });
+}
+
 /** The area to show, which fills the screen and never moves past the edges of the whole view. */
 export function getVisibleArea(whole: Area, screen: Size, view: StageView) {
   const pixel = getPixel(whole, screen, view.zoom);

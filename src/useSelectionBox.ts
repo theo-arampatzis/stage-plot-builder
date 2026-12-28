@@ -2,17 +2,18 @@ import { useRef, useState, type PointerEvent, type RefObject } from "react";
 import type { StageItem } from "./equipment";
 import { getItemsInArea, getSvgPosition, type StageArea, type StagePosition } from "./stageGeometry";
 import { usePointerRelease } from "./usePointerRelease";
-import { isOnItem } from "./useStageView";
+import { isBetweenItems, isOnItem, isSelectingDrag, moveThreshold } from "./useStageView";
 
 type SelectionBoxOptions = {
   stage: RefObject<SVGSVGElement | null>;
   items: StageItem[];
-  onSelect: (ids: string[]) => void;
+  /** With Shift, the items are added to the ones that are selected. */
+  onSelect: (ids: string[], isAdding: boolean) => void;
 };
 
-/** Selecting several items by dragging a box around them, with Shift held. */
+/** Selecting several items by dragging a box around them. */
 export function useSelectionBox({ stage, items, onSelect }: SelectionBoxOptions) {
-  const start = useRef<(StagePosition & { pointerId: number }) | null>(null);
+  const start = useRef<(StagePosition & { pointerId: number; clientX: number; clientY: number }) | null>(null);
   const [box, setBox] = useState<StageArea | null>(null);
 
   function getPointer(event: PointerEvent) {
@@ -31,17 +32,23 @@ export function useSelectionBox({ stage, items, onSelect }: SelectionBoxOptions)
 
   const boxHandlers = {
     onPointerDown(event: PointerEvent) {
-      if (!event.shiftKey || !event.isPrimary || event.button !== 0 || isOnItem(event.target)) return;
+      if (!isSelectingDrag(event) || !event.isPrimary || event.button !== 0) return;
+      // Between selected items, a drag moves them unless Shift is held.
+      if (isOnItem(event.target) || (isBetweenItems(event.target) && !event.shiftKey)) return;
 
       const point = getPointer(event);
       if (!point) return;
       event.currentTarget.setPointerCapture(event.pointerId);
-      start.current = { ...point, pointerId: event.pointerId };
+      const { pointerId, clientX, clientY } = event;
+      start.current = { ...point, pointerId, clientX, clientY };
     },
     onPointerMove(event: PointerEvent) {
       const from = start.current;
       const to = getPointer(event);
       if (from?.pointerId !== event.pointerId || !to) return;
+
+      const distance = Math.hypot(event.clientX - from.clientX, event.clientY - from.clientY);
+      if (!box && distance < moveThreshold) return;
 
       setBox({
         x: Math.min(from.x, to.x),
@@ -52,7 +59,7 @@ export function useSelectionBox({ stage, items, onSelect }: SelectionBoxOptions)
     },
     onPointerUp(event: PointerEvent) {
       if (start.current?.pointerId !== event.pointerId) return;
-      if (box) onSelect(getItemsInArea(items, box).map(({ id }) => id));
+      if (box) onSelect(getItemsInArea(items, box).map(({ id }) => id), event.shiftKey);
       cancelBox(event);
     },
     onPointerCancel: cancelBox,
