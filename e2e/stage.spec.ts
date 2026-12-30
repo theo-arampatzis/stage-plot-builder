@@ -127,9 +127,32 @@ test.use({
   },
 });
 
-test.beforeEach(async ({ page }) => {
+let brokenEvents = 0;
+
+test.beforeEach(async ({ page, browserName }) => {
+  brokenEvents = 0;
+  if (browserName === "webkit") {
+    await page.exposeFunction("reportBrokenEvent", () => brokenEvents++);
+    await page.addInitScript(() => {
+      const report = (window as unknown as { reportBrokenEvent: () => void }).reportBrokenEvent;
+      const listener = (event: PointerEvent) => {
+        if (Number.isNaN(event.clientX)) report();
+      };
+      for (const type of ["pointerdown", "pointermove", "pointerup"] as const) {
+        window.addEventListener(type, listener, true);
+      }
+    });
+  }
   await page.goto("/");
   await expect(items(page)).toHaveCount(sampleSize);
+});
+
+test.afterEach(() => {
+  const testInfo = test.info();
+  if (brokenEvents === 0 || testInfo.status === testInfo.expectedStatus) return;
+  const description = `The test browser sent ${brokenEvents} mouse event(s) without a position, so this may not be the app's fault.`;
+  testInfo.annotations.push({ type: "broken mouse event", description });
+  console.log(`${testInfo.title}: ${description}`);
 });
 
 /** Opens the app as on a first visit. */

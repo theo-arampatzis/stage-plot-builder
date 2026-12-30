@@ -12,7 +12,8 @@ export default defineConfig({
   projects: [
     { name: "chromium", use: devices["Desktop Chrome"] },
     { name: "firefox", use: devices["Desktop Firefox"] },
-    { name: "webkit", use: devices["Desktop Safari"] },
+    // Playwright's WebKit sometimes sends mouse events without a position, on any page. The tests report it.
+    { name: "webkit", use: devices["Desktop Safari"], retries: 1 },
   ],
   webServer: {
     command: "npm run build && npm run preview -- --port 4173 --strictPort",
