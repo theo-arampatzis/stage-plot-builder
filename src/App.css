@@ -260,26 +260,11 @@
 }
 
 /* Strips of gaffer tape in the colour of the category, like the labels on a real stage. */
-.category-list button,
-.equipment-buttons button {
-  --tape: color-mix(in srgb, var(--category, var(--accent)) 34%, #fff);
-  --tape-text: #111827;
-  --tape-selected: color-mix(in srgb, var(--category, var(--accent)) 55%, #0b1220);
-  --tape-selected-text: #fff;
-}
-
-[data-theme='dark'] :is(.category-list, .equipment-buttons) button {
-  --tape: color-mix(in srgb, var(--category, var(--accent)) 42%, #1b1f26);
-  --tape-text: #fff;
-  --tape-selected: color-mix(in srgb, var(--category, var(--accent)) 34%, #fff);
-  --tape-selected-text: #111827;
-}
-
 .app .category-list button,
 .equipment-name {
   position: relative;
   isolation: isolate;
-  color: var(--tape-text);
+  color: var(--on-category, var(--accent-text));
   font-weight: 600;
 }
 
@@ -290,7 +275,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--tape);
+  background: var(--category, var(--accent));
   clip-path: polygon(
     0 0, 100% 0, 98.4% 12%, 100% 25%, 98.2% 38%, 99.6% 50%, 98% 63%, 100% 76%, 98.6% 88%, 100% 100%,
     0 100%, 1.6% 88%, 0 74%, 1.8% 62%, 0.4% 50%, 2% 37%, 0 24%, 1.4% 12%
@@ -315,11 +300,16 @@
 /* A longer strip, up to the equipment it shows. */
 .app .category-list button[aria-pressed='true'] {
   margin-right: 0;
-  color: var(--tape-selected-text);
 }
 
-.category-list button[aria-pressed='true']::before {
-  background: var(--tape-selected);
+.category-list button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  left: 0.5rem;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .app .category-list button:focus-visible {
@@ -331,18 +321,19 @@
   margin-right: 3px;
 }
 
-[data-category='drums'] { --category: #3b82f6; }
-[data-category='guitars'] { --category: #14b8a6; }
-[data-category='bass'] { --category: #65a30d; }
-[data-category='amps'] { --category: #f59e0b; }
-[data-category='keys'] { --category: #f43f5e; }
-[data-category='strings'] { --category: #b45309; }
-[data-category='winds'] { --category: #eab308; }
-[data-category='folk'] { --category: #0ea5e9; }
-[data-category='mics'] { --category: #8b5cf6; }
-[data-category='audio'] { --category: #ec4899; }
-[data-category='people'] { --category: #84cc16; }
-[data-category='more'] { --category: #64748b; }
+/* Taken from the drawings: brass for the winds, the wood of a cello for the strings. */
+[data-category='drums'] { --category: #36739a; --on-category: #fff; }
+[data-category='guitars'] { --category: #2a9d8f; --on-category: #111827; }
+[data-category='bass'] { --category: #2e6091; --on-category: #fff; }
+[data-category='keys'] { --category: #7a2424; --on-category: #fff; }
+[data-category='strings'] { --category: #b34b26; --on-category: #fff; }
+[data-category='winds'] { --category: #d99d38; --on-category: #111827; }
+[data-category='folk'] { --category: #c97e4b; --on-category: #111827; }
+[data-category='amps'] { --category: #6e655a; --on-category: #fff; }
+[data-category='mics'] { --category: #6b8e9b; --on-category: #111827; }
+[data-category='audio'] { --category: #454b54; --on-category: #fff; }
+[data-category='people'] { --category: #b5a48b; --on-category: #111827; }
+[data-category='more'] { --category: #c7bfb5; --on-category: #111827; }
 
 .equipment-browser {
   flex: 1;
@@ -1484,6 +1475,12 @@
 
   .app .category-list button[aria-pressed='true']:focus-visible {
     margin-right: 0;
+  }
+
+  .category-list button[aria-pressed='true']::after {
+    left: 0.25rem;
+    width: 0.3125rem;
+    height: 0.3125rem;
   }
 
   .equipment-browser {

@@ -390,6 +390,32 @@ test("filters equipment by category and search", async ({ page }) => {
   await expect(cards).toHaveCount(all);
 });
 
+test("has readable names on every colour of tape", async ({ page }) => {
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
+    for (const panel of ["Equipment", "People"]) {
+      await page.getByRole("button", { name: panel, exact: true }).click();
+      const contrasts = await page.locator(".category-list button:visible, .equipment-name:visible").evaluateAll((names) => {
+        const getLuminance = (color: string) => {
+          const [r, g, b] = color.match(/[\d.]+/g)!.map((value) => {
+            const part = Number(value) / 255;
+            return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        return names.map((name) => {
+          const text = getLuminance(getComputedStyle(name).color);
+          const tape = getLuminance(getComputedStyle(name, "::before").backgroundColor);
+          return (Math.max(text, tape) + 0.05) / (Math.min(text, tape) + 0.05);
+        });
+      });
+      expect(contrasts.length).toBeGreaterThan(6);
+      expect(Math.min(...contrasts), `${panel}, ${colorScheme}`).toBeGreaterThanOrEqual(4.5);
+    }
+  }
+});
+
 test("keeps people apart from the equipment, but finds them with a search", async ({ page }) => {
   await expect(page.getByRole("group", { name: "Categories" }).getByRole("button", { name: "People" })).toHaveCount(0);
   await expect(card(page, "Singer")).toHaveCount(0);
