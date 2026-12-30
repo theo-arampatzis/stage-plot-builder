@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import AccordionArt from "./equipment-art/AccordionArt";
 import AcousticGuitarArt from "./equipment-art/AcousticGuitarArt";
 import AcousticGuitaristArt from "./equipment-art/AcousticGuitaristArt";
+import AngularGuitarArt from "./equipment-art/AngularGuitarArt";
 import BanjoArt from "./equipment-art/BanjoArt";
 import BassAmpArt from "./equipment-art/BassAmpArt";
 import BassistArt from "./equipment-art/BassistArt";
@@ -18,7 +19,6 @@ import DoubleBassArt from "./equipment-art/DoubleBassArt";
 import DoubleCutGuitarArt from "./equipment-art/DoubleCutGuitarArt";
 import DrumKitArt from "./equipment-art/DrumKitArt";
 import DrummerArt from "./equipment-art/DrummerArt";
-import ElectricGuitarArt from "./equipment-art/ElectricGuitarArt";
 import ElectronicDrumKitArt from "./equipment-art/ElectronicDrumKitArt";
 import FiveStringBassArt from "./equipment-art/FiveStringBassArt";
 import FluteArt from "./equipment-art/FluteArt";
@@ -27,6 +27,7 @@ import GuitarAmpArt from "./equipment-art/GuitarAmpArt";
 import GuitaristArt from "./equipment-art/GuitaristArt";
 import GuitarStackArt from "./equipment-art/GuitarStackArt";
 import HarpArt from "./equipment-art/HarpArt";
+import HollowBodyGuitarArt from "./equipment-art/HollowBodyGuitarArt";
 import HornedBassArt from "./equipment-art/HornedBassArt";
 import InEarPackArt from "./equipment-art/InEarPackArt";
 import InstrumentMicArt from "./equipment-art/InstrumentMicArt";
@@ -48,6 +49,7 @@ import SaxophoneArt from "./equipment-art/SaxophoneArt";
 import SemiHollowGuitarArt from "./equipment-art/SemiHollowGuitarArt";
 import SingerArt from "./equipment-art/SingerArt";
 import SingleCutGuitarArt from "./equipment-art/SingleCutGuitarArt";
+import SStyleGuitarArt from "./equipment-art/SStyleGuitarArt";
 import StageBoxArt from "./equipment-art/StageBoxArt";
 import StraightMicArt from "./equipment-art/StraightMicArt";
 import SubwooferArt from "./equipment-art/SubwooferArt";
@@ -130,32 +132,46 @@ const catalogue = {
     box: { left: -35, top: -26, right: 36, bottom: 28 },
   },
   "electric-guitar": {
-    name: "Electric guitar",
+    name: "S-style guitar",
     category: "guitars",
-    keywords: "stratocaster strat fender stand",
-    Art: ElectricGuitarArt,
-    box: { left: -22, top: -50, right: 22, bottom: 51 },
+    keywords: "electric stratocaster strat fender stand",
+    Art: SStyleGuitarArt,
+    box: { left: -22, top: -54, right: 22, bottom: 51 },
   },
   "t-style-guitar": {
     name: "T-style guitar",
     category: "guitars",
     keywords: "electric telecaster tele fender country twang stand",
     Art: TStyleGuitarArt,
-    box: { left: -22, top: -50, right: 22, bottom: 51 },
+    box: { left: -22, top: -54, right: 22, bottom: 54 },
   },
   "single-cut-guitar": {
     name: "Single-cut guitar",
     category: "guitars",
     keywords: "electric les paul lp gibson rock stand",
     Art: SingleCutGuitarArt,
-    box: { left: -22, top: -51, right: 22, bottom: 51 },
+    box: { left: -22, top: -52, right: 22, bottom: 54 },
   },
   "double-cut-guitar": {
     name: "Double-cut guitar",
     category: "guitars",
     keywords: "electric sg gibson rock horns stand",
     Art: DoubleCutGuitarArt,
-    box: { left: -22, top: -51, right: 22, bottom: 51 },
+    box: { left: -22, top: -52, right: 22, bottom: 56 },
+  },
+  "angular-guitar": {
+    name: "Angular guitar",
+    category: "guitars",
+    keywords: "electric explorer gibson metal rock stand",
+    Art: AngularGuitarArt,
+    box: { left: -23, top: -55, right: 22, bottom: 60 },
+  },
+  "hollow-body-guitar": {
+    name: "Hollow-body guitar",
+    category: "guitars",
+    keywords: "electric gretsch bigsby vibrato rockabilly jazz country stand",
+    Art: HollowBodyGuitarArt,
+    box: { left: -22, top: -53, right: 22, bottom: 55 },
   },
   "semi-hollow-guitar": {
     name: "Semi-hollow guitar",

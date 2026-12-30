@@ -1,6 +1,6 @@
 import { useId } from "react";
-import { BassKnobs, BassPegs, BassPosts } from "./BassGuitarParts";
 import { GuitarNeck, GuitarStand, GuitarStandRests } from "./GuitarParts";
+import { Pegs, Posts, RoundKnobs } from "./HardwareParts";
 
 const body =
   "M-2.9 6C-3 10 -5.4 12 -8.4 14.4C-11.6 17 -12.2 21.4 -11.9 26.4C-9.6 26.8 -7.8 29 -7.7 31.6C-7.6 34.6 -9.6 36.8 -12.6 36.8C-13.4 39.6 -13.9 44 -13.4 47.6C-12.6 53.4 -7 56.4 0 56.4C7 56.4 12.6 53.4 13.4 47.6C13.9 44 13.4 39.6 12.6 36.8C9.6 36.8 7.6 34.6 7.7 31.6C7.8 29 9.6 26.8 11.9 26.4C12.2 21.4 11.6 17 8.4 14.4C5.4 12 3 10 2.9 6Z";
@@ -45,16 +45,16 @@ export default function ViolinBassArt() {
         {[-1.6, 0, 1.6].map((y) => (
           <rect key={y} x={-0.9} y={y - 0.4} width={1.8} height={0.8} rx={0.2} fill="#15181c" />
         ))}
-        <BassKnobs at={[[0, -4, 1.1], [0, 4, 1.1]]} fill="#d9a43a" stroke="#6f4407" />
+        <RoundKnobs at={[[0, -4, 1.1], [0, 4, 1.1]]} fill="#d9a43a" stroke="#6f4407" />
       </g>
-      <BassPegs at={[[-5.6, -52], [-5.4, -57], [6.9, -52.2], [7.4, -57.4]]} posts={posts} metal="#f3efe0" />
+      <Pegs at={[[-5.6, -52], [-5.4, -57], [6.9, -52.2], [7.4, -57.4]]} posts={posts} metal="#f3efe0" />
       <path
         d="M-1.9-46C-2-48-3.1-49-3.1-50.4C-2.8-54-2.3-58-2.5-61.2C0.6-60.8 3.4-62.4 5.4-63.8C6.8-63.2 5.6-59 5-56L4.6-50.2C4.4-49 2.2-48 1.9-46Z"
         fill="#17100d"
         stroke="#000000"
         strokeWidth={0.4}
       />
-      <BassPosts at={posts} />
+      <Posts at={posts} />
       <GuitarNeck bottom={17} top={-46} wood="#5a2411" fretboard="#6b3319" strings={4} bridgeY={40} scale={86} fretCount={22} />
       </g>
       <GuitarStandRests y={46} reach={6} />

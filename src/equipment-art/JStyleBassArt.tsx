@@ -1,6 +1,7 @@
 import { useId } from "react";
-import { BassBridge, BassKnobs, MapleHeadstock } from "./BassGuitarParts";
+import { BassBridge, MapleHeadstock } from "./BassGuitarParts";
 import { GuitarNeck, GuitarStand, GuitarStandRests } from "./GuitarParts";
+import { RoundKnobs } from "./HardwareParts";
 
 const body =
   "M-2.4 5.2C-5 5.4-6.6 3.4-7.4 0C-8-3-9-4.6-10.6-4.5C-13-4.2-13.8-1-13.6 2.5C-13.2 8.5-10.4 11.5-10.6 16.5C-10.9 21.5-16.4 25-16.7 32C-16.7 41-7 46.6 4 47C12 47.2 17.4 44.4 17.2 39.4C17 33.4 11.4 28.6 11.3 23.6C11.3 18.6 14.2 15 14.1 10.4C14 7 12.6 4.7 10.8 4.7C8.6 4.8 9.4 8.4 7.8 10C6.4 11.4 4.4 11.4 1.4 10.2V5.2Z";
@@ -43,7 +44,7 @@ export default function JStyleBassArt() {
         stroke="#5b6470"
         strokeWidth={0.35}
       />
-      <BassKnobs at={[[8, 28.9, 1.35], [10.2, 32, 1.25], [12.4, 34.9, 1]]} fill="#15181c" stroke="#6b7482" />
+      <RoundKnobs at={[[8, 28.9, 1.35], [10.2, 32, 1.25], [12.4, 34.9, 1]]} fill="#15181c" stroke="#6b7482" />
       <circle cx={14.3} cy={37.3} r={0.5} fill="#15181c" />
       <BassBridge y={38} height={5} />
       <MapleHeadstock />

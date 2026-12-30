@@ -12,7 +12,7 @@ type NeckProps = {
   scale?: number;
   /** Colour of the marks on the fretboard. */
   marks?: string;
-  hasTriangleMarks?: boolean;
+  markShape?: "dot" | "triangle" | "trapezoid";
 };
 
 /** Fretboard and strings, drawn over the guitar's body. */
@@ -26,7 +26,7 @@ export function GuitarNeck({
   fretCount = 15,
   scale = (bottom - top) * 1.35,
   marks = "#f8f4e6",
-  hasTriangleMarks = false,
+  markShape = "dot",
 }: NeckProps) {
   const frets = Array.from({ length: fretCount }, (_, i) => top + scale * (1 - 2 ** (-(i + 1) / 12)));
   const spread = 2.7;
@@ -44,11 +44,12 @@ export function GuitarNeck({
       {[2, 4, 6, 8, 11, 14, 16, 18].map((fret) => {
         const [above, below] = [frets[fret - 1], frets[fret]];
         if (below === undefined) return null;
-        return hasTriangleMarks ? (
-          <path key={fret} d={`M-1.8 ${above + 0.3}L1.8 ${below - 0.3}H-1.8Z`} fill={marks} />
-        ) : (
-          <circle key={fret} cy={(above + below) / 2} r={0.5} fill={marks} />
-        );
+        if (markShape === "dot") return <circle key={fret} cy={(above + below) / 2} r={0.5} fill={marks} />;
+        const shape =
+          markShape === "triangle"
+            ? `M-1.8 ${above + 0.3}L1.8 ${below - 0.3}H-1.8Z`
+            : `M-1.6 ${above + 0.5}H1.6L1.1 ${below - 0.5}H-1.1Z`;
+        return <path key={fret} d={shape} fill={marks} />;
       })}
       <rect x={-1.9} y={top - 0.4} width={3.8} height={0.8} fill="#fdfbf4" />
       {Array.from({ length: strings }, (_, i) => {

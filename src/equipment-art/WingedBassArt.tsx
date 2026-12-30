@@ -1,6 +1,6 @@
 import { useId } from "react";
-import { BassKnobs, BassPegs, BassPosts } from "./BassGuitarParts";
 import { GuitarNeck, GuitarStand, GuitarStandRests } from "./GuitarParts";
+import { Pegs, Posts, RoundKnobs } from "./HardwareParts";
 
 const body =
   "M-2.6 6C-4 8.4-8 8-10.2 9.4C-12.8 11.2-12.6 14.4-11.4 16.4C-9.2 20.6-8.6 24-8.8 28C-9.2 34-12.4 38.4-14.8 43C-16.4 46.4-14.6 49-11 48.9C-6 49-0.6 47.8 3.6 46.4C7.6 45.2 11.6 43 15 41.2C17 40 17.2 38.4 16.2 36C14.8 32.6 12.2 29.4 12.3 25.4C12.6 20.4 17 14 17.3 7.6C17.4 4 15.8 2 13.6 2.1C10.4 2.4 10 7 6.8 7.6C4.8 7.8 3.4 5.8 1.6 5Z";
@@ -35,9 +35,9 @@ export default function WingedBassArt() {
       {[-2.7, -0.9, 0.9, 2.7].map((x) => (
         <rect key={x} x={x - 0.5} y={38.7} width={1} height={2} rx={0.3} fill="#6b7482" />
       ))}
-      <BassKnobs at={[[8, 33.4, 1.25], [8.2, 37.4, 1.25], [8.2, 41.2, 1.25]]} fill="#0b0d10" stroke="#6b7482" />
+      <RoundKnobs at={[[8, 33.4, 1.25], [8.2, 37.4, 1.25], [8.2, 41.2, 1.25]]} fill="#0b0d10" stroke="#6b7482" />
       <circle cx={12.4} cy={38.4} r={0.7} fill="#cbd2db" stroke="#0b0d10" strokeWidth={0.25} />
-      <BassPegs at={[[-5.7, -51.8], [-4.5, -55.6], [-3.3, -59.4], [-2.1, -63.2]]} posts={posts} metal="#59626f" />
+      <Pegs at={[[-5.7, -51.8], [-4.5, -55.6], [-3.3, -59.4], [-2.1, -63.2]]} posts={posts} metal="#59626f" />
       <path
         d="M-1.9-46C-2-48.4-4-49-4.5-50.2C-3-54.6-1-59-0.3-63.6C-0.3-66.8 0.6-69 3-69C5.4-69 6.4-67.4 6.3-65.4C6-60 5.6-55 5.2-50.4C4.4-49.4 2.2-48.6 1.9-46Z"
         fill="#17191d"
@@ -46,7 +46,7 @@ export default function WingedBassArt() {
       />
       <path d="M5.3-66C5-60 4.7-55 4.3-51.2" fill="none" stroke="#8b95a3" strokeWidth={0.35} opacity={0.8} strokeLinecap="round" />
       <path d="M-0.9-47.6L0.6-53L2-47.6Z" fill="#343a43" stroke="#8b95a3" strokeWidth={0.25} />
-      <BassPosts at={posts} metal="#8b95a3" />
+      <Posts at={posts} metal="#8b95a3" />
       <GuitarNeck bottom={13} top={-46} wood="#7a4a24" fretboard="#8f6236" strings={4} bridgeY={40} scale={86} fretCount={20} />
       <GuitarStandRests y={46} reach={6} />
     </g>

@@ -42,6 +42,9 @@ describe("findEquipment", () => {
   it("finds guitars and basses by the names that players use", () => {
     expect(findEquipment("telecaster", null)).toEqual(["t-style-guitar"]);
     expect(findEquipment("les paul", null)).toEqual(["single-cut-guitar"]);
+    expect(findEquipment("stratocaster", null)).toEqual(["electric-guitar"]);
+    expect(findEquipment("explorer", null)).toEqual(["angular-guitar"]);
+    expect(findEquipment("gretsch", null)).toEqual(["hollow-body-guitar"]);
     expect(findEquipment("flying v", null)).toEqual(["v-guitar"]);
     expect(findEquipment("nylon", null)).toEqual(["classical-guitar"]);
     expect(findEquipment("jazz bass", null)).toContain("j-style-bass");

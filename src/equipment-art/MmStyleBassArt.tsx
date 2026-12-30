@@ -1,6 +1,7 @@
 import { useId } from "react";
-import { BassBridge, BassKnobs, BassPegs, BassPosts } from "./BassGuitarParts";
+import { BassBridge } from "./BassGuitarParts";
 import { GuitarNeck, GuitarStand, GuitarStandRests } from "./GuitarParts";
+import { Pegs, Posts, RoundKnobs } from "./HardwareParts";
 
 const body =
   "M-2.4 7C-5 6.4-6 4-6.5 0.6C-7-2.6-7.6-4.4-9-4.2C-11.8-3.8-12.6-0.6-12.4 3C-12 8.6-9.6 11.6-9.7 16C-9.9 21.6-14.6 25-14.7 32C-14.6 39.6-8 44-0.4 44.4C6 44.8 17 42.6 17.5 33.4C17.6 26 11.8 22.6 12 18C12.2 14.6 14.8 13 14.5 9.6C14.2 7 12.4 5.6 10.8 6.2C8.8 7 9.4 10 7.8 12C6.4 13.6 4 13.2 1.4 10.6V7Z";
@@ -41,16 +42,16 @@ export default function MmStyleBassArt() {
         stroke="#5b6470"
         strokeWidth={0.35}
       />
-      <BassKnobs at={[[11.4, 27, 1.2], [13, 31.4, 1.2], [12.4, 36, 1.2], [9.3, 39.9, 1.2]]} fill="#343a43" stroke="#0b0d10" />
+      <RoundKnobs at={[[11.4, 27, 1.2], [13, 31.4, 1.2], [12.4, 36, 1.2], [9.3, 39.9, 1.2]]} fill="#343a43" stroke="#0b0d10" />
       <BassBridge y={37.6} height={5.6} />
-      <BassPegs at={[[-6.2, -52], [-5.2, -56.8], [-4, -61.8], [6.8, -54.4]]} posts={posts} metal="#e5e9ee" />
+      <Pegs at={[[-6.2, -52], [-5.2, -56.8], [-4, -61.8], [6.8, -54.4]]} posts={posts} metal="#e5e9ee" />
       <path
         d="M-1.9-46C-2-48-4.6-48-4.7-50C-4-54.6-2.6-59-1.8-63.6C-1.4-66.2 0.2-67 1.8-66.6C3.4-66.2 4.4-65.2 4.5-64C2.6-62.6 2.8-60 3.6-57C4.2-54.6 5.4-53 5-50.8C4.4-49 2-48.6 1.9-46Z"
         fill="#cf8f4b"
         stroke="#6b3f17"
         strokeWidth={0.4}
       />
-      <BassPosts at={posts} />
+      <Posts at={posts} />
       <GuitarNeck bottom={13} top={-46} wood="#cf8f4b" fretboard="#dca564" marks="#23272e" strings={4} bridgeY={40} scale={86} fretCount={20} />
       <GuitarStandRests y={44} reach={6} />
     </g>
