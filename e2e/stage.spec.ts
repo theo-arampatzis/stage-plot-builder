@@ -228,6 +228,31 @@ test("moves an item, and removes it when dragged off the stage", async ({ page }
   await expect(item(page, "Guitar amp")).toHaveCount(0);
 });
 
+test("cancels a drag that ends without a position", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", ({ message }) => errors.push(message));
+  const art = item(page, "Guitar amp").locator("> g");
+  const before = (await art.getAttribute("transform"))!;
+  const from = await stagePoint(page, 170, 80);
+  const to = await stagePoint(page, 80, 60);
+
+  await page.evaluate(() => {
+    const breakRelease = (event: PointerEvent) => {
+      Object.defineProperty(event, "clientX", { value: NaN });
+      Object.defineProperty(event, "clientY", { value: NaN });
+    };
+    window.addEventListener("pointerup", breakRelease, { capture: true, once: true });
+  });
+  await drag(page, from, to);
+  await expect(art).toHaveAttribute("transform", before);
+  await expect(page.getByRole("button", { name: "Undo" })).toBeDisabled();
+  expect(errors).toEqual([]);
+
+  // The next drag works as usual.
+  await drag(page, from, to);
+  await expect(art).not.toHaveAttribute("transform", before);
+});
+
 test("deletes with the button and keys, but not while typing", async ({ page }) => {
   await clickStage(page, 170, 80);
   await page.getByRole("button", { name: "Delete" }).click();

@@ -163,6 +163,11 @@ export function useEquipmentDrag({
   function finishEquipmentPointer(event: PointerEvent) {
     const gesture = equipmentPointer.current;
     if (gesture?.pointerId !== event.pointerId) return;
+    // Without a position, it can't be told from a drop beside the stage, which removes the items.
+    if (!Number.isFinite(event.clientX) || !Number.isFinite(event.clientY)) {
+      cancelEquipmentPointer(event);
+      return;
+    }
 
     equipmentPointer.current = null;
     setDragPreview(null);
