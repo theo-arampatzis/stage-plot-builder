@@ -2,19 +2,24 @@ import type { ComponentProps } from "react";
 import Icon from "./Icon";
 import StageControls from "./StageControls";
 import { usePopover } from "./usePopover";
+import type { Theme } from "./useTheme";
 
 type MoreMenuProps = ComponentProps<typeof StageControls> & {
   isGridOn: boolean;
+  theme: Theme;
   canClear: boolean;
   onToggleGrid: () => void;
+  onToggleTheme: () => void;
   onClear: () => void;
 };
 
 /** What is only set once in a while, which phones have no room for on the screen. */
 export default function MoreMenu({
   isGridOn,
+  theme,
   canClear,
   onToggleGrid,
+  onToggleTheme,
   onClear,
   ...stageControls
 }: MoreMenuProps) {
@@ -46,6 +51,10 @@ export default function MoreMenu({
           <button type="button" aria-pressed={isGridOn} onClick={onToggleGrid}>
             <Icon name="grid" />
             Grid
+          </button>
+          <button type="button" onClick={onToggleTheme}>
+            <Icon name={theme === "dark" ? "sun" : "moon"} />
+            {theme === "dark" ? "Light mode" : "Dark mode"}
           </button>
           <button
             type="button"

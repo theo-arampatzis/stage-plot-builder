@@ -19,6 +19,8 @@ const iconPaths = {
   done: "M5 12.5l4.5 4.5L19 7.5",
   select: "M4 8V4h4M12 4h1M17 4h3v4M4 12v1M4 17v3h3M10.5 10.5l9 3.4-4 1.6-1.6 4z",
   grid: "M4 4h16v16H4zM9.33 4v16M14.67 4v16M4 9.33h16M4 14.67h16",
+  moon: "M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z",
+  sun: "M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4",
   audienceLeft: "M9 5h11v14H9zM4.5 5v14",
   audienceBack: "M4 9.5h16v10H4zM4 5h16",
   audienceRight: "M4 5h11v14H4zM19.5 5v14",

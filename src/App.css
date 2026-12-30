@@ -116,6 +116,21 @@
   }
 }
 
+/* The plot's name needs the room more than the app's. */
+@media (max-width: 880px) {
+  .top-bar h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .plot-title {
+    margin-left: 0;
+  }
+}
+
 .top-bar-actions {
   display: flex;
   gap: 0.5rem;
@@ -250,14 +265,11 @@
   --tape-selected-text: #fff;
 }
 
-@media (prefers-color-scheme: dark) {
-  .category-list button,
-  .equipment-buttons button {
-    --tape: color-mix(in srgb, var(--category, var(--accent)) 42%, #1b1f26);
-    --tape-text: #fff;
-    --tape-selected: color-mix(in srgb, var(--category, var(--accent)) 34%, #fff);
-    --tape-selected-text: #111827;
-  }
+[data-theme='dark'] :is(.category-list, .equipment-buttons) button {
+  --tape: color-mix(in srgb, var(--category, var(--accent)) 42%, #1b1f26);
+  --tape-text: #fff;
+  --tape-selected: color-mix(in srgb, var(--category, var(--accent)) 34%, #fff);
+  --tape-selected-text: #111827;
 }
 
 .app .category-list button,
@@ -372,10 +384,8 @@
 }
 
 /* A pool of stage light, so black gear stands out from the dark panel. */
-@media (prefers-color-scheme: dark) {
-  .equipment-buttons svg {
-    background: radial-gradient(closest-side, #dbe3ee 45%, rgb(219 227 238 / 0.55) 75%, transparent);
-  }
+[data-theme='dark'] .equipment-buttons svg {
+  background: radial-gradient(closest-side, #dbe3ee 45%, rgb(219 227 238 / 0.55) 75%, transparent);
 }
 
 .equipment-name {
@@ -1225,13 +1235,14 @@
 
 .stage-settings-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   padding-top: 0.75rem;
   border-top: 1px solid var(--border);
 }
 
 .app .stage-settings-actions button {
-  flex: 1;
+  flex: 1 0 auto;
 }
 
 .app .stage-settings-actions button[aria-pressed='true'] {

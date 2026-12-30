@@ -30,7 +30,7 @@ A stage plot shows a venue's sound crew where each musician, microphone, amp and
 - **Autosave:** your plots are saved in your browser and restored when you return. There is no account or server.
 - **Keyboard and screen reader support:** items on the stage can be reached, edited and heard without a mouse.
 - **Zoom:** pinch, or use the buttons. Scroll to move around, or drag with a finger.
-- **Works on phones,** upright or on their side, and follows your light or dark theme.
+- **Works on phones,** upright or on their side, and has a light and a dark theme.
 
 ### Keyboard shortcuts
 

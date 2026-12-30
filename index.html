@@ -11,6 +11,22 @@
     />
     <title>Stage Plot Builder</title>
 
+    <!-- Sets the theme before the first paint, so the wrong one never flashes. See useTheme.ts. -->
+    <script>
+      {
+        let theme;
+        try {
+          theme = localStorage.getItem("stage-plot-builder:theme");
+        } catch {
+          // Without storage, the device decides.
+        }
+        if (theme !== "light" && theme !== "dark") {
+          theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.dataset.theme = theme;
+      }
+    </script>
+
     <!-- Shown when the link is shared. Other sites need the full addresses. -->
     <link rel="canonical" href="https://theo-arampatzis.github.io/stage-plot-builder/" />
     <meta property="og:type" content="website" />

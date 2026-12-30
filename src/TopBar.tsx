@@ -8,6 +8,7 @@ import {
   type StagePlot,
   type StageSize,
 } from "./stagePlot";
+import { useTheme } from "./useTheme";
 
 type TopBarProps = {
   plot: StagePlot;
@@ -53,6 +54,9 @@ export default function TopBar({
   onToggleAudience,
   onExport,
 }: TopBarProps) {
+  const { theme, toggleTheme } = useTheme();
+  const otherTheme = theme === "dark" ? "Light mode" : "Dark mode";
+
   return (
     <header className="top-bar">
       {!isPhone && (
@@ -98,6 +102,17 @@ export default function TopBar({
             <Icon name="grid" />
           </button>
         )}
+        {!isPhone && (
+          <button
+            type="button"
+            className="icon-button"
+            aria-label={otherTheme}
+            title={otherTheme}
+            onClick={toggleTheme}
+          >
+            <Icon name={theme === "dark" ? "sun" : "moon"} />
+          </button>
+        )}
         <button
           type="button"
           className="icon-button"
@@ -134,10 +149,12 @@ export default function TopBar({
           <MoreMenu
             plot={plot}
             isGridOn={isGridOn}
+            theme={theme}
             canClear={canClear}
             onResize={onResize}
             onToggleAudience={onToggleAudience}
             onToggleGrid={onToggleGrid}
+            onToggleTheme={toggleTheme}
             onClear={onClear}
           />
         )}

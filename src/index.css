@@ -13,7 +13,7 @@
   --bg-equipment-hover: #fff;
 
   font: 16px/1.45 system-ui, 'Segoe UI', Roboto, sans-serif;
-  color-scheme: light dark;
+  color-scheme: light;
   color: var(--text);
   background: var(--bg);
   font-synthesis: none;
@@ -22,21 +22,20 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #a7b0bd;
-    --text-h: #f3f4f6;
-    --bg: #1b1f26;
-    --bg-workspace: #101318;
-    --border: #343a45;
-    --accent: #2dd4bf;
-    --accent-hover: #5eead4;
-    --accent-text: #042f2e;
-    --accent-bg: rgba(45, 212, 191, 0.14);
-    --error: #fca5a5;
-    --bg-equipment: #1b1f26;
-    --bg-equipment-hover: #2d3440;
-  }
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --text: #a7b0bd;
+  --text-h: #f3f4f6;
+  --bg: #1b1f26;
+  --bg-workspace: #101318;
+  --border: #343a45;
+  --accent: #2dd4bf;
+  --accent-hover: #5eead4;
+  --accent-text: #042f2e;
+  --accent-bg: rgba(45, 212, 191, 0.14);
+  --error: #fca5a5;
+  --bg-equipment: #1b1f26;
+  --bg-equipment-hover: #2d3440;
 }
 
 *,

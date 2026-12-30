@@ -281,6 +281,43 @@ test("fits the window, and hiding the panel gives the stage more room", async ({
   await expect(panel).toBeVisible();
 });
 
+test("follows the device's theme until another one is chosen", async ({ page }) => {
+  const background = () => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
+  const light = "rgb(255, 255, 255)";
+  const dark = "rgb(27, 31, 38)";
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect.poll(background).toBe(dark);
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect.poll(background).toBe(light);
+
+  await page.getByRole("button", { name: "Dark mode" }).click();
+  expect(await background()).toBe(dark);
+  await expect(page.getByRole("button", { name: "Undo" })).toHaveAttribute("aria-disabled", "true");
+
+  // The page has the chosen theme before the app starts.
+  await page.route("**/*.js", (route) => route.abort());
+  await page.reload();
+  expect(await background()).toBe(dark);
+  await page.unroute("**/*.js");
+
+  // Phones have the button in the menu.
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.reload();
+  await page.getByRole("button", { name: "Stage settings" }).click();
+  await page.getByRole("button", { name: "Light mode" }).click();
+  expect(await background()).toBe(light);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.reload();
+  expect(await background()).toBe(light);
+});
+
+test("leaves room for the plot's name in a narrow window", async ({ page }) => {
+  for (const width of [725, 880, 881]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect((await page.getByLabel("Plot name").boundingBox())!.width, `${width} wide`).toBeGreaterThan(150);
+  }
+});
+
 test("has no sideways scrolling on a small phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await page.reload();
