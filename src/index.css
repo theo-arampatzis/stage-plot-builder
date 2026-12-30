@@ -9,6 +9,8 @@
   --accent-text: #fff;
   --accent-bg: rgba(15, 118, 110, 0.1);
   --error: #b91c1c;
+  --bg-equipment: #f1f3f6;
+  --bg-equipment-hover: #fff;
 
   font: 16px/1.45 system-ui, 'Segoe UI', Roboto, sans-serif;
   color-scheme: light dark;
@@ -32,6 +34,8 @@
     --accent-text: #042f2e;
     --accent-bg: rgba(45, 212, 191, 0.14);
     --error: #fca5a5;
+    --bg-equipment: #1b1f26;
+    --bg-equipment-hover: #2d3440;
   }
 }
 

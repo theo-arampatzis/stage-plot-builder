@@ -75,6 +75,7 @@ export default function EquipmentPalette({
             <button
               key={kind}
               type="button"
+              data-category={equipment[kind].category}
               onClick={(event) => {
                 if (isEquipmentClick(event)) onAdd(kind);
               }}
@@ -82,7 +83,7 @@ export default function EquipmentPalette({
               {...equipmentPointerHandlers}
             >
               <Thumbnail kind={kind} character={equipment[kind].character} />
-              {equipment[kind].name}
+              <span className="equipment-name">{equipment[kind].name}</span>
             </button>
           ))}
         </div>
