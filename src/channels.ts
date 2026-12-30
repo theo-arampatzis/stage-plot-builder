@@ -71,6 +71,7 @@ const itemChannels: Partial<Record<EquipmentKind, ItemChannels>> = {
   "guitar-amp": { order: 3, channels: [{ connection: "Instrument mic" }] },
   "guitar-stack": { order: 3, channels: [{ connection: "Instrument mic" }] },
   "acoustic-guitar": { order: 4, channels: [{ connection: "DI box" }] },
+  "classical-guitar": { order: 4, channels: [{ connection: "DI box" }] },
   "acoustic-guitarist": { order: 4, channels: [{ connection: "DI box" }] },
   bouzouki: { order: 4, channels: [{ connection: "DI box" }] },
   banjo: { order: 4, channels: [{ connection: "DI box" }] },

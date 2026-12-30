@@ -11,10 +11,12 @@ import CajonArt from "./equipment-art/CajonArt";
 import CelloArt from "./equipment-art/CelloArt";
 import ChairArt from "./equipment-art/ChairArt";
 import ClarinetArt from "./equipment-art/ClarinetArt";
+import ClassicalGuitarArt from "./equipment-art/ClassicalGuitarArt";
 import CongasArt from "./equipment-art/CongasArt";
 import CustomArt from "./equipment-art/CustomArt";
 import DiBoxArt from "./equipment-art/DiBoxArt";
 import DoubleBassArt from "./equipment-art/DoubleBassArt";
+import DoubleCutGuitarArt from "./equipment-art/DoubleCutGuitarArt";
 import DrumKitArt from "./equipment-art/DrumKitArt";
 import DrummerArt from "./equipment-art/DrummerArt";
 import ElectricGuitarArt from "./equipment-art/ElectricGuitarArt";
@@ -39,7 +41,9 @@ import MusicianArt from "./equipment-art/MusicianArt";
 import PedalboardArt from "./equipment-art/PedalboardArt";
 import PowerStripArt from "./equipment-art/PowerStripArt";
 import SaxophoneArt from "./equipment-art/SaxophoneArt";
+import SemiHollowGuitarArt from "./equipment-art/SemiHollowGuitarArt";
 import SingerArt from "./equipment-art/SingerArt";
+import SingleCutGuitarArt from "./equipment-art/SingleCutGuitarArt";
 import StageBoxArt from "./equipment-art/StageBoxArt";
 import StraightMicArt from "./equipment-art/StraightMicArt";
 import SubwooferArt from "./equipment-art/SubwooferArt";
@@ -47,6 +51,8 @@ import SynthesizerArt from "./equipment-art/SynthesizerArt";
 import TableArt from "./equipment-art/TableArt";
 import TromboneArt from "./equipment-art/TromboneArt";
 import TrumpetArt from "./equipment-art/TrumpetArt";
+import TStyleGuitarArt from "./equipment-art/TStyleGuitarArt";
+import VGuitarArt from "./equipment-art/VGuitarArt";
 import ViolinArt from "./equipment-art/ViolinArt";
 import WirelessMicArt from "./equipment-art/WirelessMicArt";
 import { characterIds, type CharacterId } from "./equipment-art/characters";
@@ -120,9 +126,44 @@ const catalogue = {
   "electric-guitar": {
     name: "Electric guitar",
     category: "guitars",
-    keywords: "stand",
+    keywords: "stratocaster strat fender stand",
     Art: ElectricGuitarArt,
     box: { left: -22, top: -50, right: 22, bottom: 51 },
+  },
+  "t-style-guitar": {
+    name: "T-style guitar",
+    category: "guitars",
+    keywords: "electric telecaster tele fender country twang stand",
+    Art: TStyleGuitarArt,
+    box: { left: -22, top: -50, right: 22, bottom: 51 },
+  },
+  "single-cut-guitar": {
+    name: "Single-cut guitar",
+    category: "guitars",
+    keywords: "electric les paul lp gibson rock stand",
+    Art: SingleCutGuitarArt,
+    box: { left: -22, top: -51, right: 22, bottom: 51 },
+  },
+  "double-cut-guitar": {
+    name: "Double-cut guitar",
+    category: "guitars",
+    keywords: "electric sg gibson rock horns stand",
+    Art: DoubleCutGuitarArt,
+    box: { left: -22, top: -51, right: 22, bottom: 51 },
+  },
+  "semi-hollow-guitar": {
+    name: "Semi-hollow guitar",
+    category: "guitars",
+    keywords: "electric es-335 gibson jazz blues stand",
+    Art: SemiHollowGuitarArt,
+    box: { left: -22, top: -51, right: 23, bottom: 52 },
+  },
+  "v-guitar": {
+    name: "V-shaped guitar",
+    category: "guitars",
+    keywords: "electric flying v metal rock stand",
+    Art: VGuitarArt,
+    box: { left: -22, top: -52, right: 23, bottom: 51 },
   },
   "bass-guitar": {
     name: "Bass guitar",
@@ -137,6 +178,13 @@ const catalogue = {
     keywords: "stand",
     Art: AcousticGuitarArt,
     box: { left: -22, top: -51, right: 22, bottom: 54 },
+  },
+  "classical-guitar": {
+    name: "Classical guitar",
+    category: "guitars",
+    keywords: "nylon spanish flamenco acoustic stand",
+    Art: ClassicalGuitarArt,
+    box: { left: -22, top: -50, right: 22, bottom: 54 },
   },
   pedalboard: {
     name: "Pedalboard",

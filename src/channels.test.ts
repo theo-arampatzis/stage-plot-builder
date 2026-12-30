@@ -78,7 +78,11 @@ describe("channel list", () => {
   });
 
   it("adds nothing for equipment that needs no channel", () => {
-    const plot = plotOf(itemOf("Monitor", "floor-monitor"), itemOf("Guitar", "electric-guitar"));
+    const plot = plotOf(
+      itemOf("Monitor", "floor-monitor"),
+      itemOf("Guitar 1", "electric-guitar"),
+      itemOf("Guitar 2", "single-cut-guitar"),
+    );
     expect(plot.channels).toEqual([]);
   });
 

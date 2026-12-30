@@ -29,6 +29,13 @@ describe("findEquipment", () => {
     expect(findEquipment("cajon", null)).toEqual(["cajon"]);
     expect(findEquipment("tuba", null)).toEqual([]);
   });
+
+  it("finds guitars by the names that players use", () => {
+    expect(findEquipment("telecaster", null)).toEqual(["t-style-guitar"]);
+    expect(findEquipment("les paul", null)).toEqual(["single-cut-guitar"]);
+    expect(findEquipment("flying v", null)).toEqual(["v-guitar"]);
+    expect(findEquipment("nylon", null)).toEqual(["classical-guitar"]);
+  });
 });
 
 describe("getNextCharacter", () => {
