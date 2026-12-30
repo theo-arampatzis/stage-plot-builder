@@ -151,6 +151,17 @@ export function useStageView({ svg, plot, onPinchStart, onTapEmpty }: StageViewO
     );
   }
 
+  function trackPointerUp(event: PointerEvent) {
+    // Right after a swipe, browsers send no click for a tap, so touch doesn't wait for it.
+    const isTap = pressed.current?.pointerId === event.pointerId && !hasMoved.current;
+    if (isTap && event.pointerType !== "mouse" && !isOnItem(event.target)) {
+      onTapEmpty();
+      // The click that usually follows is the same tap.
+      hasMoved.current = true;
+    }
+    trackPointerEnd(event);
+  }
+
   function trackPointerEnd(event: PointerEvent) {
     if (pressed.current?.pointerId === event.pointerId) pressed.current = null;
     if (pointers.current.delete(event.pointerId)) gesture.current = null;
@@ -181,7 +192,7 @@ export function useStageView({ svg, plot, onPinchStart, onTapEmpty }: StageViewO
       // In the capture phase, to also see fingers that are on an item.
       onPointerDownCapture: trackPointerDown,
       onPointerMoveCapture: trackPointerMove,
-      onPointerUpCapture: trackPointerEnd,
+      onPointerUpCapture: trackPointerUp,
       onPointerCancelCapture: trackPointerEnd,
       onClick(event: MouseEvent) {
         if (!isOnItem(event.target) && !hasMoved.current) onTapEmpty();

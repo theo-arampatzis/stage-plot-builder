@@ -217,6 +217,7 @@
   gap: 0.25rem;
   min-height: 2.5rem;
   padding: 0.25rem 0.125rem;
+  font-size: 0.8125rem;
   border-color: transparent;
   border-bottom-width: 3px;
   border-radius: 8px 8px 0 0;
@@ -1625,7 +1626,11 @@
     min-width: 0;
     min-height: 2.5rem;
     padding: 0 0.125rem;
-    font-size: 0.8125rem;
+  }
+
+  .panel-tabs .count {
+    min-width: 1.25rem;
+    padding: 0 0.1875rem;
   }
 
   /* The names need the room. */
@@ -1825,12 +1830,14 @@
   }
 }
 
-/* The narrowest phones. */
-@media (max-width: 350px) {
+@media (max-width: 380px) {
   .phone-actions .icon {
     display: none;
   }
+}
 
+/* The narrowest phones. */
+@media (max-width: 350px) {
   .phone-dock .selection-actions {
     gap: 0.25rem;
   }

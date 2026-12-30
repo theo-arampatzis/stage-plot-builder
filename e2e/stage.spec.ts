@@ -423,9 +423,11 @@ test("adds different people, until one is chosen", async ({ page }) => {
 });
 
 test("fits the names of the panels on every screen", async ({ page }) => {
-  for (const [width, height] of [[1280, 800], [725, 800], [407, 780], [320, 568], [810, 273], [640, 320]]) {
+  for (const [width, height] of [[1280, 800], [725, 800], [407, 780], [360, 640], [320, 568], [810, 273], [640, 320]]) {
     await page.setViewportSize({ width, height });
     await page.reload();
+    // Letters are wider on some devices.
+    await page.addStyleTag({ content: "* { font-family: Verdana, 'DejaVu Sans', sans-serif !important; }" });
     const getCutOff = () =>
       page.locator(".phone-actions, .phone-dock, .panel-tabs, .phone-actions button, .panel-tabs button").evaluateAll((parts) =>
         parts
@@ -1576,6 +1578,18 @@ test.describe("on a phone", () => {
     await expect(selected(page)).toHaveCount(0);
     await tap(640, 80);
     await expect(labelField(page)).toHaveValue("Bass amp");
+  });
+
+  test("deselects with a tap that sends no click, as right after a swipe", async ({ page }) => {
+    const amp = await stagePoint(page, 170, 80);
+    await page.touchscreen.tap(amp.x, amp.y);
+    await expect(selected(page)).toHaveCount(1);
+    await page.evaluate(() =>
+      window.addEventListener("click", (event) => event.stopImmediatePropagation(), true),
+    );
+    const empty = await stagePoint(page, 60, 400);
+    await page.touchscreen.tap(empty.x, empty.y);
+    await expect(selected(page)).toHaveCount(0);
   });
 
   test("keeps a typed size when another item is tapped", async ({ page }) => {
