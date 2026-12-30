@@ -82,6 +82,12 @@ describe("channel list", () => {
     expect(plot.channels).toEqual([]);
   });
 
+  it("gives a wireless mic a channel, but not an in-ear pack, which only receives", () => {
+    const plot = plotOf(itemOf("Ears", "in-ear-pack"), itemOf("Lead vocal", "wireless-mic"));
+    expect(namesOf(plot)).toEqual(["Lead vocal"]);
+    expect(plot.channels[0].connection).toBe("Wireless mic");
+  });
+
   it("removes the channels of a removed item, but not the user's own", () => {
     const plot = addChannel(plotOf(itemOf("Amp", "guitar-amp"), itemOf("Kit", "drum-kit")), "click");
     const named = editChannel(plot, "click", "name", "Click track");

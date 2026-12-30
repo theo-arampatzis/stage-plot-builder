@@ -25,6 +25,7 @@ import GuitarAmpArt from "./equipment-art/GuitarAmpArt";
 import GuitaristArt from "./equipment-art/GuitaristArt";
 import GuitarStackArt from "./equipment-art/GuitarStackArt";
 import HarpArt from "./equipment-art/HarpArt";
+import InEarPackArt from "./equipment-art/InEarPackArt";
 import InstrumentMicArt from "./equipment-art/InstrumentMicArt";
 import KeyboardArt from "./equipment-art/KeyboardArt";
 import KeyboardistArt from "./equipment-art/KeyboardistArt";
@@ -33,7 +34,9 @@ import MainSpeakerArt from "./equipment-art/MainSpeakerArt";
 import MicrophoneArt from "./equipment-art/MicrophoneArt";
 import MixingDeskArt from "./equipment-art/MixingDeskArt";
 import MonitorArt from "./equipment-art/MonitorArt";
+import MusicStandArt from "./equipment-art/MusicStandArt";
 import MusicianArt from "./equipment-art/MusicianArt";
+import PedalboardArt from "./equipment-art/PedalboardArt";
 import PowerStripArt from "./equipment-art/PowerStripArt";
 import SaxophoneArt from "./equipment-art/SaxophoneArt";
 import SingerArt from "./equipment-art/SingerArt";
@@ -45,6 +48,7 @@ import TableArt from "./equipment-art/TableArt";
 import TromboneArt from "./equipment-art/TromboneArt";
 import TrumpetArt from "./equipment-art/TrumpetArt";
 import ViolinArt from "./equipment-art/ViolinArt";
+import WirelessMicArt from "./equipment-art/WirelessMicArt";
 import { characterIds, type CharacterId } from "./equipment-art/characters";
 import { defaultItemSize, type ItemSize } from "./itemSize";
 
@@ -133,6 +137,13 @@ const catalogue = {
     keywords: "stand",
     Art: AcousticGuitarArt,
     box: { left: -22, top: -51, right: 22, bottom: 54 },
+  },
+  pedalboard: {
+    name: "Pedalboard",
+    category: "guitars",
+    keywords: "pedals effects fx stompbox wah",
+    Art: PedalboardArt,
+    box: { left: -33, top: -19, right: 38, bottom: 23 },
   },
   "guitar-amp": {
     name: "Guitar amp",
@@ -274,6 +285,13 @@ const catalogue = {
     Art: StraightMicArt,
     box: { left: -16, top: -45, right: 24, bottom: 45 },
   },
+  "wireless-mic": {
+    name: "Wireless mic",
+    category: "mics",
+    keywords: "microphone handheld radio cordless vocal singer",
+    Art: WirelessMicArt,
+    box: { left: -19, top: -23, right: 22, bottom: 23 },
+  },
   "instrument-mic": {
     name: "Instrument mic",
     category: "mics",
@@ -301,6 +319,13 @@ const catalogue = {
     keywords: "wedge speaker foldback",
     Art: MonitorArt,
     box: { left: -32, top: -21, right: 34, bottom: 25 },
+  },
+  "in-ear-pack": {
+    name: "In-ear pack",
+    category: "audio",
+    keywords: "iem monitor earphones headphones wireless beltpack receiver",
+    Art: InEarPackArt,
+    box: { left: -20, top: -28, right: 27, bottom: 23 },
   },
   "mixing-desk": {
     name: "Mixing desk",
@@ -392,6 +417,13 @@ const catalogue = {
     Art: DrummerArt,
     character: "zola",
     box: { left: -35, top: -16, right: 35, bottom: 52 },
+  },
+  "music-stand": {
+    name: "Music stand",
+    category: "more",
+    keywords: "sheet notes score lyrics",
+    Art: MusicStandArt,
+    box: { left: -27, top: -20, right: 28, bottom: 32 },
   },
   table: {
     name: "Table",

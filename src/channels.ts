@@ -102,6 +102,7 @@ const itemChannels: Partial<Record<EquipmentKind, ItemChannels>> = {
   "instrument-mic": { order: 10, channels: [{ connection: "Instrument mic" }] },
   "vocal-mic": { order: 11, channels: [{ connection: "Vocal mic" }] },
   "straight-mic": { order: 11, channels: [{ connection: "Vocal mic" }] },
+  "wireless-mic": { order: 11, channels: [{ connection: "Wireless mic" }] },
   singer: { order: 11, channels: [{ connection: "Vocal mic" }] },
 };
 
