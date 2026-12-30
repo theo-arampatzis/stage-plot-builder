@@ -69,6 +69,7 @@ import { defaultItemSize, type ItemSize } from "./itemSize";
 /** In the order of the equipment list: the instruments, then the sound gear. */
 export const equipmentCategories = [
   { id: "drums", name: "Drums" },
+  { id: "percussion", name: "Percussion" },
   { id: "guitars", name: "Guitars" },
   { id: "bass", name: "Bass" },
   { id: "keys", name: "Keys" },
@@ -119,14 +120,14 @@ const catalogue = {
   },
   cajon: {
     name: "Cajón",
-    category: "drums",
+    category: "percussion",
     keywords: "cajon box drum percussion",
     Art: CajonArt,
     box: { left: -17, top: -25, right: 20, bottom: 28 },
   },
   congas: {
     name: "Congas",
-    category: "drums",
+    category: "percussion",
     keywords: "conga drums percussion latin",
     Art: CongasArt,
     box: { left: -35, top: -26, right: 36, bottom: 28 },

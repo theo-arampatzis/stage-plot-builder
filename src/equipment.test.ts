@@ -14,6 +14,8 @@ describe("findEquipment", () => {
 
   it("filters by category", () => {
     expect(findEquipment("", "amps")).toEqual(["guitar-amp", "guitar-stack", "bass-amp"]);
+    expect(findEquipment("", "drums")).toEqual(["drum-kit", "electronic-drum-kit"]);
+    expect(findEquipment("", "percussion")).toEqual(["cajon", "congas"]);
     expect(findEquipment("", "bass")).toEqual([
       "bass-guitar",
       "j-style-bass",

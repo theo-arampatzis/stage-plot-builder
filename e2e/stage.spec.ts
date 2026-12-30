@@ -439,6 +439,21 @@ test("has readable names on every colour of tape", async ({ page }) => {
   }
 });
 
+test("fits every category name on its tape", async ({ page }) => {
+  // Letters are wider on some devices.
+  await page.addStyleTag({ content: "* { font-family: Verdana, 'DejaVu Sans', sans-serif !important; }" });
+  const tooWide = await page.locator(".category-list button").evaluateAll((tags) =>
+    tags
+      .filter((tag) => {
+        const text = document.createRange();
+        text.selectNodeContents(tag);
+        return text.getBoundingClientRect().width > tag.clientWidth - 8;
+      })
+      .map((tag) => tag.textContent),
+  );
+  expect(tooWide).toEqual([]);
+});
+
 test("keeps people apart from the equipment, but finds them with a search", async ({ page }) => {
   await expect(page.getByRole("group", { name: "Categories" }).getByRole("button", { name: "People" })).toHaveCount(0);
   await expect(card(page, "Singer")).toHaveCount(0);
