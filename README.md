@@ -12,6 +12,10 @@ A stage plot shows a venue's sound crew where each musician, microphone, amp and
 
 ![The channel list beside the stage, with a picture, name, mic and notes for every channel](docs/channel-list.png)
 
+![The same stage in the dark theme, with the audio gear lit from behind in the equipment list](docs/dark-theme.png)
+
+![The dark theme on a phone: adding equipment with the phone upright, and editing the singer with it on its side](docs/phone.png)
+
 ## Features
 
 - **46 pieces of equipment, drawn for this project:** drums, guitars, amps, keys, strings, winds, folk instruments, mics, audio gear, furniture and musicians, with categories and search.

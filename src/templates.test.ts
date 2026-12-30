@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StageItem } from "./equipment";
-import { clampToStage, getItemBox, getLabelScale, labelOffset } from "./stageGeometry";
+import { clampToStage, getItemBox, getLabelPlace, getLabelScale } from "./stageGeometry";
 import { labelFontSize } from "./stageLabel";
 import { plotNameMaxLength, stageSizeLimits } from "./stagePlot";
 import { templates } from "./templates";
@@ -11,12 +11,20 @@ describe.each(templates)("template $plot.name", ({ plot: { name, stage, items, c
     const { x, y, label } = item;
     const box = getItemBox(item);
     const scale = getLabelScale(stage);
-    const middle = x + (box.left + box.right) / 2;
-    const halfWidth = (label.length * labelFontSize * 0.55 * scale) / 2;
-    const baseline = y + box.bottom + labelOffset * scale;
+    const width = label.length * labelFontSize * 0.55 * scale;
+    const place = getLabelPlace(item, width, stage);
+    // Labels in templates are level, or read upwards.
+    expect([0, 270]).toContain(place.rotation);
+    const isLevel = place.rotation === 0;
+    const across = { before: 14 * scale, after: 4 * scale };
     return [
       { left: x + box.left, right: x + box.right, top: y + box.top, bottom: y + box.bottom },
-      { left: middle - halfWidth, right: middle + halfWidth, top: baseline - 14 * scale, bottom: baseline + 4 * scale },
+      {
+        left: place.x - (isLevel ? width / 2 : across.before),
+        right: place.x + (isLevel ? width / 2 : across.after),
+        top: place.y - (isLevel ? across.before : width / 2),
+        bottom: place.y + (isLevel ? across.after : width / 2),
+      },
     ];
   }
 

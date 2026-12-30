@@ -6,6 +6,7 @@ import {
   getEquipmentPosition,
   getGroupFrame,
   getItemBox,
+  getLabelPlace,
   getStageViewBox,
   getTextScale,
   isInsideStage,
@@ -92,6 +93,48 @@ describe("snapToGrid", () => {
     expect(snapToGrid({ x: 408, y: 262 }, stage)).toEqual({ x: 400, y: 250 });
     expect(snapToGrid({ x: 408, y: 263 }, stage)).toEqual({ x: 400, y: 275 });
     expect(snapToGrid({ x: 380, y: 180 }, { width: 750, height: 350 })).toEqual({ x: 375, y: 175 });
+  });
+});
+
+describe("getLabelPlace", () => {
+  const amp = { kind: "guitar-amp", x: 400, y: 250 } as const;
+  const { left, right, bottom } = getItemBox(amp);
+
+  it("keeps the label on the same side of the item while it turns", () => {
+    for (const rotation of [0, 45, 90, 135, 180, 225, 270, 315]) {
+      const place = getLabelPlace({ ...amp, rotation }, 60, stage);
+      const angle = (rotation * Math.PI) / 180;
+      const dx = place.x - amp.x;
+      const dy = place.y - amp.y;
+      // Turned back, it is straight below the item.
+      expect(dx * Math.cos(angle) + dy * Math.sin(angle), `${rotation}°`).toBeCloseTo((left + right) / 2);
+      expect(dy * Math.cos(angle) - dx * Math.sin(angle), `${rotation}°`).toBeGreaterThan(bottom);
+    }
+  });
+
+  it("never puts the text on its head", () => {
+    const getAngle = (rotation: number) => getLabelPlace({ ...amp, rotation }, 60, stage).rotation;
+    expect([0, 45, 90, 91, 180, 269, 270, 315].map(getAngle)).toEqual([0, 45, 90, -89, 0, 89, 270, 315]);
+  });
+
+  it("keeps long labels on the stage at every angle and corner", () => {
+    const width = 250;
+    for (let rotation = 0; rotation < 360; rotation += 5) {
+      for (const corner of [{ x: 0, y: 0 }, { x: 5000, y: 0 }, { x: 0, y: 5000 }, { x: 5000, y: 5000 }]) {
+        const item = { kind: "guitar-amp", rotation } as const;
+        const place = getLabelPlace({ ...item, ...clampToStage(item, corner, stage) }, width, stage);
+        const angle = (place.rotation * Math.PI) / 180;
+        for (const end of [-width / 2, width / 2]) {
+          const x = place.x + end * Math.cos(angle);
+          const y = place.y + end * Math.sin(angle);
+          const where = `${rotation}° at ${corner.x}, ${corner.y}`;
+          expect(x, where).toBeGreaterThan(-1);
+          expect(x, where).toBeLessThan(stage.width + 1);
+          expect(y, where).toBeGreaterThan(-1);
+          expect(y, where).toBeLessThan(stage.height + 1);
+        }
+      }
+    }
   });
 });
 

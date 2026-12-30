@@ -15,8 +15,11 @@ export const snapStep = gridStep / 2;
 
 /** Distance from the artwork's bottom edge to the label's baseline, on an 8 × 5 m stage. */
 export const labelOffset = 22;
-// Room for letters such as "g" that hang below the baseline.
+/** The height of the letters, and the room for ones such as "g" that hang below the baseline. */
+const labelRise = 13;
 const labelDescent = 5;
+/** Space between a label's ends and the edge of the stage. */
+const labelMargin = 4;
 
 /** Makes the captions and margins grow with the stage, so they look the same size on the screen. */
 export function getTextScale({ width, height }: StageSize) {
@@ -107,18 +110,21 @@ export function isInsideStage({ x, y }: StagePosition, stage: StageSize) {
   return x >= 0 && x <= stage.width && y >= 0 && y <= stage.height;
 }
 
-/** Edges of the artwork after rotation, measured from the item's position. */
-export function getItemBox(item: ItemShape) {
-  const { rotation = 0 } = item;
-  const { left, top, right, bottom } = getArtBox(item);
-  if (rotation === 0) return { left, top, right, bottom };
+type Box = { left: number; top: number; right: number; bottom: number };
 
-  const angle = (rotation * Math.PI) / 180;
+function turnPosition({ x, y }: StagePosition, degrees: number): StagePosition {
+  const angle = (degrees * Math.PI) / 180;
+  return {
+    x: x * Math.cos(angle) - y * Math.sin(angle),
+    y: x * Math.sin(angle) + y * Math.cos(angle),
+  };
+}
+
+function turnBox({ left, top, right, bottom }: Box, degrees: number): Box {
+  if (degrees === 0) return { left, top, right, bottom };
+
   const corners = [left, right].flatMap((x) =>
-    [top, bottom].map((y) => ({
-      x: x * Math.cos(angle) - y * Math.sin(angle),
-      y: x * Math.sin(angle) + y * Math.cos(angle),
-    })),
+    [top, bottom].map((y) => turnPosition({ x, y }, degrees)),
   );
   const xs = corners.map(({ x }) => x);
   const ys = corners.map(({ y }) => y);
@@ -131,11 +137,65 @@ export function getItemBox(item: ItemShape) {
   };
 }
 
-/** Edges of an item on the stage, including the space for a visible label. */
+/** Edges of the artwork after rotation, measured from the item's position. */
+export function getItemBox(item: ItemShape) {
+  return turnBox(getArtBox(item), item.rotation ?? 0);
+}
+
+/** Edges of an item on the stage, including the space for a visible label, which turns with it. */
 function getItemEdges(item: ItemShape, { x, y }: StagePosition, stage: StageSize) {
-  const { left, top, right, bottom } = getItemBox(item);
+  const box = getArtBox(item);
   const labelSpace = item.labelHidden ? 0 : (labelOffset + labelDescent) * getLabelScale(stage);
-  return { left: x + left, top: y + top, right: x + right, bottom: y + bottom + labelSpace };
+  const { left, top, right, bottom } = turnBox(
+    { ...box, bottom: box.bottom + labelSpace },
+    item.rotation ?? 0,
+  );
+  return { left: x + left, top: y + top, right: x + right, bottom: y + bottom };
+}
+
+/**
+ * Where the middle of a label's baseline goes, and its angle. The label is under the item and
+ * turns with it, but its text never stands on its head.
+ */
+export function getLabelPlace(item: ItemShape & StagePosition, width: number, stage: StageSize) {
+  const { rotation = 0 } = item;
+  const scale = getLabelScale(stage);
+  const box = getArtBox(item);
+  const offset = turnPosition(
+    {
+      x: (box.left + box.right) / 2,
+      y: box.bottom + (labelOffset + (labelDescent - labelRise) / 2) * scale,
+    },
+    rotation,
+  );
+  const direction = turnPosition({ x: 1, y: 0 }, rotation);
+  const halfWidth = width / 2 + labelMargin * scale;
+  const halfHeight = ((labelRise + labelDescent) / 2) * scale;
+  // How far the text reaches from its middle, across the stage and along its depth.
+  const reachX = halfWidth * Math.abs(direction.x) + halfHeight * Math.abs(direction.y);
+  const reachY = halfWidth * Math.abs(direction.y) + halfHeight * Math.abs(direction.x);
+  const middle = { x: item.x + offset.x, y: item.y + offset.y };
+
+  // A long label slides along the item to stay on the stage. Its ends never pass the item's.
+  const maxSlide = Math.max(0, halfWidth - (box.right - box.left) / 2);
+  const axes = [
+    { at: middle.x, along: direction.x, reach: reachX, size: stage.width },
+    { at: middle.y, along: direction.y, reach: reachY, size: stage.height },
+  ].filter(({ along }) => Math.abs(along) > 0.01);
+  // The axis that the text mostly follows comes last, so it decides when they disagree.
+  axes.sort((a, b) => Math.abs(a.along) - Math.abs(b.along));
+  const slide = axes.reduce((distance, { at, along, reach, size }) => {
+    const inside = clampAxis(at + distance * along, reach, size - reach);
+    return clampAxis((inside - at) / along, -maxSlide, maxSlide);
+  }, 0);
+
+  // In a corner, sliding isn't always enough.
+  const x = clampAxis(middle.x + slide * direction.x, reachX, stage.width - reachX);
+  const y = clampAxis(middle.y + slide * direction.y, reachY, stage.height - reachY);
+
+  const angle = rotation > 90 && rotation < 270 ? rotation - 180 : rotation;
+  const baseline = turnPosition({ x: 0, y: ((labelRise - labelDescent) / 2) * scale }, angle);
+  return { x: x + baseline.x, y: y + baseline.y, rotation: angle };
 }
 
 type Edges = ReturnType<typeof getItemEdges>;
@@ -172,14 +232,6 @@ export function getMiddle(items: StagePosition[]): StagePosition {
   return {
     x: items.reduce((sum, { x }) => sum + x, 0) / items.length,
     y: items.reduce((sum, { y }) => sum + y, 0) / items.length,
-  };
-}
-
-function turnPosition({ x, y }: StagePosition, degrees: number): StagePosition {
-  const angle = (degrees * Math.PI) / 180;
-  return {
-    x: x * Math.cos(angle) - y * Math.sin(angle),
-    y: x * Math.sin(angle) + y * Math.cos(angle),
   };
 }
 

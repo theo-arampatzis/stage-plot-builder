@@ -281,6 +281,35 @@ test("fits the window, and hiding the panel gives the stage more room", async ({
   await expect(panel).toBeVisible();
 });
 
+test("turns the label with its item, and keeps it readable", async ({ page }) => {
+  await clickStage(page, 170, 220);
+  const guitarist = item(page, "Guitarist");
+  const getPlaces = async () => {
+    const picture = (await guitarist.locator("rect").first().boundingBox())!;
+    const label = (await guitarist.locator("> text").boundingBox())!;
+    return { picture, label };
+  };
+  const turnRight = async () => {
+    const handle = (await page.locator(".rotate-handle").boundingBox())!;
+    const from = { x: handle.x + handle.width / 2, y: handle.y + handle.height / 2 };
+    const middle = await stagePoint(page, 170, 220);
+    await drag(page, from, { x: middle.x - (from.y - middle.y), y: middle.y + (from.x - middle.x) });
+  };
+
+  // A quarter turn to the right puts the label on the left, along the item.
+  await turnRight();
+  await expect(guitarist.locator("> text")).toHaveAttribute("transform", /rotate\(90\)/);
+  const quarter = await getPlaces();
+  expect(quarter.label.x + quarter.label.width / 2).toBeLessThan(quarter.picture.x);
+  expect(quarter.label.height).toBeGreaterThan(quarter.label.width);
+
+  // Half a turn puts it above the item, still the right way up.
+  await turnRight();
+  await expect(guitarist.locator("> text")).toHaveAttribute("transform", /rotate\(0\)/);
+  const half = await getPlaces();
+  expect(half.label.y + half.label.height / 2).toBeLessThan(half.picture.y);
+});
+
 test("follows the device's theme until another one is chosen", async ({ page }) => {
   const background = () => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
   const light = "rgb(255, 255, 255)";

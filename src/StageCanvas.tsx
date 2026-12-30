@@ -3,17 +3,16 @@ import { equipment, getArtBox, getItemName, type StageItem } from "./equipment";
 import SelectionFrame from "./SelectionFrame";
 import {
   getAudienceCaption,
-  getItemBox,
+  getLabelPlace,
   getLabelScale,
   getTextScale,
   isNarrowStage,
-  labelOffset,
   type StageArea,
 } from "./stageGeometry";
 import StageGrid from "./StageGrid";
 import {
-  getLabelX,
   labelFontSize,
+  measureLabel,
   stageFontFamily,
   stageLetterSpacing,
 } from "./stageLabel";
@@ -141,7 +140,7 @@ export default function StageCanvas({
         const { id, kind, x, y, label, rotation = 0, labelHidden, character, size } = item;
         const { Art } = equipment[kind];
         const box = getArtBox(item);
-        const itemBox = getItemBox(item);
+        const labelPlace = getLabelPlace(item, measureLabel(label) * labelScale, stage);
 
         return (
           <g
@@ -179,8 +178,7 @@ export default function StageCanvas({
             </g>
             {!labelHidden && (
               <text
-                x={getLabelX(label, x + (itemBox.left + itemBox.right) / 2, stage)}
-                y={y + itemBox.bottom + labelOffset * labelScale}
+                transform={`translate(${labelPlace.x} ${labelPlace.y}) rotate(${labelPlace.rotation})`}
                 textAnchor="middle"
                 fontSize={labelFontSize * labelScale}
                 letterSpacing={stageLetterSpacing * labelScale}
