@@ -5,6 +5,7 @@ import DragPreview from "./DragPreview";
 import EquipmentPalette from "./EquipmentPalette";
 import GroupBar from "./GroupBar";
 import Icon from "./Icon";
+import PeoplePalette from "./PeoplePalette";
 import PlotsDialog from "./PlotsDialog";
 import SelectionBar from "./SelectionBar";
 import StageCanvas from "./StageCanvas";
@@ -20,7 +21,13 @@ import {
   toggleChannelsInImage,
   type ChannelText,
 } from "./channels";
-import { equipment, type EquipmentKind, type StageItem } from "./equipment";
+import {
+  equipment,
+  getNextCharacter,
+  isPerson,
+  type EquipmentKind,
+  type StageItem,
+} from "./equipment";
 import type { CharacterId } from "./equipment-art/characters";
 import type { ItemSize } from "./itemSize";
 import { downloadStagePdf } from "./exportPdf";
@@ -65,6 +72,8 @@ import { useStageView } from "./useStageView";
 import { useTurnHandle } from "./useTurnHandle";
 import "./App.css";
 
+type Panel = "equipment" | "people" | "channels";
+
 // Screens where the open equipment panel would cover most of the stage.
 const sidewaysPhone = "(max-height: 540px) and (min-aspect-ratio: 4/3)";
 const smallScreen = `(max-width: 720px), ${sidewaysPhone}`;
@@ -108,7 +117,10 @@ export default function App() {
   );
   const isPhone = useMediaQuery(smallScreen);
   const isSideways = useMediaQuery(sidewaysPhone);
-  const [panel, setPanel] = useState<"equipment" | "channels">("equipment");
+  const [panel, setPanel] = useState<Panel>("equipment");
+  // Until one is chosen, every new person is someone else.
+  const [chosenCharacter, setChosenCharacter] = useState<CharacterId | null>(null);
+  const character = chosenCharacter ?? getNextCharacter(plot.items);
   const [isGridOn, setIsGridOn] = useState(loadGridSetting);
   const [isExporting, setIsExporting] = useState(false);
   const [exportFailed, setExportFailed] = useState(false);
@@ -180,15 +192,18 @@ export default function App() {
     [plotId, plot],
   );
 
-  function addEquipment(kind: EquipmentKind, position?: StagePosition) {
-    const { name, character } = equipment[kind];
+  function addEquipment(
+    kind: EquipmentKind,
+    character: CharacterId | undefined,
+    position?: StagePosition,
+  ) {
     const { x, y } = position ?? findOpenPosition({ kind }, plot, view.visibleCenter);
     const item: StageItem = {
       id: crypto.randomUUID(),
       kind,
       x,
       y,
-      label: name,
+      label: equipment[kind].name,
       ...(character && { character }),
     };
 
@@ -282,7 +297,7 @@ export default function App() {
     changeChannels((plot) => addChannel(plot, id));
   }
 
-  function openPanel(panel: "equipment" | "channels") {
+  function openPanel(panel: Panel) {
     setPanel(panel);
     setIsPanelOpen(true);
   }
@@ -295,6 +310,7 @@ export default function App() {
   function openPlot(id: string, plot: StagePlot) {
     setPlotId(id);
     dispatch({ type: "open", plot });
+    setChosenCharacter(null);
     selectOnly();
     setExportFailed(false);
     view.showAll();
@@ -451,6 +467,12 @@ export default function App() {
         }
       : { inset: 0 };
 
+  const cardProps = {
+    ...dragHandlers,
+    character,
+    onAdd: (kind: EquipmentKind) => addEquipment(kind, isPerson(kind) ? character : undefined),
+  };
+
   const stageTools = (
     <div className="stage-tools">
       <ZoomControls {...view} />
@@ -510,6 +532,14 @@ export default function App() {
             </button>
             <button
               type="button"
+              aria-pressed={panel === "people"}
+              onClick={() => setPanel("people")}
+            >
+              <Icon name="people" />
+              People
+            </button>
+            <button
+              type="button"
               aria-pressed={panel === "channels"}
               onClick={() => setPanel("channels")}
             >
@@ -525,10 +555,12 @@ export default function App() {
           </div>
           {/* Stays in the page while hidden, to keep its search and category. */}
           <EquipmentPalette
-            {...dragHandlers}
+            {...cardProps}
             hidden={panel !== "equipment"}
-            onAdd={addEquipment}
           />
+          {panel === "people" && (
+            <PeoplePalette {...cardProps} onChooseCharacter={setChosenCharacter} />
+          )}
           {panel === "channels" && (
             <ChannelList
               plot={plot}
@@ -613,7 +645,15 @@ export default function App() {
                     onClick={() => openPanel("equipment")}
                   >
                     <Icon name="add" />
-                    Add equipment
+                    Equipment
+                  </button>
+                  <button
+                    type="button"
+                    className="primary-button"
+                    onClick={() => openPanel("people")}
+                  >
+                    <Icon name="people" />
+                    People
                   </button>
                   <button type="button" onClick={() => openPanel("channels")}>
                     <Icon name="channels" />

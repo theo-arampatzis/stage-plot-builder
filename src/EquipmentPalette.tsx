@@ -5,31 +5,17 @@ import {
   equipmentKinds,
   findEquipment,
   type EquipmentCategory,
-  type EquipmentKind,
 } from "./equipment";
-import Thumbnail from "./Thumbnail";
-import type { EquipmentDrag } from "./useEquipmentDrag";
+import EquipmentCards, { type EquipmentCardsProps } from "./EquipmentCards";
 
-type EquipmentPaletteProps = Pick<
-  EquipmentDrag,
-  "startEquipmentPointer" | "isEquipmentClick" | "equipmentPointerHandlers"
-> & {
-  hidden: boolean;
-  onAdd: (kind: EquipmentKind) => void;
-};
+type EquipmentPaletteProps = EquipmentCardsProps & { hidden: boolean };
 
-// Categories appear once they have equipment.
-const visibleCategories = equipmentCategories.filter(({ id }) =>
-  equipmentKinds.some((kind) => equipment[kind].category === id),
+// Categories appear once they have equipment. People have their own panel.
+const visibleCategories = equipmentCategories.filter(
+  ({ id }) => id !== "people" && equipmentKinds.some((kind) => equipment[kind].category === id),
 );
 
-export default function EquipmentPalette({
-  startEquipmentPointer,
-  isEquipmentClick,
-  equipmentPointerHandlers,
-  hidden,
-  onAdd,
-}: EquipmentPaletteProps) {
+export default function EquipmentPalette({ hidden, ...cards }: EquipmentPaletteProps) {
   const [category, setCategory] = useState<EquipmentCategory | null>(null);
   const [search, setSearch] = useState("");
   const kinds = findEquipment(search, category);
@@ -65,28 +51,14 @@ export default function EquipmentPalette({
           placeholder="Search equipment"
           value={search}
           onChange={(event) => {
-            // Searching always looks through every category.
+            // Searching always looks through every category, and the people.
             setCategory(null);
             setSearch(event.currentTarget.value);
           }}
         />
-        <div className="equipment-buttons">
-          {kinds.map((kind) => (
-            <button
-              key={kind}
-              type="button"
-              data-category={equipment[kind].category}
-              onClick={(event) => {
-                if (isEquipmentClick(event)) onAdd(kind);
-              }}
-              onPointerDown={(event) => startEquipmentPointer(event, { kind, character: equipment[kind].character })}
-              {...equipmentPointerHandlers}
-            >
-              <Thumbnail kind={kind} character={equipment[kind].character} />
-              <span className="equipment-name">{equipment[kind].name}</span>
-            </button>
-          ))}
-        </div>
+        <EquipmentCards {...cards} kinds={kinds}>
+          <h2 className="found-people">People</h2>
+        </EquipmentCards>
         <p className="no-results" role="status">
           {kinds.length === 0 && "No matching equipment."}
         </p>

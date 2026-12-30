@@ -1,5 +1,6 @@
 import { useRef, useState, type MouseEvent, type PointerEvent, type RefObject } from "react";
 import type { EquipmentKind, StageItem } from "./equipment";
+import type { CharacterId } from "./equipment-art/characters";
 import {
   getEquipmentPosition,
   getSvgPosition,
@@ -40,7 +41,7 @@ type EquipmentDragOptions = {
   selectedItems: StageItem[];
   isSnapping: boolean;
   onSelect: (id: string, isAdding: boolean) => void;
-  onAdd: (kind: EquipmentKind, position: StagePosition) => void;
+  onAdd: (kind: EquipmentKind, character: CharacterId | undefined, position: StagePosition) => void;
   onMove: (ids: string[], shift: StagePosition) => void;
   onRemove: (ids: string[]) => void;
 };
@@ -195,7 +196,7 @@ export function useEquipmentDrag({
       if (inside) onMove(ids, getShift(event, point, gesture));
       else onRemove(ids);
     } else if (inside) {
-      onAdd(equipment.kind, getDropPosition(event, point, gesture));
+      onAdd(equipment.kind, equipment.character, getDropPosition(event, point, gesture));
     }
   }
 

@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { equipmentKinds, findEquipment, getItemName } from "./equipment";
+import { equipmentKinds, findEquipment, getItemName, getNextCharacter, peopleKinds, type StageItem } from "./equipment";
 
 describe("findEquipment", () => {
-  it("returns everything without a search or category", () => {
-    expect(findEquipment("  ", null)).toEqual(equipmentKinds);
+  it("returns all the gear, without the people, when there is no search or category", () => {
+    const gear = findEquipment("  ", null);
+    expect(gear.length + peopleKinds.length).toBe(equipmentKinds.length);
+    expect(gear.filter((kind) => peopleKinds.includes(kind))).toEqual([]);
+  });
+
+  it("finds people by searching", () => {
+    expect(findEquipment("singer", null)).toContain("singer");
   });
 
   it("filters by category", () => {
@@ -15,6 +21,20 @@ describe("findEquipment", () => {
     expect(findEquipment("mic vocal", null)).toEqual(["vocal-mic", "straight-mic"]);
     expect(findEquipment("cajon", null)).toEqual(["cajon"]);
     expect(findEquipment("tuba", null)).toEqual([]);
+  });
+});
+
+describe("getNextCharacter", () => {
+  const add = (character?: StageItem["character"]): StageItem => ({
+    id: crypto.randomUUID(), kind: "singer", x: 0, y: 0, label: "", character,
+  });
+
+  it("chooses who is on the stage the least", () => {
+    expect(getNextCharacter([])).toBe("ruby");
+    expect(getNextCharacter([add("ruby"), add("mei"), add()])).toBe("zola");
+    const everyone = (["ruby", "zola", "mei", "finn", "malik", "kenji"] as const).map(add);
+    expect(getNextCharacter(everyone)).toBe("ruby");
+    expect(getNextCharacter([...everyone, add("ruby")])).toBe("zola");
   });
 });
 

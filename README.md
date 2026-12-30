@@ -14,11 +14,12 @@ A stage plot shows a venue's sound crew where each musician, microphone, amp and
 
 ![The same stage in the dark theme, with the audio gear lit from behind in the equipment list](docs/dark-theme.png)
 
-![The dark theme on a phone: adding equipment with the phone upright, and editing the singer with it on its side](docs/phone.png)
+![The dark theme on a phone: adding a person with the phone upright, and editing the singer with it on its side](docs/phone.png)
 
 ## Features
 
-- **46 pieces of equipment, drawn for this project:** drums, guitars, amps, keys, strings, winds, folk instruments, mics, audio gear, furniture and musicians, with categories and search.
+- **39 pieces of equipment, drawn for this project:** drums, guitars, amps, keys, strings, winds, folk instruments, mics, audio gear and furniture, with categories and search.
+- **People have their own panel:** choose one of six women and men, then what they play. Until you choose, everyone you add is someone else.
 - **Six templates:** start from an empty stage, or from a rock, jazz, electronic, acoustic, folk or funk band with its channel list.
 - **To scale:** set the stage's width and depth in metres. Equipment has a fixed size, close to the real one, so you can see what fits. Only the smallest items are drawn larger, so they stay readable.
 - **Audience on any side:** the front always has one; add the left, the right or the back.
@@ -27,7 +28,6 @@ A stage plot shows a venue's sound crew where each musician, microphone, amp and
 - **Channel list:** the mics and instruments that the sound engineer connects are listed as you place them. Rename, reorder and add channels, choose the mic or DI box, and add notes.
 - **PDF and PNG export:** download A4 pages that are ready to print, or one high-resolution image, with the plot's name and channel list.
 - **Several saved plots:** keep one for each band or venue, with a picture of every stage. Open, copy, rename or delete them.
-- **Six characters:** every musician can be any of six women and men.
 - **Several items at once:** drag a box around them, use Shift or tap **Select several**, then move, turn, duplicate or delete them together.
 - **Custom items:** a plain platform for a riser, a prop or anything else, with your own name and size.
 - **Undo and redo:** step back through up to 100 changes.
@@ -92,6 +92,7 @@ The app is built with React, TypeScript and Vite. React is its only runtime depe
 | [`App.tsx`](src/App.tsx) | App state, and putting the parts together |
 | [`StageCanvas.tsx`](src/StageCanvas.tsx) | The SVG stage and its items |
 | [`EquipmentPalette.tsx`](src/EquipmentPalette.tsx) | Equipment list with categories and search |
+| [`PeoplePalette.tsx`](src/PeoplePalette.tsx) | The musicians: who it is, and what they play |
 | [`SelectionBar.tsx`](src/SelectionBar.tsx) | Controls for the selected item |
 | [`MoreMenu.tsx`](src/MoreMenu.tsx) | Stage settings on phones |
 | [`ChannelList.tsx`](src/ChannelList.tsx) | The editable channel list |

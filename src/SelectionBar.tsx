@@ -89,7 +89,7 @@ export default function SelectionBar({
   return (
     <div className="selection-bar">
       <label>
-        <span className="wide-bar-only">Equipment label</span>
+        <span className="wide-bar-only">Label</span>
         <input
           value={label}
           maxLength={labelMaxLength}

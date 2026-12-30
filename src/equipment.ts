@@ -45,7 +45,7 @@ import TableArt from "./equipment-art/TableArt";
 import TromboneArt from "./equipment-art/TromboneArt";
 import TrumpetArt from "./equipment-art/TrumpetArt";
 import ViolinArt from "./equipment-art/ViolinArt";
-import type { CharacterId } from "./equipment-art/characters";
+import { characterIds, type CharacterId } from "./equipment-art/characters";
 import { defaultItemSize, type ItemSize } from "./itemSize";
 
 export const equipmentCategories = [
@@ -419,6 +419,12 @@ export type EquipmentKind = keyof typeof catalogue;
 export const equipment: Record<EquipmentKind, EquipmentEntry> = catalogue;
 export const equipmentKinds = Object.keys(catalogue) as EquipmentKind[];
 
+export function isPerson(kind: EquipmentKind) {
+  return equipment[kind].category === "people";
+}
+
+export const peopleKinds = equipmentKinds.filter(isPerson);
+
 /** Positions are in centimetres from the stage's top-left corner. */
 export type StageItem = {
   id: string;
@@ -440,6 +446,13 @@ export function getArtBox({ kind, size }: Pick<StageItem, "kind" | "size">) {
   return kind === "custom" && size ? getCustomBox(size) : equipment[kind].box;
 }
 
+/** The character that is on the stage the least, so a band gets different people. */
+export function getNextCharacter(items: StageItem[]) {
+  const count = (id: CharacterId) => items.filter(({ character }) => character === id).length;
+  return characterIds.reduce((best, id) => (count(id) < count(best) ? id : best));
+}
+
+/** People have a panel of their own, so they are only here when a search finds them. */
 export function findEquipment(search: string, category: EquipmentCategory | null) {
   const words = search.toLowerCase().split(/\s+/).filter(Boolean);
 
@@ -447,6 +460,7 @@ export function findEquipment(search: string, category: EquipmentCategory | null
     const entry = equipment[kind];
     const text = `${entry.name} ${entry.category} ${entry.keywords}`.toLowerCase();
     return (
+      (words.length > 0 || !isPerson(kind)) &&
       (category === null || entry.category === category) &&
       words.every((word) => text.includes(word))
     );

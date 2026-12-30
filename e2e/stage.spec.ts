@@ -19,10 +19,10 @@ const sampleBand = {
 };
 const sampleSize = sampleBand.items.length;
 const items = (page: Page) => page.locator(".stage-item");
-const labelField = (page: Page) => page.getByLabel("Equipment label");
+const labelField = (page: Page) => page.getByRole("textbox", { name: "Label", exact: true });
 // Stage items are buttons too, so look for equipment cards in the panel only.
 const card = (page: Page, name: string) =>
-  page.locator("#equipment-panel").getByRole("button", { name, exact: true });
+  page.locator("#equipment-panel, #people-panel").getByRole("button", { name, exact: true });
 const item = (page: Page, label: string) => items(page).filter({ hasText: label });
 
 function stagePoint(page: Page, x: number, y: number) {
@@ -53,6 +53,10 @@ async function placeCursorAtEnd(page: Page) {
   await labelField(page).evaluate((input: HTMLInputElement) =>
     input.setSelectionRange(input.value.length, input.value.length),
   );
+}
+
+async function showPeople(page: Page) {
+  await page.getByRole("button", { name: "People", exact: true }).click();
 }
 
 async function dragFromPanel(page: Page, name: string, x: number, y: number) {
@@ -386,6 +390,55 @@ test("filters equipment by category and search", async ({ page }) => {
   await expect(cards).toHaveCount(all);
 });
 
+test("keeps people apart from the equipment, but finds them with a search", async ({ page }) => {
+  await expect(page.getByRole("group", { name: "Categories" }).getByRole("button", { name: "People" })).toHaveCount(0);
+  await expect(card(page, "Singer")).toHaveCount(0);
+
+  await page.getByRole("searchbox", { name: "Search equipment" }).fill("singer");
+  await expect(page.getByRole("heading", { name: "People" })).toBeVisible();
+  await card(page, "Singer").click();
+  await expect(labelField(page)).toHaveValue("Singer");
+});
+
+test("adds different people, until one is chosen", async ({ page }) => {
+  await showPeople(page);
+  const faces = page.getByRole("group", { name: "Who is it?" }).getByRole("button");
+  const who = page.locator(".character-button");
+  await expect(faces).toHaveCount(6);
+  await expect(faces.nth(0)).toHaveAttribute("aria-pressed", "true");
+  await card(page, "Singer").click();
+  await expect(who).toHaveAccessibleName("Character: Long hair, red shirt");
+  await expect(faces.nth(1)).toHaveAttribute("aria-pressed", "true");
+  await dragFromPanel(page, "Bassist", 700, 300);
+  await expect(who).toHaveAccessibleName("Character: Braids and headband, purple shirt");
+
+  await faces.nth(4).click();
+  for (const role of ["Drummer", "Musician"]) {
+    await card(page, role).click();
+    await expect(labelField(page)).toHaveValue(role);
+    await expect(who).toHaveAccessibleName("Character: Curls, yellow shirt");
+    await expect(faces.nth(4)).toHaveAttribute("aria-pressed", "true");
+  }
+  await expect(items(page)).toHaveCount(sampleSize + 4);
+});
+
+test("fits the names of the panels on every screen", async ({ page }) => {
+  for (const [width, height] of [[1280, 800], [725, 800], [407, 780], [320, 568], [810, 273], [640, 320]]) {
+    await page.setViewportSize({ width, height });
+    await page.reload();
+    const getCutOff = () =>
+      page.locator(".phone-actions, .phone-dock, .panel-tabs, .phone-actions button, .panel-tabs button").evaluateAll((parts) =>
+        parts
+          .filter((part) => part.scrollWidth > part.clientWidth + 1 || part.scrollHeight > part.clientHeight + 1)
+          .map((part) => part.textContent),
+      );
+    expect(await getCutOff(), `${width} x ${height}`).toEqual([]);
+    await showPeople(page);
+    await expect(card(page, "Musician")).toBeVisible();
+    expect(await getCutOff(), `${width} x ${height} with the people`).toEqual([]);
+  }
+});
+
 test("leaves the stage alone while typing in the search", async ({ page }) => {
   const search = page.getByRole("searchbox", { name: "Search equipment" });
   await card(page, "Vocal mic").click();
@@ -399,6 +452,8 @@ test("keeps equipment and long labels inside the stage at every corner", async (
   const stage = page.locator(".stage-canvas > rect");
 
   for (const name of ["Drum kit", "Vocal mic", "Floor monitor", "Stage keyboard", "Bass guitar", "Bassist", "Drummer", "Grand piano"]) {
+    if (name === "Bassist") await showPeople(page);
+    if (name === "Grand piano") await page.getByRole("button", { name: "Equipment", exact: true }).click();
     for (const [x, y] of [
       [5, 5],
       [795, 495],
@@ -581,6 +636,7 @@ test("hides and shows a label", async ({ page }) => {
 });
 
 test("changes which overlapping item is on top", async ({ page }) => {
+  await showPeople(page);
   await dragFromPanel(page, "Drummer", 400, 60);
   await expect(labelField(page)).toHaveValue("Drummer");
   await page.getByRole("button", { name: "Send to back" }).click();
@@ -1214,7 +1270,7 @@ test("uses a drawer for the equipment on a phone", async ({ page }) => {
   const stage = page.locator(".stage-canvas");
   await expect(panel).toBeHidden();
 
-  await page.getByRole("button", { name: "Add equipment" }).click();
+  await page.getByRole("button", { name: "Equipment", exact: true }).click();
   await expect(panel).toBeVisible();
   const picture = (await stage.boundingBox())!;
   const drawer = (await panel.boundingBox())!;
@@ -1357,7 +1413,7 @@ test("never covers the stage or its captions with buttons", async ({ page }) => 
       await page.reload();
       await expect(items(page)).toHaveCount(1);
       await expect.poll(getCovered, `${width} x ${height}`).toBe(0);
-      const add = page.getByRole("button", { name: "Add equipment" });
+      const add = page.getByRole("button", { name: "Equipment", exact: true });
       if ((await add.count()) === 0) continue;
       await add.click();
       await expect.poll(getCovered, `${width} x ${height} with the panel`).toBe(0);
@@ -1370,7 +1426,7 @@ for (const [name, width, height] of [["upright", 407, 780], ["sideways", 800, 35
     await page.setViewportSize({ width, height });
     await page.reload();
     const getStage = () => page.locator(".stage-canvas").boundingBox();
-    const add = page.getByRole("button", { name: "Add equipment" });
+    const add = page.getByRole("button", { name: "Equipment", exact: true });
     const done = page.getByRole("button", { name: "Done", exact: true });
     await expect(page.getByRole("button", { name: "Side panel" })).toHaveCount(0);
     await expect(add).toBeVisible();
@@ -1523,7 +1579,7 @@ test.describe("on a phone", () => {
   });
 
   test("keeps a typed size when another item is tapped", async ({ page }) => {
-    await page.getByRole("button", { name: "Add equipment" }).tap();
+    await page.getByRole("button", { name: "Equipment", exact: true }).tap();
     await page.getByRole("button", { name: "More", exact: true }).tap();
     await card(page, "Custom item").tap();
     await page.getByRole("button", { name: "Done", exact: true }).tap();
@@ -1557,7 +1613,7 @@ test.describe("on a phone", () => {
   });
 
   test("drags equipment up from the drawer", async ({ page }) => {
-    await page.getByRole("button", { name: "Add equipment" }).click();
+    await page.getByRole("button", { name: "Equipment", exact: true }).click();
     const box = (await card(page, "Cajón").boundingBox())!;
     const from = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
     await touchDrag(page, [{ from, to: await stagePoint(page, 550, 300) }]);
