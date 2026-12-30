@@ -14,7 +14,16 @@ describe("findEquipment", () => {
 
   it("filters by category", () => {
     expect(findEquipment("", "amps")).toEqual(["guitar-amp", "guitar-stack", "bass-amp"]);
-    expect(findEquipment("", "bass")).toEqual(["bass-guitar", "double-bass"]);
+    expect(findEquipment("", "bass")).toEqual([
+      "bass-guitar",
+      "j-style-bass",
+      "mm-style-bass",
+      "winged-bass",
+      "horned-bass",
+      "violin-bass",
+      "five-string-bass",
+      "double-bass",
+    ]);
   });
 
   it("lists everything in the order of the categories", () => {
@@ -30,11 +39,15 @@ describe("findEquipment", () => {
     expect(findEquipment("tuba", null)).toEqual([]);
   });
 
-  it("finds guitars by the names that players use", () => {
+  it("finds guitars and basses by the names that players use", () => {
     expect(findEquipment("telecaster", null)).toEqual(["t-style-guitar"]);
     expect(findEquipment("les paul", null)).toEqual(["single-cut-guitar"]);
     expect(findEquipment("flying v", null)).toEqual(["v-guitar"]);
     expect(findEquipment("nylon", null)).toEqual(["classical-guitar"]);
+    expect(findEquipment("jazz bass", null)).toContain("j-style-bass");
+    expect(findEquipment("stingray", null)).toEqual(["mm-style-bass"]);
+    expect(findEquipment("thunderbird", null)).toEqual(["winged-bass"]);
+    expect(findEquipment("rickenbacker", null)).toEqual(["horned-bass"]);
   });
 });
 

@@ -4,7 +4,6 @@ import AcousticGuitarArt from "./equipment-art/AcousticGuitarArt";
 import AcousticGuitaristArt from "./equipment-art/AcousticGuitaristArt";
 import BanjoArt from "./equipment-art/BanjoArt";
 import BassAmpArt from "./equipment-art/BassAmpArt";
-import BassGuitarArt from "./equipment-art/BassGuitarArt";
 import BassistArt from "./equipment-art/BassistArt";
 import BouzoukiArt from "./equipment-art/BouzoukiArt";
 import CajonArt from "./equipment-art/CajonArt";
@@ -21,25 +20,30 @@ import DrumKitArt from "./equipment-art/DrumKitArt";
 import DrummerArt from "./equipment-art/DrummerArt";
 import ElectricGuitarArt from "./equipment-art/ElectricGuitarArt";
 import ElectronicDrumKitArt from "./equipment-art/ElectronicDrumKitArt";
+import FiveStringBassArt from "./equipment-art/FiveStringBassArt";
 import FluteArt from "./equipment-art/FluteArt";
 import GrandPianoArt from "./equipment-art/GrandPianoArt";
 import GuitarAmpArt from "./equipment-art/GuitarAmpArt";
 import GuitaristArt from "./equipment-art/GuitaristArt";
 import GuitarStackArt from "./equipment-art/GuitarStackArt";
 import HarpArt from "./equipment-art/HarpArt";
+import HornedBassArt from "./equipment-art/HornedBassArt";
 import InEarPackArt from "./equipment-art/InEarPackArt";
 import InstrumentMicArt from "./equipment-art/InstrumentMicArt";
+import JStyleBassArt from "./equipment-art/JStyleBassArt";
 import KeyboardArt from "./equipment-art/KeyboardArt";
 import KeyboardistArt from "./equipment-art/KeyboardistArt";
 import LaptopArt from "./equipment-art/LaptopArt";
 import MainSpeakerArt from "./equipment-art/MainSpeakerArt";
 import MicrophoneArt from "./equipment-art/MicrophoneArt";
 import MixingDeskArt from "./equipment-art/MixingDeskArt";
+import MmStyleBassArt from "./equipment-art/MmStyleBassArt";
 import MonitorArt from "./equipment-art/MonitorArt";
 import MusicStandArt from "./equipment-art/MusicStandArt";
 import MusicianArt from "./equipment-art/MusicianArt";
 import PedalboardArt from "./equipment-art/PedalboardArt";
 import PowerStripArt from "./equipment-art/PowerStripArt";
+import PStyleBassArt from "./equipment-art/PStyleBassArt";
 import SaxophoneArt from "./equipment-art/SaxophoneArt";
 import SemiHollowGuitarArt from "./equipment-art/SemiHollowGuitarArt";
 import SingerArt from "./equipment-art/SingerArt";
@@ -54,6 +58,8 @@ import TrumpetArt from "./equipment-art/TrumpetArt";
 import TStyleGuitarArt from "./equipment-art/TStyleGuitarArt";
 import VGuitarArt from "./equipment-art/VGuitarArt";
 import ViolinArt from "./equipment-art/ViolinArt";
+import ViolinBassArt from "./equipment-art/ViolinBassArt";
+import WingedBassArt from "./equipment-art/WingedBassArt";
 import WirelessMicArt from "./equipment-art/WirelessMicArt";
 import { characterIds, type CharacterId } from "./equipment-art/characters";
 import { defaultItemSize, type ItemSize } from "./itemSize";
@@ -166,11 +172,53 @@ const catalogue = {
     box: { left: -22, top: -52, right: 23, bottom: 51 },
   },
   "bass-guitar": {
-    name: "Bass guitar",
+    name: "P-style bass",
     category: "bass",
-    keywords: "guitars electric stand",
-    Art: BassGuitarArt,
-    box: { left: -22, top: -63, right: 22, bottom: 54 },
+    keywords: "guitars electric precision fender stand",
+    Art: PStyleBassArt,
+    box: { left: -22, top: -70, right: 22, bottom: 53 },
+  },
+  "j-style-bass": {
+    name: "J-style bass",
+    category: "bass",
+    keywords: "guitars electric jazz fender stand",
+    Art: JStyleBassArt,
+    box: { left: -22, top: -70, right: 22, bottom: 54 },
+  },
+  "mm-style-bass": {
+    name: "MM-style bass",
+    category: "bass",
+    keywords: "guitars electric stingray music man active stand",
+    Art: MmStyleBassArt,
+    box: { left: -22, top: -68, right: 22, bottom: 52 },
+  },
+  "winged-bass": {
+    name: "Winged bass",
+    category: "bass",
+    keywords: "guitars electric thunderbird gibson rock stand",
+    Art: WingedBassArt,
+    box: { left: -22, top: -70, right: 22, bottom: 54 },
+  },
+  "horned-bass": {
+    name: "Horned bass",
+    category: "bass",
+    keywords: "guitars electric rickenbacker rock stand",
+    Art: HornedBassArt,
+    box: { left: -22, top: -67, right: 22, bottom: 57 },
+  },
+  "violin-bass": {
+    name: "Violin bass",
+    category: "bass",
+    keywords: "guitars electric hofner höfner beatle hollow stand",
+    Art: ViolinBassArt,
+    box: { left: -22, top: -62, right: 22, bottom: 54 },
+  },
+  "five-string-bass": {
+    name: "5-string bass",
+    category: "bass",
+    keywords: "guitars electric five modern active stand",
+    Art: FiveStringBassArt,
+    box: { left: -22, top: -61, right: 22, bottom: 54 },
   },
   "acoustic-guitar": {
     name: "Acoustic guitar",

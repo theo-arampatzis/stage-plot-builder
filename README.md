@@ -18,7 +18,7 @@ A stage plot shows a venue's sound crew where each musician, microphone, amp and
 
 ## Features
 
-- **49 pieces of equipment, drawn for this project:** drums, guitars, basses, keys, strings, winds, folk instruments, amps, mics, audio gear and furniture, with categories and search.
+- **55 pieces of equipment, drawn for this project:** drums, guitars, basses, keys, strings, winds, folk instruments, amps, mics, audio gear and furniture, with categories and search.
 - **People have their own panel:** choose one of six women and men, then what they play. Until you choose, everyone you add is someone else.
 - **Six templates:** start from an empty stage, or from a rock, jazz, electronic, acoustic, folk or funk band with its channel list.
 - **To scale:** set the stage's width and depth in metres. Equipment has a fixed size, close to the real one, so you can see what fits. Only the smallest items are drawn larger, so they stay readable.

@@ -479,7 +479,7 @@ test("leaves the stage alone while typing in the search", async ({ page }) => {
 test("keeps equipment and long labels inside the stage at every corner", async ({ page }) => {
   const stage = page.locator(".stage-canvas > rect");
 
-  for (const name of ["Drum kit", "Vocal mic", "Floor monitor", "Stage keyboard", "Bass guitar", "Bassist", "Drummer", "Grand piano"]) {
+  for (const name of ["Drum kit", "Vocal mic", "Floor monitor", "Stage keyboard", "P-style bass", "Bassist", "Drummer", "Grand piano"]) {
     if (name === "Bassist") await showPeople(page);
     if (name === "Grand piano") await page.getByRole("button", { name: "Equipment", exact: true }).click();
     for (const [x, y] of [
