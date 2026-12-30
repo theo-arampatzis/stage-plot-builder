@@ -117,7 +117,7 @@
 }
 
 /* The plot's name needs the room more than the app's. */
-@media (max-width: 880px) {
+@media (max-width: 920px) {
   .top-bar h1 {
     position: absolute;
     width: 1px;

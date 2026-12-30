@@ -312,7 +312,7 @@ test("follows the device's theme until another one is chosen", async ({ page }) 
 });
 
 test("leaves room for the plot's name in a narrow window", async ({ page }) => {
-  for (const width of [725, 880, 881]) {
+  for (const width of [725, 920, 921, 1001]) {
     await page.setViewportSize({ width, height: 800 });
     expect((await page.getByLabel("Plot name").boundingBox())!.width, `${width} wide`).toBeGreaterThan(150);
   }
