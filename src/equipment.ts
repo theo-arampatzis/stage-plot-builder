@@ -6,14 +6,20 @@ import AngularGuitarArt from "./equipment-art/AngularGuitarArt";
 import BanjoArt from "./equipment-art/BanjoArt";
 import BassAmpArt from "./equipment-art/BassAmpArt";
 import BassistArt from "./equipment-art/BassistArt";
+import BendirArt from "./equipment-art/BendirArt";
+import BongosArt from "./equipment-art/BongosArt";
 import BouzoukiArt from "./equipment-art/BouzoukiArt";
+import CabasaArt from "./equipment-art/CabasaArt";
 import CajonArt from "./equipment-art/CajonArt";
+import CastanetsArt from "./equipment-art/CastanetsArt";
 import CelloArt from "./equipment-art/CelloArt";
 import ChairArt from "./equipment-art/ChairArt";
 import ClarinetArt from "./equipment-art/ClarinetArt";
 import ClassicalGuitarArt from "./equipment-art/ClassicalGuitarArt";
 import CongasArt from "./equipment-art/CongasArt";
+import CowbellArt from "./equipment-art/CowbellArt";
 import CustomArt from "./equipment-art/CustomArt";
+import DarbukaArt from "./equipment-art/DarbukaArt";
 import DiBoxArt from "./equipment-art/DiBoxArt";
 import DoubleBassArt from "./equipment-art/DoubleBassArt";
 import DoubleCutGuitarArt from "./equipment-art/DoubleCutGuitarArt";
@@ -22,7 +28,11 @@ import DrummerArt from "./equipment-art/DrummerArt";
 import ElectronicDrumKitArt from "./equipment-art/ElectronicDrumKitArt";
 import FiveStringBassArt from "./equipment-art/FiveStringBassArt";
 import FluteArt from "./equipment-art/FluteArt";
+import FrameDrumArt from "./equipment-art/FrameDrumArt";
+import GlockenspielArt from "./equipment-art/GlockenspielArt";
+import GongArt from "./equipment-art/GongArt";
 import GrandPianoArt from "./equipment-art/GrandPianoArt";
+import GuiroArt from "./equipment-art/GuiroArt";
 import GuitarAmpArt from "./equipment-art/GuitarAmpArt";
 import GuitaristArt from "./equipment-art/GuitaristArt";
 import GuitarStackArt from "./equipment-art/GuitarStackArt";
@@ -38,16 +48,19 @@ import KeyboardArt from "./equipment-art/KeyboardArt";
 import KeyboardistArt from "./equipment-art/KeyboardistArt";
 import LaptopArt from "./equipment-art/LaptopArt";
 import MainSpeakerArt from "./equipment-art/MainSpeakerArt";
+import MaracasArt from "./equipment-art/MaracasArt";
+import MarimbaArt from "./equipment-art/MarimbaArt";
 import MetalKitArt from "./equipment-art/MetalKitArt";
 import MicrophoneArt from "./equipment-art/MicrophoneArt";
 import MixingDeskArt from "./equipment-art/MixingDeskArt";
 import MmStyleBassArt from "./equipment-art/MmStyleBassArt";
 import MonitorArt from "./equipment-art/MonitorArt";
-import MusicStandArt from "./equipment-art/MusicStandArt";
 import MusicianArt from "./equipment-art/MusicianArt";
+import MusicStandArt from "./equipment-art/MusicStandArt";
 import PedalboardArt from "./equipment-art/PedalboardArt";
 import PowerStripArt from "./equipment-art/PowerStripArt";
 import PStyleBassArt from "./equipment-art/PStyleBassArt";
+import RototomsArt from "./equipment-art/RototomsArt";
 import SamplingPadArt from "./equipment-art/SamplingPadArt";
 import SaxophoneArt from "./equipment-art/SaxophoneArt";
 import SemiHollowGuitarArt from "./equipment-art/SemiHollowGuitarArt";
@@ -58,15 +71,25 @@ import StageBoxArt from "./equipment-art/StageBoxArt";
 import StraightMicArt from "./equipment-art/StraightMicArt";
 import SubwooferArt from "./equipment-art/SubwooferArt";
 import SynthesizerArt from "./equipment-art/SynthesizerArt";
+import TablaArt from "./equipment-art/TablaArt";
 import TableArt from "./equipment-art/TableArt";
+import TambourineArt from "./equipment-art/TambourineArt";
+import TimbalesArt from "./equipment-art/TimbalesArt";
+import TimpaniArt from "./equipment-art/TimpaniArt";
+import TriangleArt from "./equipment-art/TriangleArt";
 import TromboneArt from "./equipment-art/TromboneArt";
 import TrumpetArt from "./equipment-art/TrumpetArt";
 import TStyleGuitarArt from "./equipment-art/TStyleGuitarArt";
+import TubularBellsArt from "./equipment-art/TubularBellsArt";
+import UduArt from "./equipment-art/UduArt";
 import VGuitarArt from "./equipment-art/VGuitarArt";
+import VibraphoneArt from "./equipment-art/VibraphoneArt";
 import ViolinArt from "./equipment-art/ViolinArt";
 import ViolinBassArt from "./equipment-art/ViolinBassArt";
 import WingedBassArt from "./equipment-art/WingedBassArt";
 import WirelessMicArt from "./equipment-art/WirelessMicArt";
+import WoodBlockArt from "./equipment-art/WoodBlockArt";
+import XylophoneArt from "./equipment-art/XylophoneArt";
 import { characterIds, type CharacterId } from "./equipment-art/characters";
 import { defaultItemSize, type ItemSize } from "./itemSize";
 
@@ -162,7 +185,168 @@ const catalogue = {
     category: "percussion",
     keywords: "conga drums percussion latin",
     Art: CongasArt,
-    box: { left: -35, top: -26, right: 36, bottom: 28 },
+    box: { left: -36, top: -26, right: 37, bottom: 28 },
+  },
+  bongos: {
+    name: "Bongos",
+    category: "percussion",
+    keywords: "bongo hand drums percussion latin cuban",
+    Art: BongosArt,
+    box: { left: -30, top: -24, right: 30, bottom: 23 },
+  },
+  darbuka: {
+    name: "Darbuka",
+    category: "percussion",
+    keywords: "doumbek dumbek toubeleki touberleki goblet hand drum percussion arabic turkish greek",
+    Art: DarbukaArt,
+    box: { left: -16, top: -26, right: 17, bottom: 33 },
+  },
+  bendir: {
+    name: "Bendir",
+    category: "percussion",
+    keywords: "frame hand drum percussion daf arabic turkish greek",
+    Art: BendirArt,
+    box: { left: -25, top: -23, right: 27, bottom: 25 },
+  },
+  "frame-drum": {
+    name: "Frame drum",
+    category: "percussion",
+    keywords: "hand drum percussion bodhran daf remo",
+    Art: FrameDrumArt,
+    box: { left: -25, top: -24, right: 26, bottom: 26 },
+  },
+  tabla: {
+    name: "Tabla",
+    category: "percussion",
+    keywords: "hand drums percussion indian dayan bayan",
+    Art: TablaArt,
+    box: { left: -34, top: -28, right: 35, bottom: 28 },
+  },
+  udu: {
+    name: "Udu",
+    category: "percussion",
+    keywords: "clay pot hand drum percussion african",
+    Art: UduArt,
+    box: { left: -16, top: -25, right: 18, bottom: 26 },
+  },
+  timbales: {
+    name: "Timbales",
+    category: "percussion",
+    keywords: "drums percussion latin cuban salsa cowbell",
+    Art: TimbalesArt,
+    box: { left: -40, top: -29, right: 42, bottom: 36 },
+  },
+  rototoms: {
+    name: "Rototoms",
+    category: "percussion",
+    keywords: "roto toms drums percussion",
+    Art: RototomsArt,
+    box: { left: -46, top: -18, right: 43, bottom: 35 },
+  },
+  timpani: {
+    name: "Timpani",
+    category: "percussion",
+    keywords: "kettledrums drums percussion orchestra classical",
+    Art: TimpaniArt,
+    box: { left: -71, top: -56, right: 71, bottom: 54 },
+  },
+  marimba: {
+    name: "Marimba",
+    category: "percussion",
+    keywords: "mallets bars percussion orchestra classical",
+    Art: MarimbaArt,
+    box: { left: -111, top: -53, right: 112, bottom: 83 },
+  },
+  vibraphone: {
+    name: "Vibraphone",
+    category: "percussion",
+    keywords: "vibes mallets bars percussion jazz",
+    Art: VibraphoneArt,
+    box: { left: -74, top: -47, right: 75, bottom: 65 },
+  },
+  xylophone: {
+    name: "Xylophone",
+    category: "percussion",
+    keywords: "mallets bars percussion orff",
+    Art: XylophoneArt,
+    box: { left: -38, top: -28, right: 38, bottom: 21 },
+  },
+  glockenspiel: {
+    name: "Glockenspiel",
+    category: "percussion",
+    keywords: "bells mallets bars percussion metallophone",
+    Art: GlockenspielArt,
+    box: { left: -39, top: -29, right: 40, bottom: 25 },
+  },
+  "tubular-bells": {
+    name: "Tubular bells",
+    category: "percussion",
+    keywords: "chimes percussion orchestra classical",
+    Art: TubularBellsArt,
+    box: { left: -41, top: -48, right: 40, bottom: 54 },
+  },
+  gong: {
+    name: "Gong",
+    category: "percussion",
+    keywords: "tam-tam percussion orchestra",
+    Art: GongArt,
+    box: { left: -54, top: -49, right: 55, bottom: 53 },
+  },
+  tambourine: {
+    name: "Tambourine",
+    category: "percussion",
+    keywords: "jingles percussion shaker",
+    Art: TambourineArt,
+    box: { left: -19, top: -19, right: 19, bottom: 21 },
+  },
+  maracas: {
+    name: "Maracas",
+    category: "percussion",
+    keywords: "shakers percussion latin",
+    Art: MaracasArt,
+    box: { left: -19, top: -15, right: 20, bottom: 18 },
+  },
+  cabasa: {
+    name: "Cabasa",
+    category: "percussion",
+    keywords: "afuche shaker percussion latin",
+    Art: CabasaArt,
+    box: { left: -19, top: -14, right: 20, bottom: 16 },
+  },
+  guiro: {
+    name: "Guiro",
+    category: "percussion",
+    keywords: "güiro scraper percussion latin",
+    Art: GuiroArt,
+    box: { left: -23, top: -15, right: 23, bottom: 20 },
+  },
+  cowbell: {
+    name: "Cowbell",
+    category: "percussion",
+    keywords: "bell percussion latin",
+    Art: CowbellArt,
+    box: { left: -16, top: -13, right: 18, bottom: 18 },
+  },
+  "wood-block": {
+    name: "Wood block",
+    category: "percussion",
+    keywords: "woodblock percussion",
+    Art: WoodBlockArt,
+    box: { left: -16, top: -8, right: 18, bottom: 14 },
+  },
+  triangle: {
+    name: "Triangle",
+    category: "percussion",
+    keywords: "percussion orchestra",
+    Art: TriangleArt,
+    box: { left: -16, top: -18, right: 15, bottom: 19 },
+  },
+  castanets: {
+    name: "Castanets",
+    category: "percussion",
+    keywords: "percussion spanish flamenco",
+    Art: CastanetsArt,
+    box: { left: -16, top: -16, right: 16, bottom: 18 },
   },
   "electric-guitar": {
     name: "S-style guitar",

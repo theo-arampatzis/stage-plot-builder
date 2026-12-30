@@ -22,7 +22,33 @@ describe("findEquipment", () => {
       "sampling-pad",
       "hand-pad",
     ]);
-    expect(findEquipment("", "percussion")).toEqual(["cajon", "congas"]);
+    expect(findEquipment("", "percussion")).toEqual([
+      "cajon",
+      "congas",
+      "bongos",
+      "darbuka",
+      "bendir",
+      "frame-drum",
+      "tabla",
+      "udu",
+      "timbales",
+      "rototoms",
+      "timpani",
+      "marimba",
+      "vibraphone",
+      "xylophone",
+      "glockenspiel",
+      "tubular-bells",
+      "gong",
+      "tambourine",
+      "maracas",
+      "cabasa",
+      "guiro",
+      "cowbell",
+      "wood-block",
+      "triangle",
+      "castanets",
+    ]);
     expect(findEquipment("", "bass")).toEqual([
       "bass-guitar",
       "j-style-bass",
@@ -67,6 +93,14 @@ describe("findEquipment", () => {
     expect(findEquipment("double kick", null)).toEqual(["metal-kit"]);
     expect(findEquipment("spd-sx", null)).toEqual(["sampling-pad"]);
     expect(findEquipment("handsonic", null)).toEqual(["hand-pad"]);
+  });
+
+  it("finds the percussion by its other names", () => {
+    expect(findEquipment("toubeleki", null)).toEqual(["darbuka"]);
+    expect(findEquipment("kettledrums", null)).toEqual(["timpani"]);
+    expect(findEquipment("vibes", null)).toEqual(["vibraphone"]);
+    expect(findEquipment("shaker", null)).toEqual(["tambourine", "maracas", "cabasa"]);
+    expect(findEquipment("salsa", null)).toEqual(["timbales"]);
   });
 });
 

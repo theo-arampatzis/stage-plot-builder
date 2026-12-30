@@ -63,6 +63,18 @@ describe("channel list", () => {
     expect(namesOf(plotOf(itemOf("Pad", "sampling-pad")))).toEqual(["Pad L", "Pad R"]);
   });
 
+  it("gives percussion one channel, or two for a pair of drums and a wide instrument", () => {
+    const plot = plotOf(itemOf("Bongos", "bongos"), itemOf("Tabla", "tabla"), itemOf("Marimba", "marimba"));
+    expect(namesOf(plot)).toEqual(["Bongos", "Tabla L", "Tabla R", "Marimba L", "Marimba R"]);
+    expect(plot.channels.map(({ connection }) => connection)).toEqual([
+      "Instrument mic",
+      "Instrument mic",
+      "Instrument mic",
+      "Condenser, 48V",
+      "Condenser, 48V",
+    ]);
+  });
+
   it("adds a new item's channels after the others of its sort", () => {
     const plot = plotOf(itemOf("Voice", "vocal-mic"), itemOf("Amp", "guitar-amp"));
     const withKeys = addItem(plot, itemOf("Keys", "stage-keyboard"));

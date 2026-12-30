@@ -47,6 +47,16 @@ const stereoDi = [
   { suffix: "R", connection: "DI box" },
 ];
 
+const pairOfMics = [
+  { suffix: "L", connection: "Instrument mic" },
+  { suffix: "R", connection: "Instrument mic" },
+];
+
+const stereoMics = [
+  { suffix: "L", connection: condenser },
+  { suffix: "R", connection: condenser },
+];
+
 // Items without an entry need no channel. An electric guitar is heard through its amp, and a
 // DI box belongs to the instrument that is connected to it.
 const itemChannels: Partial<Record<EquipmentKind, ItemChannels>> = {
@@ -92,6 +102,29 @@ const itemChannels: Partial<Record<EquipmentKind, ItemChannels>> = {
   "hand-pad": { order: 1, channels: stereoDi },
   cajon: { order: 1, channels: [{ connection: "Instrument mic" }] },
   congas: { order: 1, channels: [{ connection: "Instrument mic" }] },
+  bongos: { order: 1, channels: [{ connection: "Instrument mic" }] },
+  darbuka: { order: 1, channels: [{ connection: "Instrument mic" }] },
+  bendir: { order: 1, channels: [{ connection: "Instrument mic" }] },
+  "frame-drum": { order: 1, channels: [{ connection: "Instrument mic" }] },
+  tabla: { order: 1, channels: pairOfMics },
+  udu: { order: 1, channels: [{ connection: "Instrument mic" }] },
+  timbales: { order: 1, channels: [{ connection: "Instrument mic" }] },
+  rototoms: { order: 1, channels: [{ connection: "Instrument mic" }] },
+  timpani: { order: 1, channels: pairOfMics },
+  marimba: { order: 1, channels: stereoMics },
+  vibraphone: { order: 1, channels: stereoMics },
+  xylophone: { order: 1, channels: [{ connection: "Instrument mic" }] },
+  glockenspiel: { order: 1, channels: [{ connection: "Instrument mic" }] },
+  "tubular-bells": { order: 1, channels: [{ connection: "Instrument mic" }] },
+  gong: { order: 1, channels: [{ connection: "Instrument mic" }] },
+  tambourine: { order: 1, channels: [{ connection: "Instrument mic" }] },
+  maracas: { order: 1, channels: [{ connection: "Instrument mic" }] },
+  cabasa: { order: 1, channels: [{ connection: "Instrument mic" }] },
+  guiro: { order: 1, channels: [{ connection: "Instrument mic" }] },
+  cowbell: { order: 1, channels: [{ connection: "Instrument mic" }] },
+  "wood-block": { order: 1, channels: [{ connection: "Instrument mic" }] },
+  triangle: { order: 1, channels: [{ connection: "Instrument mic" }] },
+  castanets: { order: 1, channels: [{ connection: "Instrument mic" }] },
   "bass-amp": { order: 2, channels: [{ connection: "DI box" }] },
   "double-bass": { order: 2, channels: [{ connection: "DI box" }] },
   "guitar-amp": { order: 3, channels: [{ connection: "Instrument mic" }] },
@@ -103,13 +136,7 @@ const itemChannels: Partial<Record<EquipmentKind, ItemChannels>> = {
   banjo: { order: 4, channels: [{ connection: "DI box" }] },
   "stage-keyboard": { order: 5, channels: stereoDi },
   synthesizer: { order: 5, channels: stereoDi },
-  "grand-piano": {
-    order: 5,
-    channels: [
-      { suffix: "L", connection: condenser },
-      { suffix: "R", connection: condenser },
-    ],
-  },
+  "grand-piano": { order: 5, channels: stereoMics },
   accordion: {
     order: 6,
     channels: [
