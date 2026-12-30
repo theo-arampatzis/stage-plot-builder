@@ -46,6 +46,23 @@ describe("channel list", () => {
     ]);
   });
 
+  it("gives each drum kit the channels it needs", () => {
+    expect(namesOf(plotOf(itemOf("Jazz kit", "jazz-kit")))).toEqual(["Kick", "Snare", "Overhead L", "Overhead R"]);
+    expect(namesOf(plotOf(itemOf("Metal kit", "metal-kit")))).toEqual([
+      "Kick L",
+      "Kick R",
+      "Snare",
+      "Hi-hat",
+      "Tom 1",
+      "Tom 2",
+      "Tom 3",
+      "Floor tom",
+      "Overhead L",
+      "Overhead R",
+    ]);
+    expect(namesOf(plotOf(itemOf("Pad", "sampling-pad")))).toEqual(["Pad L", "Pad R"]);
+  });
+
   it("adds a new item's channels after the others of its sort", () => {
     const plot = plotOf(itemOf("Voice", "vocal-mic"), itemOf("Amp", "guitar-amp"));
     const withKeys = addItem(plot, itemOf("Keys", "stage-keyboard"));

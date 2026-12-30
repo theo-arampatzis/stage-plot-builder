@@ -14,7 +14,14 @@ describe("findEquipment", () => {
 
   it("filters by category", () => {
     expect(findEquipment("", "amps")).toEqual(["guitar-amp", "guitar-stack", "bass-amp"]);
-    expect(findEquipment("", "drums")).toEqual(["drum-kit", "electronic-drum-kit"]);
+    expect(findEquipment("", "drums")).toEqual([
+      "drum-kit",
+      "jazz-kit",
+      "metal-kit",
+      "electronic-drum-kit",
+      "sampling-pad",
+      "hand-pad",
+    ]);
     expect(findEquipment("", "percussion")).toEqual(["cajon", "congas"]);
     expect(findEquipment("", "bass")).toEqual([
       "bass-guitar",
@@ -53,6 +60,13 @@ describe("findEquipment", () => {
     expect(findEquipment("stingray", null)).toEqual(["mm-style-bass"]);
     expect(findEquipment("thunderbird", null)).toEqual(["winged-bass"]);
     expect(findEquipment("rickenbacker", null)).toEqual(["horned-bass"]);
+  });
+
+  it("finds the drums by their style and by the names of the pads", () => {
+    expect(findEquipment("bebop", null)).toEqual(["jazz-kit"]);
+    expect(findEquipment("double kick", null)).toEqual(["metal-kit"]);
+    expect(findEquipment("spd-sx", null)).toEqual(["sampling-pad"]);
+    expect(findEquipment("handsonic", null)).toEqual(["hand-pad"]);
   });
 });
 

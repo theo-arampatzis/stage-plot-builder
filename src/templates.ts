@@ -59,7 +59,7 @@ export const templates = [
     ["grand-piano", 125, 190, { label: "Piano" }],
     ["keyboardist", 125, 94, { ...player, character: "zola" }],
     ["double-bass", 300, 170],
-    ["drum-kit", 480, 170, { label: "Drums" }],
+    ["jazz-kit", 480, 170, { label: "Drums" }],
     ["drummer", 480, 118, { ...player, character: "finn" }],
     ["floor-monitor", 125, 350, { label: "Monitor 1" }],
     ["floor-monitor", 300, 350, { label: "Monitor 2" }],

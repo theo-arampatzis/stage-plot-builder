@@ -26,16 +26,19 @@ import GrandPianoArt from "./equipment-art/GrandPianoArt";
 import GuitarAmpArt from "./equipment-art/GuitarAmpArt";
 import GuitaristArt from "./equipment-art/GuitaristArt";
 import GuitarStackArt from "./equipment-art/GuitarStackArt";
+import HandPadArt from "./equipment-art/HandPadArt";
 import HarpArt from "./equipment-art/HarpArt";
 import HollowBodyGuitarArt from "./equipment-art/HollowBodyGuitarArt";
 import HornedBassArt from "./equipment-art/HornedBassArt";
 import InEarPackArt from "./equipment-art/InEarPackArt";
 import InstrumentMicArt from "./equipment-art/InstrumentMicArt";
+import JazzKitArt from "./equipment-art/JazzKitArt";
 import JStyleBassArt from "./equipment-art/JStyleBassArt";
 import KeyboardArt from "./equipment-art/KeyboardArt";
 import KeyboardistArt from "./equipment-art/KeyboardistArt";
 import LaptopArt from "./equipment-art/LaptopArt";
 import MainSpeakerArt from "./equipment-art/MainSpeakerArt";
+import MetalKitArt from "./equipment-art/MetalKitArt";
 import MicrophoneArt from "./equipment-art/MicrophoneArt";
 import MixingDeskArt from "./equipment-art/MixingDeskArt";
 import MmStyleBassArt from "./equipment-art/MmStyleBassArt";
@@ -45,6 +48,7 @@ import MusicianArt from "./equipment-art/MusicianArt";
 import PedalboardArt from "./equipment-art/PedalboardArt";
 import PowerStripArt from "./equipment-art/PowerStripArt";
 import PStyleBassArt from "./equipment-art/PStyleBassArt";
+import SamplingPadArt from "./equipment-art/SamplingPadArt";
 import SaxophoneArt from "./equipment-art/SaxophoneArt";
 import SemiHollowGuitarArt from "./equipment-art/SemiHollowGuitarArt";
 import SingerArt from "./equipment-art/SingerArt";
@@ -109,7 +113,21 @@ const catalogue = {
     category: "drums",
     keywords: "drums drummer cymbals percussion",
     Art: DrumKitArt,
-    box: { left: -88, top: -70, right: 80, bottom: 56 },
+    box: { left: -88, top: -70, right: 80, bottom: 64 },
+  },
+  "jazz-kit": {
+    name: "Jazz kit",
+    category: "drums",
+    keywords: "drums drummer cymbals bebop small acoustic percussion",
+    Art: JazzKitArt,
+    box: { left: -81, top: -68, right: 72, bottom: 58 },
+  },
+  "metal-kit": {
+    name: "Metal kit",
+    category: "drums",
+    keywords: "drums drummer cymbals double bass kick rack heavy rock percussion",
+    Art: MetalKitArt,
+    box: { left: -118, top: -79, right: 117, bottom: 73 },
   },
   "electronic-drum-kit": {
     name: "Electronic drum kit",
@@ -117,6 +135,20 @@ const catalogue = {
     keywords: "drums drummer pads module percussion",
     Art: ElectronicDrumKitArt,
     box: { left: -70, top: -62, right: 63, bottom: 54 },
+  },
+  "sampling-pad": {
+    name: "Sampling pad",
+    category: "drums",
+    keywords: "electronic drums drummer multi pad sampler samples trigger roland spd-sx percussion",
+    Art: SamplingPadArt,
+    box: { left: -28, top: -22, right: 28, bottom: 34 },
+  },
+  "hand-pad": {
+    name: "Hand pad",
+    category: "drums",
+    keywords: "electronic percussion drums drummer sampler roland handsonic hpd",
+    Art: HandPadArt,
+    box: { left: -30, top: -26, right: 30, bottom: 34 },
   },
   cajon: {
     name: "Cajón",

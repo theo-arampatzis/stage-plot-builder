@@ -1692,6 +1692,7 @@ test.describe("on a phone", () => {
 
   test("drags equipment up from the drawer", async ({ page }) => {
     await page.getByRole("button", { name: "Equipment", exact: true }).click();
+    await card(page, "Cajón").scrollIntoViewIfNeeded();
     const box = (await card(page, "Cajón").boundingBox())!;
     const from = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
     await touchDrag(page, [{ from, to: await stagePoint(page, 550, 300) }]);
