@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { equipmentKinds, findEquipment, getItemName, getNextCharacter, peopleKinds, type StageItem } from "./equipment";
+import { equipment, equipmentCategories, equipmentKinds, findEquipment, getItemName, getNextCharacter, peopleKinds, type StageItem } from "./equipment";
 
 describe("findEquipment", () => {
   it("returns all the gear, without the people, when there is no search or category", () => {
@@ -14,6 +14,13 @@ describe("findEquipment", () => {
 
   it("filters by category", () => {
     expect(findEquipment("", "amps")).toEqual(["guitar-amp", "guitar-stack", "bass-amp"]);
+    expect(findEquipment("", "bass")).toEqual(["bass-guitar", "double-bass"]);
+  });
+
+  it("lists everything in the order of the categories", () => {
+    const order = equipmentCategories.map(({ id }) => id);
+    const places = findEquipment("", null).map((kind) => order.indexOf(equipment[kind].category));
+    expect(places).toEqual([...places].sort((a, b) => a - b));
   });
 
   it("searches names and keywords, ignoring case and word order", () => {

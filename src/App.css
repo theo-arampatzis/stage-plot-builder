@@ -326,8 +326,14 @@
   outline-offset: 1px;
 }
 
+/* The edge of the list would cut the outline off. */
+.app .category-list button[aria-pressed='true']:focus-visible {
+  margin-right: 3px;
+}
+
 [data-category='drums'] { --category: #3b82f6; }
 [data-category='guitars'] { --category: #14b8a6; }
+[data-category='bass'] { --category: #65a30d; }
 [data-category='amps'] { --category: #f59e0b; }
 [data-category='keys'] { --category: #f43f5e; }
 [data-category='strings'] { --category: #b45309; }
@@ -1474,6 +1480,10 @@
     min-height: 2.25rem;
     margin-right: 0;
     padding: 0.25rem 0.75rem;
+  }
+
+  .app .category-list button[aria-pressed='true']:focus-visible {
+    margin-right: 0;
   }
 
   .equipment-browser {

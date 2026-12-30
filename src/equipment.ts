@@ -48,14 +48,16 @@ import ViolinArt from "./equipment-art/ViolinArt";
 import { characterIds, type CharacterId } from "./equipment-art/characters";
 import { defaultItemSize, type ItemSize } from "./itemSize";
 
+/** In the order of the equipment list: the instruments, then the sound gear. */
 export const equipmentCategories = [
   { id: "drums", name: "Drums" },
   { id: "guitars", name: "Guitars" },
-  { id: "amps", name: "Amps" },
+  { id: "bass", name: "Bass" },
   { id: "keys", name: "Keys" },
   { id: "strings", name: "Strings" },
   { id: "winds", name: "Winds" },
   { id: "folk", name: "Folk" },
+  { id: "amps", name: "Amps" },
   { id: "mics", name: "Mics" },
   { id: "audio", name: "Audio" },
   { id: "people", name: "People" },
@@ -120,8 +122,8 @@ const catalogue = {
   },
   "bass-guitar": {
     name: "Bass guitar",
-    category: "guitars",
-    keywords: "electric stand",
+    category: "bass",
+    keywords: "guitars electric stand",
     Art: BassGuitarArt,
     box: { left: -22, top: -63, right: 22, bottom: 54 },
   },
@@ -190,8 +192,8 @@ const catalogue = {
   },
   "double-bass": {
     name: "Double bass",
-    category: "strings",
-    keywords: "contrabass upright jazz",
+    category: "bass",
+    keywords: "strings contrabass upright jazz",
     Art: DoubleBassArt,
     box: { left: -29, top: -85, right: 31, bottom: 81 },
   },
@@ -417,7 +419,11 @@ const catalogue = {
 export type EquipmentKind = keyof typeof catalogue;
 
 export const equipment: Record<EquipmentKind, EquipmentEntry> = catalogue;
-export const equipmentKinds = Object.keys(catalogue) as EquipmentKind[];
+
+const categoryOrder = equipmentCategories.map(({ id }) => id);
+export const equipmentKinds = (Object.keys(catalogue) as EquipmentKind[]).sort(
+  (a, b) => categoryOrder.indexOf(equipment[a].category) - categoryOrder.indexOf(equipment[b].category),
+);
 
 export function isPerson(kind: EquipmentKind) {
   return equipment[kind].category === "people";
