@@ -29,6 +29,7 @@ import DoubleCutGuitarArt from "./equipment-art/DoubleCutGuitarArt";
 import DrumKitArt from "./equipment-art/DrumKitArt";
 import DrummerArt from "./equipment-art/DrummerArt";
 import EightiesSynthArt from "./equipment-art/EightiesSynthArt";
+import ElectricPianoArt from "./equipment-art/ElectricPianoArt";
 import ElectronicDrumKitArt from "./equipment-art/ElectronicDrumKitArt";
 import FiveStringBassArt from "./equipment-art/FiveStringBassArt";
 import FluteArt from "./equipment-art/FluteArt";
@@ -51,6 +52,7 @@ import JazzKitArt from "./equipment-art/JazzKitArt";
 import JStyleBassArt from "./equipment-art/JStyleBassArt";
 import KeyboardArt from "./equipment-art/KeyboardArt";
 import KeyboardistArt from "./equipment-art/KeyboardistArt";
+import KeytarArt from "./equipment-art/KeytarArt";
 import LaptopArt from "./equipment-art/LaptopArt";
 import MainSpeakerArt from "./equipment-art/MainSpeakerArt";
 import MaracasArt from "./equipment-art/MaracasArt";
@@ -62,6 +64,7 @@ import MmStyleBassArt from "./equipment-art/MmStyleBassArt";
 import MonitorArt from "./equipment-art/MonitorArt";
 import MusicianArt from "./equipment-art/MusicianArt";
 import MusicStandArt from "./equipment-art/MusicStandArt";
+import OrganArt from "./equipment-art/OrganArt";
 import PatchSynthArt from "./equipment-art/PatchSynthArt";
 import PedalboardArt from "./equipment-art/PedalboardArt";
 import PowerStripArt from "./equipment-art/PowerStripArt";
@@ -83,6 +86,7 @@ import SynthesizerArt from "./equipment-art/SynthesizerArt";
 import TablaArt from "./equipment-art/TablaArt";
 import TableArt from "./equipment-art/TableArt";
 import TambourineArt from "./equipment-art/TambourineArt";
+import ThereminArt from "./equipment-art/ThereminArt";
 import TimbalesArt from "./equipment-art/TimbalesArt";
 import TimpaniArt from "./equipment-art/TimpaniArt";
 import TriangleArt from "./equipment-art/TriangleArt";
@@ -604,6 +608,34 @@ const catalogue = {
     keywords: "synth synthesizer keyboard 88 weighted piano sampler yamaha motif",
     Art: WorkstationArt,
     box: { left: -68, top: -26, right: 70, bottom: 26 },
+  },
+  "drawbar-organ": {
+    name: "Drawbar organ",
+    category: "keys",
+    keywords: "keyboard hammond b3 xk leslie tonewheel gospel jazz",
+    Art: OrganArt,
+    box: { left: -60, top: -32, right: 61, bottom: 32 },
+  },
+  keytar: {
+    name: "Keytar",
+    category: "keys",
+    keywords: "synth synthesizer keyboard strap korg rk-100s roland ax",
+    Art: KeytarArt,
+    box: { left: -44, top: -18, right: 44, bottom: 18 },
+  },
+  "electric-piano": {
+    name: "Electric piano",
+    category: "keys",
+    keywords: "keyboard keys rhodes ep suitcase stage soul",
+    Art: ElectricPianoArt,
+    box: { left: -59, top: -37, right: 61, bottom: 37 },
+  },
+  theremin: {
+    name: "Theremin",
+    category: "keys",
+    keywords: "electronic antenna moog etherwave",
+    Art: ThereminArt,
+    box: { left: -28, top: -45, right: 48, bottom: 44 },
   },
   "grand-piano": {
     name: "Grand piano",

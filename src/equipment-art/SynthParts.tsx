@@ -5,27 +5,33 @@ import { boxes, circles, pointers, type Point } from "./synthPaths";
 type SynthBodyProps = {
   width: number;
   depth: number;
-  /** Distance of the stand's arms from the middle. Without it there is no stand. */
-  stand?: number;
+  /** Distance of the stand's arms from the middle, or the place of each arm. Without it there is no stand. */
+  stand?: number | [number, number];
+  /** Shape of the shadow, seen by the player, for a synth that isn't a rectangle. */
+  outline?: string;
   /** The synth as its player sees it: keys at the bottom, low notes at the left. */
   children: ReactNode;
 };
 
 /** Turns a synth around, so that its player stands at the top of the stage, and adds its stand and shadow. */
-export function SynthBody({ width, depth, stand, children }: SynthBodyProps) {
+export function SynthBody({ width, depth, stand, outline, children }: SynthBodyProps) {
   const end = depth / 2 + 2.6;
+  const arms = typeof stand === "number" ? [-stand, stand] : (stand ?? []);
 
   return (
     <g>
-      {stand &&
-        [-stand, stand].map((x) => (
-          <g key={x} strokeLinecap="round">
-            <path d={`M${x} ${-end}V${end}`} stroke="#15181c" strokeWidth={2.4} />
-            <path d={`M${x} ${-end}V${end}`} stroke="#5b6470" strokeWidth={0.7} />
-            <path d={`M${x - 4} ${end}h8M${x - 4} ${-end}h8`} stroke="#0b0d10" strokeWidth={2} />
-          </g>
-        ))}
-      <rect x={-width / 2 + 2} y={-depth / 2 + 3} width={width} height={depth} rx={2} fill="#0b1220" opacity={0.25} />
+      {arms.map((x) => (
+        <g key={x} strokeLinecap="round">
+          <path d={`M${x} ${-end}V${end}`} stroke="#15181c" strokeWidth={2.4} />
+          <path d={`M${x} ${-end}V${end}`} stroke="#5b6470" strokeWidth={0.7} />
+          <path d={`M${x - 4} ${end}h8M${x - 4} ${-end}h8`} stroke="#0b0d10" strokeWidth={2} />
+        </g>
+      ))}
+      {outline ? (
+        <path d={outline} transform="translate(2 3) rotate(180)" fill="#0b1220" opacity={0.25} />
+      ) : (
+        <rect x={-width / 2 + 2} y={-depth / 2 + 3} width={width} height={depth} rx={2} fill="#0b1220" opacity={0.25} />
+      )}
       <g transform="rotate(180)">{children}</g>
     </g>
   );
@@ -43,9 +49,16 @@ type SynthKeysProps = {
   count: number;
   /** The first white key, counted from C = 0. */
   firstNote?: number;
+  /** Colors of the long keys, from the back to the front. */
+  naturals?: string[];
+  /** Colors of the short keys: the sides, the top and the front edge. */
+  sharps?: [string, string, string];
 };
 
-export function SynthKeys({ left, right, top, bottom, count, firstNote = 0 }: SynthKeysProps) {
+const white = ["#c9ccd2", "#f4f5f7", "#ffffff"];
+const blackKeys: [string, string, string] = ["#0b0d10", "#3a404a", "#8b929d"];
+
+export function SynthKeys({ left, right, top, bottom, count, firstNote = 0, naturals = white, sharps = blackKeys }: SynthKeysProps) {
   const id = useId();
   const step = (right - left) / count;
   const length = (bottom - top) * 0.63;
@@ -55,13 +68,13 @@ export function SynthKeys({ left, right, top, bottom, count, firstNote = 0 }: Sy
 
   return (
     <g>
-      <Shade id={`${id}white`} down colors={["#c9ccd2", "#f4f5f7", "#ffffff"]} />
+      <Shade id={`${id}white`} down colors={naturals} />
       <rect x={left - 0.4} y={top - 0.4} width={right - left + 0.8} height={bottom - top + 0.8} fill="#07080a" />
       <rect x={left} y={top} width={right - left} height={bottom - top} rx={0.3} fill={`url(#${id}white)`} />
       <path d={gaps.map((i) => `M${(left + i * step).toFixed(2)} ${top}V${bottom}`).join("")} stroke="#50555e" strokeWidth={0.22} />
-      <path d={boxes(middles(top + length / 2), step * 0.58, length)} fill="#0b0d10" />
-      <path d={boxes(middles(top + length / 2 - 0.5), step * 0.3, length - 1.6)} fill="#3a404a" />
-      <path d={boxes(middles(top + length - 0.7), step * 0.36, 0.35)} fill="#8b929d" />
+      <path d={boxes(middles(top + length / 2), step * 0.58, length)} fill={sharps[0]} />
+      <path d={boxes(middles(top + length / 2 - 0.5), step * 0.3, length - 1.6)} fill={sharps[1]} />
+      <path d={boxes(middles(top + length - 0.7), step * 0.36, 0.35)} fill={sharps[2]} />
     </g>
   );
 }

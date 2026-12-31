@@ -148,6 +148,10 @@ const itemChannels: Partial<Record<EquipmentKind, ItemChannels>> = {
   "wooden-poly-synth": { order: 5, channels: [{ connection: "DI box" }] },
   "digital-synth": { order: 5, channels: [{ connection: "DI box" }] },
   workstation: { order: 5, channels: stereoDi },
+  "drawbar-organ": { order: 5, channels: stereoDi },
+  keytar: { order: 5, channels: [{ connection: "DI box" }] },
+  "electric-piano": { order: 5, channels: stereoDi },
+  theremin: { order: 5, channels: [{ connection: "DI box" }] },
   "grand-piano": { order: 5, channels: stereoMics },
   accordion: {
     order: 6,
