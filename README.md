@@ -124,3 +124,5 @@ While `npm run dev` is running, `/art-preview.html` shows every drawing up close
 ## Licence
 
 The code and the drawings are available under the [MIT licence](LICENSE).
+
+This is an independent project. It isn't connected to or endorsed by any instrument or equipment maker. Some brand and model names work as search words, only to help people find the right type of item. Those names belong to their owners, and the MIT licence gives no rights to them or to any maker's designs.
