@@ -75,6 +75,12 @@ describe("channel list", () => {
     ]);
   });
 
+  it("gives a synth one channel, or two when it plays in stereo", () => {
+    const plot = plotOf(itemOf("Bass synth", "vintage-mono-synth"), itemOf("Pads", "eighties-poly-synth"));
+    expect(namesOf(plot)).toEqual(["Bass synth", "Pads L", "Pads R"]);
+    expect(plot.channels.every(({ connection }) => connection === "DI box")).toBe(true);
+  });
+
   it("adds a new item's channels after the others of its sort", () => {
     const plot = plotOf(itemOf("Voice", "vocal-mic"), itemOf("Amp", "guitar-amp"));
     const withKeys = addItem(plot, itemOf("Keys", "stage-keyboard"));

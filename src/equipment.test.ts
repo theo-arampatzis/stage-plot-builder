@@ -95,6 +95,16 @@ describe("findEquipment", () => {
     expect(findEquipment("handsonic", null)).toEqual(["hand-pad"]);
   });
 
+  it("finds the synths by the names that players use", () => {
+    expect(findEquipment("odyssey", null)).toEqual(["slider-synth"]);
+    expect(findEquipment("ms-20", null)).toEqual(["patch-synth"]);
+    expect(findEquipment("moog", null)).toEqual(["semi-modular-synth", "vintage-mono-synth"]);
+    expect(findEquipment("juno", null)).toEqual(["eighties-poly-synth"]);
+    expect(findEquipment("jupiter", null)).toEqual(["classic-poly-synth"]);
+    expect(findEquipment("prophet", null)).toEqual(["wooden-poly-synth"]);
+    expect(findEquipment("dx7", null)).toEqual(["digital-synth"]);
+  });
+
   it("finds the percussion by its other names", () => {
     expect(findEquipment("toubeleki", null)).toEqual(["darbuka"]);
     expect(findEquipment("kettledrums", null)).toEqual(["timpani"]);

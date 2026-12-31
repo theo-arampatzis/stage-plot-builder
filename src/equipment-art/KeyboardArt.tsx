@@ -35,29 +35,32 @@ export default function KeyboardArt() {
       <line x1={-64.5} y1={12} x2={64.5} y2={12} stroke="#79828f" strokeWidth={0.4} />
 
       <rect x={-61.6} y={-17.4} width={123.2} height={15.6} rx={0.6} fill="#0b0d10" />
-      <PianoKeys left={-61} top={-17} width={122} height={14.6} count={52} firstNote={0} />
+      {/* Turned around: the player's left hand is at the right. */}
+      <g transform="scale(-1 1)">
+        <PianoKeys left={-61} top={-17} width={122} height={14.6} count={52} firstNote={0} />
 
-      <rect x={-11} y={0.6} width={22} height={9} rx={1} fill="#0b0d10" stroke="#6b7482" strokeWidth={0.4} />
-      <rect x={-9.8} y={1.7} width={19.6} height={6.8} rx={0.5} fill={`url(#${id}screen)`} />
-      <path d="M-8 6.8L-5 4L-2.5 5.6L1 3L4 5L8 3.4" fill="none" stroke="#ffffff" strokeWidth={0.6} opacity={0.85} />
-      {[-57, -51].map((x) => (
-        <g key={x}>
-          <rect x={x - 1.6} y={0.8} width={3.2} height={8.6} rx={1.4} fill="#07080a" />
-          <rect x={x - 1.1} y={3} width={2.2} height={3.4} rx={0.7} fill="#7b8593" />
-        </g>
-      ))}
-      {[-43, -37, -31, -25, -19].map((x, i) => (
-        <g key={x} transform={`translate(${x} 5) rotate(${i * 47 - 90})`}>
-          <circle r={2.1} fill="#07080a" />
-          <circle r={1.5} fill="#59626e" />
-          <line y1={-0.4} y2={-1.9} stroke="#ffffff" strokeWidth={0.45} />
-        </g>
-      ))}
-      {[0, 1].flatMap((row) =>
-        Array.from({ length: 8 }, (_, i) => (
-          <rect key={`${row}${i}`} x={17 + i * 5.4} y={1.6 + row * 4} width={4} height={2.4} rx={0.6} fill={row === 0 && i === 2 ? "#f87171" : row === 1 && i === 5 ? "#fbbf24" : "#9aa3b0"} />
-        )),
-      )}
+        <rect x={-11} y={0.6} width={22} height={9} rx={1} fill="#0b0d10" stroke="#6b7482" strokeWidth={0.4} />
+        <rect x={-9.8} y={1.7} width={19.6} height={6.8} rx={0.5} fill={`url(#${id}screen)`} />
+        <path d="M-8 6.8L-5 4L-2.5 5.6L1 3L4 5L8 3.4" fill="none" stroke="#ffffff" strokeWidth={0.6} opacity={0.85} />
+        {[-57, -51].map((x) => (
+          <g key={x}>
+            <rect x={x - 1.6} y={0.8} width={3.2} height={8.6} rx={1.4} fill="#07080a" />
+            <rect x={x - 1.1} y={3} width={2.2} height={3.4} rx={0.7} fill="#7b8593" />
+          </g>
+        ))}
+        {[-43, -37, -31, -25, -19].map((x, i) => (
+          <g key={x} transform={`translate(${x} 5) rotate(${i * 47 - 90})`}>
+            <circle r={2.1} fill="#07080a" />
+            <circle r={1.5} fill="#59626e" />
+            <line y1={-0.4} y2={-1.9} stroke="#ffffff" strokeWidth={0.45} />
+          </g>
+        ))}
+        {[0, 1].flatMap((row) =>
+          Array.from({ length: 8 }, (_, i) => (
+            <rect key={`${row}${i}`} x={17 + i * 5.4} y={1.6 + row * 4} width={4} height={2.4} rx={0.6} fill={row === 0 && i === 2 ? "#f87171" : row === 1 && i === 5 ? "#fbbf24" : "#9aa3b0"} />
+          )),
+        )}
+      </g>
     </g>
   );
 }

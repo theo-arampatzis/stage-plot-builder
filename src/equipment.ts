@@ -16,15 +16,19 @@ import CelloArt from "./equipment-art/CelloArt";
 import ChairArt from "./equipment-art/ChairArt";
 import ClarinetArt from "./equipment-art/ClarinetArt";
 import ClassicalGuitarArt from "./equipment-art/ClassicalGuitarArt";
+import ColorBlockSynthArt from "./equipment-art/ColorBlockSynthArt";
 import CongasArt from "./equipment-art/CongasArt";
 import CowbellArt from "./equipment-art/CowbellArt";
 import CustomArt from "./equipment-art/CustomArt";
 import DarbukaArt from "./equipment-art/DarbukaArt";
+import DesktopSynthArt from "./equipment-art/DesktopSynthArt";
 import DiBoxArt from "./equipment-art/DiBoxArt";
+import DigitalSynthArt from "./equipment-art/DigitalSynthArt";
 import DoubleBassArt from "./equipment-art/DoubleBassArt";
 import DoubleCutGuitarArt from "./equipment-art/DoubleCutGuitarArt";
 import DrumKitArt from "./equipment-art/DrumKitArt";
 import DrummerArt from "./equipment-art/DrummerArt";
+import EightiesSynthArt from "./equipment-art/EightiesSynthArt";
 import ElectronicDrumKitArt from "./equipment-art/ElectronicDrumKitArt";
 import FiveStringBassArt from "./equipment-art/FiveStringBassArt";
 import FluteArt from "./equipment-art/FluteArt";
@@ -32,6 +36,7 @@ import FrameDrumArt from "./equipment-art/FrameDrumArt";
 import GlockenspielArt from "./equipment-art/GlockenspielArt";
 import GongArt from "./equipment-art/GongArt";
 import GrandPianoArt from "./equipment-art/GrandPianoArt";
+import GreyPanelSynthArt from "./equipment-art/GreyPanelSynthArt";
 import GuiroArt from "./equipment-art/GuiroArt";
 import GuitarAmpArt from "./equipment-art/GuitarAmpArt";
 import GuitaristArt from "./equipment-art/GuitaristArt";
@@ -57,15 +62,19 @@ import MmStyleBassArt from "./equipment-art/MmStyleBassArt";
 import MonitorArt from "./equipment-art/MonitorArt";
 import MusicianArt from "./equipment-art/MusicianArt";
 import MusicStandArt from "./equipment-art/MusicStandArt";
+import PatchSynthArt from "./equipment-art/PatchSynthArt";
 import PedalboardArt from "./equipment-art/PedalboardArt";
 import PowerStripArt from "./equipment-art/PowerStripArt";
 import PStyleBassArt from "./equipment-art/PStyleBassArt";
+import RainbowSynthArt from "./equipment-art/RainbowSynthArt";
+import RedSynthArt from "./equipment-art/RedSynthArt";
 import RototomsArt from "./equipment-art/RototomsArt";
 import SamplingPadArt from "./equipment-art/SamplingPadArt";
 import SaxophoneArt from "./equipment-art/SaxophoneArt";
 import SemiHollowGuitarArt from "./equipment-art/SemiHollowGuitarArt";
 import SingerArt from "./equipment-art/SingerArt";
 import SingleCutGuitarArt from "./equipment-art/SingleCutGuitarArt";
+import SliderSynthArt from "./equipment-art/SliderSynthArt";
 import SStyleGuitarArt from "./equipment-art/SStyleGuitarArt";
 import StageBoxArt from "./equipment-art/StageBoxArt";
 import StraightMicArt from "./equipment-art/StraightMicArt";
@@ -84,11 +93,14 @@ import TubularBellsArt from "./equipment-art/TubularBellsArt";
 import UduArt from "./equipment-art/UduArt";
 import VGuitarArt from "./equipment-art/VGuitarArt";
 import VibraphoneArt from "./equipment-art/VibraphoneArt";
+import VintageSynthArt from "./equipment-art/VintageSynthArt";
 import ViolinArt from "./equipment-art/ViolinArt";
 import ViolinBassArt from "./equipment-art/ViolinBassArt";
 import WingedBassArt from "./equipment-art/WingedBassArt";
 import WirelessMicArt from "./equipment-art/WirelessMicArt";
 import WoodBlockArt from "./equipment-art/WoodBlockArt";
+import WoodenSynthArt from "./equipment-art/WoodenSynthArt";
+import WorkstationArt from "./equipment-art/WorkstationArt";
 import XylophoneArt from "./equipment-art/XylophoneArt";
 import { characterIds, type CharacterId } from "./equipment-art/characters";
 import { defaultItemSize, type ItemSize } from "./itemSize";
@@ -502,19 +514,103 @@ const catalogue = {
     Art: KeyboardArt,
     box: { left: -66, top: -23, right: 69, bottom: 26 },
   },
-  "grand-piano": {
-    name: "Grand piano",
-    category: "keys",
-    keywords: "acoustic keys",
-    Art: GrandPianoArt,
-    box: { left: -75, top: -79, right: 78, bottom: 83 },
-  },
   synthesizer: {
     name: "Synthesizer",
     category: "keys",
     keywords: "synth keyboard analog",
     Art: SynthesizerArt,
     box: { left: -43, top: -25, right: 46, bottom: 28 },
+  },
+  "slider-synth": {
+    name: "Slider synth",
+    category: "keys",
+    keywords: "synthesizer keyboard analog mono duophonic arp odyssey korg",
+    Art: SliderSynthArt,
+    box: { left: -29, top: -26, right: 31, bottom: 26 },
+  },
+  "patch-synth": {
+    name: "Patch synth",
+    category: "keys",
+    keywords: "synthesizer keyboard analog mono semi-modular cables korg ms-20 ms20",
+    Art: PatchSynthArt,
+    box: { left: -29, top: -21, right: 31, bottom: 21 },
+  },
+  "semi-modular-synth": {
+    name: "Semi-modular synth",
+    category: "keys",
+    keywords: "synthesizer keyboard analog mono patch cables moog grandmother",
+    Art: ColorBlockSynthArt,
+    box: { left: -29, top: -22, right: 31, bottom: 22 },
+  },
+  "vintage-mono-synth": {
+    name: "Vintage mono synth",
+    category: "keys",
+    keywords: "synthesizer keyboard analog bass lead moog minimoog model d",
+    Art: VintageSynthArt,
+    box: { left: -37, top: -26, right: 39, bottom: 26 },
+  },
+  "red-synth": {
+    name: "Red synth",
+    category: "keys",
+    keywords: "synthesizer keyboard virtual analog lead clavia nord lead",
+    Art: RedSynthArt,
+    box: { left: -44, top: -18, right: 46, bottom: 18 },
+  },
+  "desktop-synth": {
+    name: "Desktop synth",
+    category: "keys",
+    keywords: "synthesizer keyboard module sound poly table novation peak",
+    Art: DesktopSynthArt,
+    box: { left: -24, top: -12, right: 25, bottom: 15 },
+  },
+  "analog-poly-synth": {
+    name: "Analog poly synth",
+    category: "keys",
+    keywords: "synthesizer keyboard polyphonic oberheim ob-x8 obx",
+    Art: GreyPanelSynthArt,
+    box: { left: -52, top: -25, right: 54, bottom: 25 },
+  },
+  "eighties-poly-synth": {
+    name: "80s poly synth",
+    category: "keys",
+    keywords: "synthesizer keyboard analog polyphonic eighties roland juno 106 juno-106",
+    Art: EightiesSynthArt,
+    box: { left: -50, top: -20, right: 52, bottom: 20 },
+  },
+  "classic-poly-synth": {
+    name: "Classic poly synth",
+    category: "keys",
+    keywords: "synthesizer keyboard analog polyphonic eighties roland jupiter 8 jupiter-8",
+    Art: RainbowSynthArt,
+    box: { left: -53, top: -28, right: 55, bottom: 28 },
+  },
+  "wooden-poly-synth": {
+    name: "Wooden poly synth",
+    category: "keys",
+    keywords: "synthesizer keyboard analog polyphonic walnut sequential prophet 5 prophet-5",
+    Art: WoodenSynthArt,
+    box: { left: -49, top: -25, right: 51, bottom: 25 },
+  },
+  "digital-synth": {
+    name: "Digital synth",
+    category: "keys",
+    keywords: "synthesizer keyboard fm eighties yamaha dx7",
+    Art: DigitalSynthArt,
+    box: { left: -51, top: -21, right: 53, bottom: 21 },
+  },
+  workstation: {
+    name: "Workstation",
+    category: "keys",
+    keywords: "synth synthesizer keyboard 88 weighted piano sampler yamaha motif",
+    Art: WorkstationArt,
+    box: { left: -68, top: -26, right: 70, bottom: 26 },
+  },
+  "grand-piano": {
+    name: "Grand piano",
+    category: "keys",
+    keywords: "acoustic keys",
+    Art: GrandPianoArt,
+    box: { left: -75, top: -79, right: 78, bottom: 83 },
   },
   violin: {
     name: "Violin",

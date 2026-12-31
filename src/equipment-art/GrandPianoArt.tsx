@@ -52,7 +52,9 @@ export default function GrandPianoArt() {
       <path d={inside} fill="none" stroke="#050607" strokeWidth={0.7} />
 
       <rect x={-63.6} y={-75.6} width={127.2} height={17.6} rx={0.8} fill="#050607" />
-      <PianoKeys left={-63} top={-75} width={126} height={16} count={52} firstNote={2} />
+      <g transform="scale(-1 1)">
+        <PianoKeys left={-63} top={-75} width={126} height={16} count={52} firstNote={0} />
+      </g>
       <rect x={-67} y={-58} width={134} height={13} rx={1.4} fill={`url(#${id}case)`} stroke="#59626f" strokeWidth={0.4} />
       <rect x={-24} y={-55} width={48} height={6} rx={1} fill="#15181c" stroke="#6b7482" strokeWidth={0.4} />
       <path d="M-20-54.4H-1V-49.6H-20ZM1-54.4H20V-49.6H1Z" fill="#f8fafc" />
